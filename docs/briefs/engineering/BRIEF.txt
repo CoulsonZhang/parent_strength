@@ -1,0 +1,20 @@
+You are the execution engineer for an iOS app called Parent Strength. Read PROJECT.md in this directory first - it is the full project definition.
+
+Your task this round: PROJECT SCAFFOLD + CORE ENGINE, no polished UI.
+Deliverables:
+1. A buildable SwiftUI Xcode project in this directory (use xcodegen if available, otherwise create project structure manually; check what tools exist first). Target iOS 17+, SwiftUI, SwiftData.
+   - App entry, folder structure (Models / Engine / Views / Resources)
+   - Data models: Person (father/mother), WorkoutSession, CheckIn (difficulty, discomfort, completion)
+   - Workout engine: the 18-minute Beginner V1 sequence as data (phases, 6 exercises x2 rounds, 45s work + 15s transition, warmup/rest/cooldown), timer state machine with pause/resume/skip, testable without UI
+   - Unit tests for the engine (sequence correctness, pause/resume, skip)
+   - Placeholder views only (home with two buttons father/mother, workout screen showing current exercise + countdown) - design comes separately, keep views minimal and clearly marked PLACEHOLDER
+2. Build it: xcodebuild for iOS Simulator must succeed. Report the exact command and result.
+3. PROCESS.md - process report: steps, decisions, build result, open questions, how to open/run the project.
+
+Constraints:
+- Chinese UI strings in placeholders
+- No third-party dependencies
+- Do not commit to git; leave files in working tree (owner reviews first)
+- ASCII-safe file names only
+
+If xcodegen is not installed, say so in PROCESS.md and use the best available alternative; do not install anything without noting it.

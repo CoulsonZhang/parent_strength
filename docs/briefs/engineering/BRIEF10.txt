@@ -1,0 +1,5 @@
+Round 10: implement book-based program in code. Owner approved Growing Stronger rhythm. Read AUDIT-GPT.md + PROJECT.md.
+Tasks:
+1. Library v2 as data: tempo-aware dose (reps + seconds-per-rep), weeks1-2 18min/5-6 reps, week3+ 23min/8 reps; remove loaded carry; wall-touch hinge early; fix row 8-in-20s bug immediately.
+2. Engine: hybrid timed+rep pacing (voice count pace), session length variants, screening question 69+ doctor flag in profile (local only).
+3. Tests pass, unsigned build. PROCESS.md round 10. No commits.

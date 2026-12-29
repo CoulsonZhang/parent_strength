@@ -1,0 +1,13 @@
+Round 3. You are UI lead for Parent Strength. Owner answers: parents each use their OWN iPhone; exercise images approved; no injuries to avoid.
+
+Setup: GPT scaffold is in ~/cz-parent-strength-gpt (SwiftUI project ParentStrength.xcodeproj, engine, models, TTS, CloudKit config, 12 tests passing). Copy that project into your directory as the working codebase (cp -r), then implement the parents UI per UX-DESIGN.md v2 sections 4-6 and 11:
+- Home (choose father/mother, weekly count, calendar entry, family-view entry)
+- Safety check 2 screens + rest screen with 120
+- Workout player: phase layouts (prepare/warmup/exercise/transition/rest/cooldown), countdown 120pt, exercise name 56pt, images from images/ (copy into Assets or Resources), hide/show toggle, pause/skip, pause screen, end confirm, discomfort exit
+- Check-in 3 questions + completion screen + person correction
+- Calendar month view blue square/pink circle
+- Wire to existing engine/timer/TTS cue planner; do not rewrite engine. If engine API is insufficient, extend minimally and note it.
+- Build for iOS Simulator must succeed; run existing tests, must pass. Take simulator screenshots of key screens if possible (xcrun simctl) into screenshots/ - if not possible, say why.
+- PROCESS.md round 3 report: what built, deviations from design and why, build/test results, open issues.
+
+Chinese UI. ASCII-safe names. Do not commit to git.

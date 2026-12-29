@@ -1,0 +1,13 @@
+Round 2. You are UI/UX lead for Parent Strength. Files in this directory: PROJECT.md (updated with owner decisions at the end), UX-DESIGN.md (your round 1 design), PROCESS.md.
+
+Owner decisions: visual aids are important (exercise images, hideable toggle, default on); CloudKit sync; TWO interfaces - parents training UI and children/coach dashboard UI; voice starts with system TTS.
+
+Your tasks:
+1. Update UX-DESIGN.md to v2:
+   - Add visual aid spec: exercise image placement/size on workout screen, hide/show toggle behavior (where, how big, remembered per person), what happens to layout when hidden (countdown grows), image style guide for generation (elderly figure, two poses start/effort, line-art, high contrast, no text in image)
+   - Add children/coach dashboard design (separate section): what children see (weekly count per parent, difficulty/discomfort history, streak weeks, alerts e.g. repeated knee discomfort), entry point (how identity switches without confusing parents - e.g. small entry on home corner with PIN or Face ID), screens list with wireframes, data freshness states (synced / waiting / parent offline)
+   - Keep parents UI unchanged except visual aid additions
+2. Generate the exercise images: check what image generation tools are available on this machine (you may draw with SVG/code and render PNG, or use any installed tool). Produce 6 exercises x 2 poses = 12 images in images/ folder, consistent style, elderly person, chair/desk/dumbbell props as needed, plain background matching #FAF8F4. If quality is not achievable, produce clean SVG line-art placeholders and say so honestly in PROCESS.md.
+3. PROCESS.md: update with round 2 report, decisions, open questions.
+
+Write in Chinese. ASCII-safe file names.

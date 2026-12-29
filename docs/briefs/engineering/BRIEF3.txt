@@ -1,0 +1,9 @@
+Round 3. You are execution engineer for Parent Strength. Owner answers: parents each use their OWN iPhone (separate Apple Accounts assumed); images approved; no injuries.
+
+Your tasks (in your existing project directory):
+1. CKShare publishing layer per your round 2 design: publish approved session summaries to a custom CloudKit zone per profile in owner private DB; idempotent by session UUID; offline retry queue; omit preferences; CKSharingSupported + invitation UI hooks + share acceptance handling in scene delegate; read accepted zones via sharedCloudDatabase into a local cache model for family dashboard; clear cache on revocation/account change. Unit tests for summary mapping, idempotency, retry logic (mock CloudKit boundary - no live account available).
+2. Family dashboard data layer: aggregation functions (weekly count per parent, streak weeks, recent sessions, discomfort alerts: same discomfort in 2 of last 4 sessions, no session in 10 days) as pure functions + tests. No UI this round (Claude owns UI next round).
+3. Keep build + all tests green. Report commands/results.
+4. PROCESS.md round 3: implementation, what still needs owner portal setup, two-account test plan, open questions.
+
+Constraints: no third-party deps; do not commit; ASCII-safe; Chinese strings where user-facing.

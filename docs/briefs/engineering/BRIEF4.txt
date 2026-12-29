@@ -1,0 +1,19 @@
+Round 4 (overnight). You are execution/validation engineer for Parent Strength. Owner directive: by morning, polished design + TECHNICAL VALIDATION. Code speed is not priority; correctness of architecture is. Phase 1 owners parents, phase 2 many elders/families - data design must be generic.
+
+Read PROJECT.md (updated). Your round 3 CKShare layer + aggregation done, live CloudKit unverified (no signed accounts).
+
+Deliverables:
+1. ARCHITECTURE.md - generic data architecture:
+   - Entity model: ElderProfile, FamilyCircle, Member(role elder/child/coach), WorkoutPlan (versioned, exercises as data not code), Session, CheckIn, ConsentRecord. Diagram in text/mermaid.
+   - CloudKit topology for generic case: zones, CKShare per elder, multi-child read, coach role, revocation, account change, elder phone replacement, data export/deletion (App Store + privacy requirements).
+   - Migration path phase1 (father/mother hardcoded) -> generic without data loss.
+   - Offline/conflict rules, idempotency, clock skew.
+   - Privacy/security: what children can/cannot see, consent model, health data classification (fitness not medical), China PIPL considerations if elders in China + children abroad (cross-border data), App Store review risks.
+   - Scaling limits of CloudKit and exit criteria to own backend (Supabase etc.) with cost sketch.
+2. Technical validation (do what is possible without signed accounts):
+   - Verify round 3 merged state: Claude UI code is in ~/cz-parent-strength-Muse - copy/inspect, build + run all tests, report. Fix compile/test breaks if trivial, else report precisely.
+   - Validate CKShare code paths with unit tests/mocks; list exactly what remains unverifiable without two signed devices, as a test script owner can run in 30 minutes.
+   - Performance: app launch, timer accuracy over 18 min simulated, memory. Measure what you can in simulator.
+3. PROCESS.md round 4: validation results table (pass/fail/unverifiable), architecture decisions, risks ranked.
+
+Constraints: no third-party deps; do not commit; ASCII-safe.

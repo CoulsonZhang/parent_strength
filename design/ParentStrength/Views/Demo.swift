@@ -1,0 +1,56 @@
+#if DEBUG
+import Foundation
+import SwiftData
+
+/// Debug-only launch options for screenshots and walkthroughs. Uses a temporary in-memory store.
+/// Example: -demo workout -demoAt 280 -demoRole mother
+@MainActor
+enum Demo {
+    nonisolated static var name: String? { UserDefaults.standard.string(forKey: "demo") }
+    nonisolated static var isActive: Bool { name != nil }
+
+    /// Keeps demo progress away from a real unfinished workout.
+    static let defaults = UserDefaults(suiteName: "ParentStrengthDemo") ?? .standard
+
+    nonisolated static func container() -> ModelContainer? {
+        try? ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self,
+                            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
+    }
+
+    static func open(context: ModelContext, make: (Person.Role) -> WorkoutController,
+                     show: (RootView.Screen, WorkoutController?) -> Void) {
+        let role = Person.Role(rawValue: UserDefaults.standard.string(forKey: "demoRole") ?? "") ?? .father
+        if name != "empty" { seed(context) }
+        switch name {
+        case "calendar": show(.calendar, nil)
+        case "place": show(.place(role), nil)
+        case "body": show(.body(role), nil)
+        case "unwell": show(.unwell(duringWorkout: false), nil)
+        case "workout", "paused":
+            let workout = make(role)
+            if UserDefaults.standard.bool(forKey: "demoNoImages") { workout.person.showExerciseImages = false }
+            workout.start()
+            workout.advance(by: .seconds(UserDefaults.standard.integer(forKey: "demoAt")))
+            if name == "paused" { workout.pause() }
+            show(.workout, workout)
+        case "checkin", "completed":
+            let session = WorkoutSession(person: Person.find(role, in: context))
+            context.insert(session)
+            session.endReason = .completed
+            show(name == "checkin" ? .checkIn(session, .full) : .completed(session), nil)
+        default: break
+        }
+    }
+
+    private static func seed(_ context: ModelContext) {
+        let calendar = TrainingLog.mondayCalendar
+        for (role, days) in [(Person.Role.father, [3, 6, 10, 13, 17]), (.mother, [2, 6, 9, 13])] {
+            let person = Person.find(role, in: context)
+            for day in days {
+                context.insert(WorkoutSession(person: person,
+                                              startedAt: calendar.date(byAdding: .day, value: -day, to: .now)!))
+            }
+        }
+    }
+}
+#endif

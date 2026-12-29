@@ -1,0 +1,705 @@
+# Parent Strength scaffold · 2026-12-28
+
+## Setup and run
+
+Read PROJECT.md and checked the installed toolchain. XcodeGen was not installed. Created ParentStrength.xcodeproj and a shared ParentStrength scheme manually using Xcode 16 folder synchronization. No packages or tools were installed. The system selects Command Line Tools, so the commands below select Xcode 26.2 (17C52) for one invocation each.
+
+Open ParentStrength.xcodeproj in Xcode 16 or later. Choose ParentStrength and an iPhone simulator running iOS 17 or later. Press Command-R, then tap 爸爸 or 妈妈 to start. Use 暂停, 继续 and 跳过 to exercise the timer. Press Command-U to run XCTest. Device signing and the provisional com.coulsonz.ParentStrength bundle ID need review before TestFlight.
+
+## Implementation
+
+- ParentStrengthApp registers the local SwiftData schema. Models contains one Person per role, many sessions per person and an optional CheckIn per session. Starting a workout creates a session. Reaching the end records the finish time and skipped interval count. Leaving early leaves the finish time unset.
+- Engine stores the six exercises and targets in order. Preparation (60 s), warmup (165 s), round one (345 s), rest (45 s), round two (345 s) and cooldown (120 s) total 1,080 s. Each round has six 45 s efforts and five 15 s transitions. Rest and cooldown follow the last effort directly.
+- WorkoutTimer accepts elapsed Duration values. Views supply monotonic time, pause on inactivity and require manual resume. Skip advances one interval and preserves pause. The countdown rounds fractional seconds up.
+- Views contains Chinese PLACEHOLDER screens. Resources is reserved for future assets. Check-in entry, safety guidance, speech, reminders, calendar and sync are outside this scaffold. The prototype is for engineering review.
+
+## Simulator verification
+
+From the project directory, run
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -configuration Debug -destination 'generic/platform=iOS Simulator' build
+```
+
+**BUILD SUCCEEDED** (exit 0, Debug, iOS Simulator SDK 26.2, deployment target 17.0). Xcode skipped App Intents metadata extraction because this app has no App Intents dependency.
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' -parallel-testing-enabled NO test
+```
+
+**TEST SUCCEEDED** twice on iPhone 17, iOS 26.2 (exit 0, 6 tests, 0 failures per run). Five engine tests cover timing, order, pause/resume, skipping and terminal behavior. One SwiftData test reads a saved check-in from a fresh context in memory. The host app logged a successful Core Data store recovery on first launch only. Simulator plugin messages appeared on both runs. No manual UI walkthrough or iOS 17 runtime test was performed.
+
+## Open questions
+
+- Should unilateral exercises cue a side change halfway through the shared 45 seconds? The prescribed upper bound of 30 seconds per side exceeds that window.
+- Should completion use full, partial and stopped as modeled, or a percentage? Should discomfort allow multiple selections?
+- Should unfinished sessions be resumable after leaving the workout screen?
+
+The supplied directory has no Git metadata. No repository was initialized and no commit was made.
+
+# Round 2 · 2026-12-28
+
+This section supersedes the local-only setup and unfinished-session behavior above. No dependencies, account changes, signing team, or Git commits were added.
+
+## Implementation and decisions
+
+1. Linked Config/ParentStrength.entitlements and Config/Info.plist in both app configurations. Device builds request the private database explicitly. Simulator builds keep the same local store with CloudKit disabled so unsigned development and XCTest work offline. A store initialization error displays a Chinese message and leaves the store intact.
+2. Removed role uniqueness, made both ends of relationships optional with inverses, and used optional attributes or defaults for mirroring. A disk migration test builds the original schema and reopens it with the new models. New profiles and sessions have UUIDs. Legacy IDs can be nil. Opening a role assigns missing profile IDs. If devices independently create the same role, new sessions use the lowest available UUID for that role after sync. Existing histories remain separate pending explicit reconciliation.
+3. WorkoutSession stores person, start/end, endReason, total skipped intervals and skipped work by round and exercise name. Skips save immediately. Reaching the end even via skip marks completed, the stop button marks stopped, and navigating back marks left. Backgrounding pauses. Crashes can leave an open session. CheckIn separately holds recordedAt, difficulty, completion (full/partial/stopped) and discomforts. The old single value remains readable. Multiple symptoms exclude none, and an empty selection normalizes to none. A missing check-in means no feedback. Entry UI remains for the design pass.
+4. CuePlanner uses elapsed whole seconds per interval. All phases speak on entry. Additional cues fire at preparation 30, warmup 90, exercise 20 and rest 35. Delayed ticks use only the latest due cue in the current interval. Pause, resume, skip, stop and finish are events. A paused skip leaves the timer paused. Stop interrupts safety, safety interrupts normal speech, and only the latest normal entry/control waits behind safety. Inactivity silences speech. No separate UX script was present, so Chinese wording and offsets are provisional.
+5. WorkoutSpeech requests zh-CN at 84% of the default rate. Playback mode supports the silent switch, ducking is released after speech or cancellation, and stale callbacks are ignored. 显示动作示意图 persists on Person, defaults on, and controls the SF Symbol placeholder during work. Final artwork is pending.
+
+## Family sharing design
+
+Recommend one invitation-only [CKShare](https://developer.apple.com/documentation/cloudkit/ckshare) per consenting parent, with public access disabled and read-only permission for named children or coaches. Each owner keeps their own Apple Account. A parent device with both profiles must share each independently.
+
+- [SwiftData private mirroring](https://developer.apple.com/documentation/swiftdata/syncing-model-data-across-a-persons-devices) handles the same account across devices. Family Sharing or a family iCloud+ storage plan does not give children access to a parent's private database. Sharing account credentials would expose unrelated private information and prevent selective revocation.
+- The shared database is the recipient's view of accepted shares. CKShare grants access. Simply opening the shared database grants nothing.
+- Next phase should publish only approved session summaries into a separate custom CloudKit zone per profile in the owner's private database. Keep SwiftData-managed records untouched. Backfill missing stable session IDs before export. Use session IDs for idempotent updates and deletions, retry offline writes, and omit personal preferences. Add CKSharingSupported, system invitation UI and scene acceptance handling. Read accepted zones via sharedCloudDatabase, refresh changes, and clear cached summaries on revocation or account changes. Test isolation with two parents and a third account. Cross-account publishing, invitations and dashboard UI are design only this round.
+
+## Owner setup before device testing and TestFlight
+
+1. With an authorized paid developer team, open Apple Developer → Certificates, Identifiers & Profiles → Identifiers. Register or select the explicit App ID `com.coulsonz.ParentStrength`. Register an iCloud Container with identifier `iCloud.com.coulsonz.ParentStrength`. On the App ID enable iCloud with CloudKit support, configure and assign that container, enable Push Notifications and save. If identifiers are unavailable, update the bundle ID in both project configurations and the container in both the entitlements and ParentStrengthApp.swift.
+2. Open ParentStrength.xcodeproj → ParentStrength app target → Signing & Capabilities → All. Select the same Team and automatic signing. Confirm iCloud → CloudKit with the exact container checked, Push Notifications, and Background Modes → Remote notifications. Add any missing capability with + Capability. Keep Config/ParentStrength.entitlements as Code Signing Entitlements for Debug and Release. With manual signing, regenerate development and distribution profiles after enabling services. Verify the exported distribution entitlements use production APNs and CloudKit.
+3. Sign in to iCloud on two physical devices with the same test account, enable iCloud Drive and app access, and run signed Debug builds. Create a workout, change one image preference, skip a work interval and stop. Verify import on the other device, including offline changes after reconnecting, using the debugger for fields without UI. Check CloudKit Console → Development and device logs for schema or export errors. Exercise check-in writes with a development fixture before release. Check Mandarin speech, silent switch, music ducking and recovery, pause, skip and stop on hardware.
+4. Before TestFlight, confirm all three record types and fields exist in Development, then use CloudKit Console → container → Schema → Deploy Schema Changes to deploy to Production. Review the diff first. Development data stays separate. Repeat the two-device test with TestFlight and fresh records.
+
+## Open questions
+
+- Should children and coaches see discomfort details by default, or only when separately authorized? Recommend explicit opt-in.
+- How should duplicate profiles be reconciled before sharing? Should abandoned sessions support resume?
+- Confirm unilateral side-change timing within 45 seconds, final cue copy and whether completion also needs a percentage.
+
+## Verification
+
+The initial sandboxed build could not write Xcode DerivedData or reach CoreSimulator. Reran with those permissions. Final commands from the project root follow.
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -configuration Debug -destination 'generic/platform=iOS Simulator' build > /private/tmp/ps-build.log 2>&1
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -configuration Debug -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build > /private/tmp/ps-device.log 2>&1
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' -parallel-testing-enabled NO test > /private/tmp/ps-test.log 2>&1
+```
+
+- Generic iOS Simulator Debug build **BUILD SUCCEEDED**, exit 0.
+- Generic iOS Debug build with signing disabled **BUILD SUCCEEDED**, exit 0. This compiles the private database path.
+- iPhone 17 simulator, iOS 26.2 **TEST SUCCEEDED**, exit 0. XCTest ran 12 tests with 0 failures, including the six original tests, disk migration, phase schedule, control cues, priority ordering, skip/stop behavior and persistence of the new fields and preferences.
+- Both configuration files passed `plutil -lint Config/*`. The built simulator Info.plist contains remote-notification. App Intents metadata extraction was skipped. No signed device, live CloudKit exchange, listening test, manual UI walkthrough or iOS 17 runtime test was performed.
+
+# Round 3 - Family sharing and dashboard data
+
+Each parent uses a separate iPhone and Apple Account. Images approved, no injuries reported. No UI screens, dependencies, portal changes or commits this round.
+
+## Integration for the next UI pass
+
+- ParentStrengthApp injects FamilySharing.shared as an environment object. On the main actor call approve(_:includeDiscomfort:) only after explicit session approval. Reapprove to replace a summary after edits. Completed, stopped and legacy ended sessions qualify. Open and left sessions are excluded. Missing IDs are saved in SwiftData before export. The allowlist is session UUID, profile UUID, role, end time, reason, skip count, difficulty, completion and optional discomforts (off by default). No personal preferences or raw SwiftData records are shared.
+- Call withdraw(profileID:sessionID:) before local deletion or to unpublish. Withdraw each published session before deleting a profile. Local edits and deletions alone do not alter the export. Operations return after durable enqueue and a flush attempt. Success does not guarantee delivery. Observe lastError and allow refresh(). A first approval needs a verified owner in this process. After identification, offline changes can queue. Without identification, handle the thrown error and request approval again when online.
+- Outbox stores an atomic, file-protected JSON queue in Application Support. It coalesces by account/profile/session, checks the current account before writes and preserves newer changes during an upload. Failed writes retry after 5 seconds with exponential backoff up to one hour, respecting longer server hints. Retries run on subsequent flushes, including foreground entry and every 60 seconds while active on device. No background delivery guarantee. Permanent write errors also remain queued. Other accounts cannot flush these entries.
+- CloudFamilyStore uses private zone ParentStrength-<profile UUID>, FamilySession record name <session UUID>, and summary (Bytes) containing JSON. Full replacement removes previously approved discomfort data when omitted. Call invitation(for:delegate:) and present the returned UICloudSharingController. Retain the delegate, provide a Chinese title and handle save errors. One zone-wide CKShare per profile, private read-only invitations. Every participant sees all approved history still in that zone, including on re-invitation. Stopping sharing revokes access but does not erase owner records.
+- CKSharingSupported and the scene delegate cover cold and warm invitations. Acceptance triggers refresh. The recipient reads paginated sharedCloudDatabase zone changes from scratch into an observable memory cache keyed by owner and profile. Successful snapshots replace old rows, including deleted sessions and revoked zones. Read failures clear the cache. Account notifications reset identity and invalidate outstanding refreshes. Revocation is detected on refresh, without push. Automatic CloudKit polling is disabled in simulator.
+- Pass cache, now and an explicit calendar to ParentStats.dashboard. Use the viewer's calendar for week boundaries. Counts use distinct ended sessions including stopped attempts. Future entries are ignored. A streak may start last week if this week is empty. Recent defaults to five newest. Each symptom except none needs two distinct occurrences in the newest four, even if some have no feedback. Inactivity includes exactly ten calendar days since the last session and empty accepted zones. Describe this as missing shared activity since approvals may be incomplete.
+
+## Owner setup and two-account test plan
+
+1. Complete round 2 App ID, iCloud container, Push Notifications, signing and profile setup. Confirm iCloud.com.coulsonz.ParentStrength in entitlements and CloudFamilyStore.identifier. Confirm CKSharingSupported in the built plist. Use signed Debug builds in the same Development environment on two iPhones with separate iCloud accounts A and B. Use a development harness or next-round UI for these hooks.
+2. On A create two profiles and approve a session for only one. Inspect Development in CloudKit Console for the custom zone and FamilySession.summary Bytes alongside the private mirrored schema. Check payload with the debugger. Toggle images and verify no preference export. Invite B for that profile. Confirm no access before acceptance, accept cold, verify read-only access and absence of the other profile. Repeat with the app running for warm acceptance.
+3. On A after identification, go offline, approve and edit the same session, relaunch, reconnect and refresh after retry delay. Verify one updated record on B. Opt in and then out of discomfort sharing. Check replacement, withdrawal, duplicate approvals and offline deletion. Exercise streak boundaries, two matching symptoms in four sessions and ten-day inactivity with dated fixtures.
+4. Revoke B on A. Refresh B and verify removal. Test account change on a dedicated test phone and confirm cache reset and queue isolation. Reverse A and B to exercise the other parent as owner. Add a third account later to verify simultaneous subscriptions to both parents.
+5. Review Development schema including FamilySession and the private models, deploy schema changes to Production before TestFlight, verify distribution entitlements and repeat with fresh production data. No custom query index is needed for zone changes.
+
+## Open questions
+
+- Confirm per-session approval, separate symptom consent, and whether to purge historical exports when sharing stops.
+- Should stopped attempts count toward streaks? Should empty or newly shared histories have a grace period? Confirm viewer calendar versus parent calendar.
+- Decide whether to show pending writes and permanent errors individually, add push refresh or persist offline recipient data with an expiry.
+
+## Verification
+
+From the project root, both Debug builds and the simulator test command exited 0. XCTest passed 18 tests with 0 failures, including six FamilyTests with a mock boundary. Both plists passed lint and the built simulator plist reported CKSharingSupported true. Xcode skipped App Intents metadata extraction. No signed hardware, live CloudKit exchange, portal deployment or iOS 17 runtime validation was available.
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -configuration Debug -destination 'generic/platform=iOS Simulator' build
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -configuration Debug -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' -parallel-testing-enabled NO test
+plutil -lint Config/*
+```
+
+# Round 4 - Integrated validation | 2026-12-29
+
+**Verdict.** Integrated elder UI and engine pass local validation. Use only
+synthetic data for CloudKit testing. Real family data and distribution are
+blocked pending privacy changes and signed tests. [Architecture and migration](ARCHITECTURE.md)
+describe target behavior. This round did not migrate any user's data.
+
+## Source and integration
+
+The requested ~/cz-parent-strength-Muse path was absent. The only other local
+ParentStrength.xcodeproj was ~/cz-parent-strength-claude. Its Round 3 report,
+RootView, artwork and nine tests matched the brief. I copied that snapshot
+into this workspace, leaving its source untouched. Neither directory had
+Git metadata. This is a file merge with no verified upstream revision.
+
+- Imported Views, Workout, Assets.xcassets, timer snapshots, line cues,
+  discomfort/expired outcomes and ParentsUITests. Used the UI project's
+  iPhone portrait and light appearance. Copied Chinese UI and test text
+  uses Swift Unicode escapes for ASCII transport. Existing localized files
+  and earlier report sections retain their original text.
+- Kept the Round 3 sharing delegate, environment object, account reset,
+  foreground polling, CKSharingSupported and remote notifications. Added
+  RootView and Debug demo store selection. No third-party dependencies or commit.
+- Found a privacy regression at the join. Filtering only left allowed expired
+  sessions and disclosed discomfort via endReason with symptom sharing off.
+  Exclude expired and map discomfort to stopped in the shared projection.
+  Hardened invitation validation and record binding. A malformed later record
+  now removes that ID from the page accumulator. No compile failures required
+  repair. Added a device-only Debug FamilyLab for the script below. Release
+  still has the placeholder, with no user-facing publishing workflow.
+
+## Results
+
+Xcode 26.2 (17C52), arm64 host, iOS 26.2 iPhone 17 simulator, minimum target
+17.0. [Test output](validation/round4/results.txt) and
+[raw samples](validation/round4/metrics.txt) are preserved.
+
+| Check | Status | Evidence and scope |
+| --- | --- | --- |
+| Exact Muse source | UNVERIFIABLE | Missing directory. Validated the matching Claude Round 3 snapshot only. |
+| Simulator Debug build and all XCTest | PASS | First integrated run 27/27. Final 31/31, zero failures, 0.650 s suite wall time. 10 FamilyTests, 1 Migration, 9 ParentsUI, 5 RoundTwo, 6 Workout. ParentsUI tests are controller, timeline and asset tests in the app host. |
+| Generic iOS Debug and Release | PASS | Both BUILD SUCCEEDED with signing disabled. Debug compiles the device-only panel. Release plist has CKSharingSupported true, remote-notification and iPhone family. Both source plists lint clean. Xcode skipped App Intents metadata. |
+| Visual spot checks | PASS | [Home](validation/round4/home.png) and [workout transition](validation/round4/workout.png) show Chinese text, paired exercise images on the workout screen and visible controls. Home captured during integration, workout after final build. No exhaustive interaction or accessibility audit. |
+| CKShare and CKRecord local objects | PASS | Real in-process objects. Accept private zone share shape, reject wrong container, malformed zone and public permission. Check record type, profile and session binding, corrupt JSON, expired and discomfort projection. No server calls. |
+| FamilyStore mock and local disk | PASS | ID backfill, reapproval replacement, withdrawal, retry after reopen, account isolation, in-flight withdrawal, revoked cache, stale refresh after reset, failed snapshot, aggregation and opt-in. No live pagination or entitlement coverage. |
+| 18 min virtual time | PASS | 2,045 checkpoints with irregular 17-2333 ms inputs and clipped last steps. Zero Duration error against scheduled boundaries. Running with 1 ms left at 1,079,999 ms and finished at 1,080,000 ms. Separately controller completed 5,400 x 200 ms with scripted cues and check-in. |
+| Launch and memory sampling | PASS | Five fresh process starts on a booted simulator, 353 / 356 / 402 / 358 / 412 ms, median 358 ms. Home RSS 176.5-178.4 MiB. Workout demo RSS 222.4-231.8 MiB over about 10 s. Observations only, no pass threshold. |
+| Signed CloudKit and private mirroring | UNVERIFIABLE | No provisioned test pair. No live upload, invitation, shared read, removal, account replacement or production schema test. |
+| Distribution readiness | FAIL | Full device mirror includes CheckIn. Release family entry is unfinished. No consent ledger, account-scoped private stores, export or verified purge. |
+| Hardware timing and older runtime | UNVERIFIABLE | No real 18-minute wall-clock run, iOS 17 runtime, voice quality, interruptions, power, jetsam or leak verification. Simulator audio plugin diagnostics occurred. |
+
+Timing starts before simctl launch and ends at the Debug RootView.onAppear
+marker. This includes command overhead and excludes confirmation of first
+rendered frame and interaction. The home runs used the regular simulator
+store. The separate in-memory workout demo started at 280 s. Host ps RSS
+was sampled every ~0.5 s, six times per home run and 20 times in the demo.
+Shared pages count. These are sampled maxima, not peak device footprint.
+Automatic CloudKit polling is off on simulator. The first measurement
+attempts mislocated simctl stdout. The checked-in script resolves it under
+the simulator's data/tmp. No failed samples were used.
+
+## Reproduce
+
+Run from this directory with an idle test simulator. Replace UDID with its
+identifier. The measurement script installs and terminates this test app.
+
+```sh
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+plutil -lint Config/*
+xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -derivedDataPath /private/tmp/ps4-dd -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' -parallel-testing-enabled NO test
+for configuration in Debug Release
+do
+  xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -derivedDataPath /private/tmp/ps4-ios -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -configuration "$configuration" build
+done
+xcrun simctl list devices available
+xcrun simctl bootstatus "$UDID" -b
+python3 tools/measure_simulator.py "$UDID" /private/tmp/ps4-dd/Build/Products/Debug-iphonesimulator/ParentStrength.app
+```
+
+## Owner acceptance script - 30 minutes after provisioning
+
+Prerequisites outside the clock: use two dedicated test iPhones A and B
+with different iCloud accounts, iCloud enabled, working invitation delivery
+and matching signed Debug builds in Development. Use a team authorized for
+com.coulsonz.ParentStrength, iCloud.com.coulsonz.ParentStrength, CloudKit,
+Push Notifications and remote notification background mode. Check the
+signed entitlements and Development schema in CloudKit Console. Do not use
+TestFlight for this script. Start with clean test accounts, no prior shares
+or outbox, no demo arguments and no real workout data. Do not switch a
+personal phone's iCloud account. Debug on hardware opens FamilyLab via the
+top-right home button. The fixture is in memory with stable synthetic IDs.
+Only A should publish. The displayed cache is incoming shares only.
+
+| Minutes | Actions and expected evidence |
+| --- | --- |
+| 0-3 | Launch both. Open family on B and Refresh. Expect zero shared zones and no service error. Quit B. On A open family, Refresh, Publish twice. Inspect A's Development private zone ParentStrength-AAAA0001-0000-4000-8000-000000000001 if available. Expect one FamilySession BBBB0001-0000-4000-8000-000000000001 with summary Bytes. |
+| 3-8 | A selects Manage invite. Confirm named people and view only. Invite B through the system sheet. Open the invitation on B with the app terminated, accept, open family and Refresh. Expect one AAAA0001 zone, one BBBB0001 row, skips 0 and knee no. Check permission must confirm private and read-only. Record any sheet or scene callback error. |
+| 8-12 | A selects Replace with knee. B refreshes until one row shows skips 1 and knee yes. A selects Publish again. B should see the same ID, skips 0 and knee no. Inspect raw summary if available. No preference or other profile should appear. |
+| 12-17 | After A's successful online refresh disable Wi-Fi and cellular on A. Replace with knee. B must retain the prior row. Quit A, reconnect, reopen after at least 6 s and Refresh. Retry after the displayed error or next polling interval. B must converge to one row, skips 1 and knee yes. |
+| 17-21 | A selects Withdraw twice. B refreshes to one zone with zero rows and no error. A publishes again. Verify one row on B. A removes B via Manage invite. B refreshes until zero zones with no error. An empty cache accompanied by an error is inconclusive. |
+| 21-26 | With B running, invite again and accept warm. Verify permission again, one retained row and no duplicates. Record whether account or invitation prompts interrupt the flow. On A go offline and Withdraw, reconnect, wait for retry and Refresh both. Expect zero rows while the zone is shared. |
+| 26-30 | On A stop sharing using Manage invite. Verify B has zero zones after a successful refresh. Confirm A's synthetic summary is absent. Record device/OS, environment, action, expected/actual counts, delay and CKError code. Redact account names, links and tokens. Mark timeouts unresolved. |
+
+Do not treat a returned action as server acknowledgment. Check B and the
+server. Permission inspection reads CKShare metadata. A negative write test
+requires a separate controlled recipient write probe. The script leaves
+the empty owner zone if CloudKit retains it.
+
+**Still outside this smoke test.** Verify actual server denial of participant
+writes, expired/forwarded invitations, partial failures and multiple change
+pages, account sign-out during upload on a dedicated device, quota exhaustion,
+private SwiftData round trip on replacement hardware and cross-region behavior
+where authorized. Test two different elders and concurrent siblings with
+additional accounts. Test a separate coach audience only after implementation.
+Validate export, erasure, consent and stale-device replay before rollout.
+Review and deploy the approved schema separately, verify Production signing
+and repeat with a distribution-capable flow. Debug FamilyLab is excluded
+from Release. Development success alone cannot validate TestFlight.
+
+## Architecture decisions and ranked risks
+
+1. **P0 - Sensitive iCloud storage.** Raw private mirroring and optional
+   symptom publication conflict with the proposed local boundary. Resolve
+   [Apple 5.1.3](https://developer.apple.com/app-store/review/guidelines/)
+   and the mainland cross-border assessment before real sync. Keep real
+   training local after the store split. No reliance on consent alone.
+2. **P0 - Access control.** One private read-only zone per elder exposes
+   all retained rows to every invitee. Gate new recipients on history review.
+   Use separate projections for narrower coach scope. Validate end to end
+   and partition stores on account change before expansion.
+3. **P1 - Data loss or resurrection.** Use one writer in the pilot. Replace
+   unconditional allKeys writes with revision checks and durable tombstones.
+   Preserve UUIDs, checkpoint migration and reconcile before cutover. The
+   old migration test does not validate the proposed generic migration.
+4. **P1 - Misleading progress.** Role-based lookups can conflate elders.
+   Move to profile IDs and pinned plan versions. Reconcile local day counts
+   with viewer session counts and label missing approvals explicitly.
+5. **P2 - Performance and reach.** Replace foreground full scans with change
+   tokens. Measure hardware under real TTS and interruptions. Revisit a
+   backend when policy, audience isolation, reach or measured lag warrants it.
+
+## Round 5 - 2026-12-29
+
+This round supersedes the earlier mirror and symptom-sharing instructions.
+The owner approved Yinglang (U+786C U+6717), liked the enamel direction,
+chose a selectable elder character, limited children to adherence in phase 1
+and left forms of address to the team. Claude owns visual polish. Verified
+the approved display name in both built plists. Kept technical identifiers.
+
+### Decisions and implementation
+
+- FamilySession v2 has three activity values, date (start-local YYYY-MM-DD),
+  status (completed or partial) and durationSeconds (whole running seconds).
+  version, id and profileID bind the envelope. Exact key and version checks
+  reject mixed or legacy CloudKit rows. Early stops are partial. Pauses,
+  countdowns and skipped time add nothing. No measured duration means no
+  approval. Shared stats count distinct days, without symptom or inactivity
+  alerts. See [ARCHITECTURE.md](ARCHITECTURE.md) for the complete policy.
+- Disabled automatic private mirroring and excluded Application Support from
+  backup. Difficulty and discomfort stay local. Old queue approvals become
+  withdrawals on open. Previously uploaded data still requires owner-side
+  deletion or full authorized replacement, verified before inviting anyone.
+  Keep CloudKit synthetic pending [Apple 5.1.3(ii)](https://developer.apple.com/app-store/review/guidelines/#health-and-health-research)
+  review. The future backend must enforce the same field limit.
+- Person.characterID defaults to "default". Owner-only CloudKit upload and
+  download take the verified account and profile ID. The separate default
+  private zone keeps it outside family shares. Person.addressForm defaults
+  to empty. Followed the specific workout example in Claude's DESIGN-V3
+  section 2. Omit the salutation when blank to avoid guessing kinship and
+  let the person choose what they hear. Use the same prefix on completion.
+  Added SwiftData defaults without inferring values from the old role.
+  Character and address controls and automatic sync wiring await integration.
+
+### Generic framework audit
+
+Searched Swift, tests, project, plist, entitlements and tooling with rg for
+father, mother, parent, dad, mom, Chinese kinship literals and escapes
+(7238, 5988, 7236, 6bcd), Person.Role, roleKey, title and other. Grouped
+repeated uses by behavior. Historical briefs, logs and docs are excluded.
+
+| Location | Finding and action |
+| --- | --- |
+| project.pbxproj Debug and Release, Config/Info.plist | Removed both parent-specific display names. One ASCII XML reference pair supplies the approved name. |
+| WorkoutModels.Person | Role still has two legacy cases. Added role-free construction. Preserve roleKey on disk, migrate live identity to profileID. |
+| FamilyData, FamilySharing, CloudFamilyStore, FamilyLab, FamilyTests | Removed role requirement and export, ParentStats name, parent fixtures and symptom controls. Generic profiles can publish in tests. |
+| TrainingLog.Role.title and other | Two kinship labels and binary opposite remain. Move labels to viewer preferences and use an explicit profile picker. |
+| TrainingLog.days, init, trained, count, hasRecords | Role buckets merge same-role people and skip unknowns. Key by profile UUID after repairing missing IDs. |
+| Person.find, WorkoutProgress, WorkoutController, RootView | Lowest UUID per role, routed screens and resume still assume role identity. Pin UUID in routes and snapshots, recover legacy sessions by ID, ask on ambiguity. Removed father fallback from check-in routing. |
+| CoachScript, WorkoutController.announce and skip | Both cue paths now use the person's optional address. No kinship inferred from selection. |
+| HomeView, CalendarView | Replaced repeated fixed lists, legends and empty checks with allCases and log state. Buttons, counts, marks and accessibility labels still need a profile collection. |
+| Theme, SafetyViews, WorkoutView | Father square/blue and mother circle/pink flow through RoleMark, buttons, headers and backgrounds. Replace role styling with selectable profile markers and accessible labels with Claude. |
+| CheckInViews | Removed father fallback and role greeting. Unknown roles get neutral styling without misattributed counts or reassignment. Known roles still offer only the opposite profile. Replace with confirmed UUID selection. |
+| Demo | Debug default father, mother example and paired seed histories remain for reproduction. Add ID-based fixtures with three profiles and duplicate labels at route migration. |
+| MigrationTests, WorkoutTests, RoundTwoTests, ParentsUITests | Keep frozen roles and legacy persistence assertions. Replace paired controller and count fixtures as UUID routes land. Updated speech assertions and added configurable address coverage. |
+| ParentStrengthApp, imports, project/scheme, entitlements, CloudFamilyStore prefix, test IDs, demo defaults, measure_simulator.py | Technical identifiers and test suite names carry ParentStrength or Parents. Preserve deployed bundle, container and zone names to keep data reachable. Rename internal suites separately if useful. |
+
+### Validation and open gates
+
+- Xcode Debug, iPhone 17 simulator iOS 26.2, parallel testing disabled.
+  Initial 34/34 passed. A later launch returned SBMainWorkspace Busy before
+  tests ran. Unchanged retry passed 35/35, zero failures. Covered exact v2
+  fields, stop privacy, legacy queue rewrite, version rejection, midnight,
+  day counting, active duration across restore and skip, voice, preference
+  persistence and Round 1 disk migration. Unsigned generic iOS Debug build
+  succeeded including FamilyLab. No new dependencies or commits.
+- For the prior two-phone synthetic script replace all knee/skip checks
+  with Publish (completed, 1080 s), Replace with partial (partial, 360 s),
+  Publish again, offline retry and Withdraw. Inspect the same record UUID
+  and exact six keys. Verify no SwiftData uploads and separately test the
+  character on two owner devices with the same UUID and no recipient access.
+- Unverified on signed hardware: live private sync, account changes, share
+  permissions, offline convergence, revocation, old mirror recovery, remote
+  purge, backup exclusion and prior mirrored-store upgrades. No production
+  deployment, review clearance, elder voice evaluation or visual validation.
+  Real release also needs consent, erasure and generic profile routing.
+
+## Round 6 - independent audit (written before consulting Claude)
+
+Keep all six in the catalog. Treat 45 s as a ceiling, never a quota. At
+4 s/rep only 11 full reps fit, or 5 per 20 s side. Rest early, breathe,
+stop for pain or dizziness. The 15 s between stations assumes nearby
+stable supports and staged weights. Pause for more time, especially in
+round two. These are design judgments, not clinical clearance.
+
+1. Chair stand - keep. Stable nonsliding chair, feet flat, controlled
+   descent. Start with fewer (even 5), 8-12 optional. Finish upright and
+   steady before walking to the wall. Warmup already rehearses this.
+2. Incline push - keep wall first. Fixed surface, comfortable shoulder
+   range. 8-12 plausible at a comfortable pace. Step in before turning
+   and taking a weight. A movable table is a poor progression.
+3. Supported row - revise dose. Stable counter, no trunk rotation.
+   8-12 each in 20 s forces 1.7-2.5 s/rep. Prefer about 4-5 controlled
+   pulls each. Right 0-20, set down and rebrace 20-25, left 25-45.
+   Pause if changing support or picking up a second weight takes longer.
+4. Hinge - retain conditionally. Rehearse unloaded, short range, hips
+   back, neutral spine. Fewer than 8-12 if control fades. Avoid a rushed
+   floor pickup or drop before moving to supported raises.
+5. Heel raise - keep bilateral with fixed support, slow lowering.
+   10-15 leaves only 3 s/rep at the top end. Fewer clean reps are fine.
+   Regain full foot contact before reaching for weight.
+6. Suitcase stand - keep conditionally. Light, near support, upright,
+   no breath holding. Cap at 20 s each with the same 5 s set-down gap.
+   30 each cannot fit. Put weight down before rest or cooldown walking.
+
+General reference for support and pacing (not the timer prescription)
+https://www.nhs.uk/live-well/exercise/strength-exercises/
+
+### Round 6 - library and programming
+
+- Engine/ExerciseLibrary.swift contains value records. Exercise has a
+  permanent id, revision, full name and target, pattern, required gear,
+  check-in exclusions, easier/harder descriptions and an embedded guide.
+  The guide owns the short Chinese name, display and speech cues, side
+  flag and media stem (_start and _effort). No positional guide lookup.
+  The media files themselves are not archived. Use a new stem on change.
+- The original six are frozen for legacy resume. Current revisions cap
+  suitcase time and reduce row reps as above. Both get spoken doses.
+  Screen shows the set-down during the switch. The heel setup works
+  after either dumbbell exercise. Draft numbers 7-24 follow Claude's
+  tools/v6/new_poses.py, with stable IDs, names and nine pattern groups.
+  Drafts are a separate type and cannot enter the timer.
+- To add an exercise, promote a draft to a complete reviewed Exercise,
+  append to current, include its ID in a slot's ordered candidates and
+  bump the affected plan revision. Bump the exercise revision for edits.
+  Keep IDs stable for equivalent movements and assign new ones for
+  distinct progressions. Validate both rounds, setup on either side of
+  the substitution, voice duration and artwork on a phone.
+- WorkoutPlan A v2 and B v1 alternate after completed timers per Person.
+  B exchanges hinge and row. Both use the same six until review. Fixed
+  player contract in seconds is 60 + 165 + 2*(6*45 + 5*15) + 45 + 120
+  = 1080. New timing formats need matching coach and player changes.
+  Slots admit only explicitly listed IDs of the right pattern with all
+  required equipment, no flagged region and no repeats. First match wins.
+  No match fails closed. Dizziness, other or a discomfort stop requires
+  review. Current pain stops the workout, never triggers a live swap.
+  Prior symptoms inform the next composition. With one active exercise
+  per pattern, an excluded slot leads to rest or explicit confirmation of
+  recovery after advice. No automatic clinical inference from a body area.
+- Progression is derived from that person's latest saved exposure per ID.
+  Two consecutive easy, full, completed, symptom-free exposures with no
+  skip of that exercise advance one level, capped at 2. Too hard steps
+  down one. Relevant symptoms reset to 0. Other outcomes break the streak.
+  Bodyweight stays bodyweight. Loaded suggestions are light, maintain,
+  review increase. These are local planning metadata, no kg prescription
+  or automatic load change. Difficulty is currently session-wide.
+- SessionProgram format 1 captures plan, ordered timed intervals including
+  full resolved exercise revisions, initial states and load suggestions.
+  WorkoutProgress includes that value and profile UUID before round one.
+  At first work the session stores a private JSON Data copy once. Resume
+  checks identity and saved plan and reuses the captured intervals.
+  Optional fields allow lightweight migration. Old history stays unknown
+  (nil), never inferred from today's plan. Old progress uses frozen A v1.
+  Preserve the format 1 decoder on future schema changes. Generic warmup,
+  cooldown and coach scripts remain app code. SwiftData stays local,
+  family payload and outbox are unchanged.
+
+### Comparison after independent verdicts
+
+Read ../cz-parent-strength-claude/EXERCISE-LIBRARY.md after recording
+the six verdicts above. Agreement on retention, supported stance,
+unloaded hinge rehearsal, limiting row speed, 20/5/20, avoiding automatic
+weight increases and keeping symptoms private. Adopted Claude's fixed
+row image on hand change. Mirroring is now separate from the side cue.
+The hinge depth and heel illustration concerns need artwork review.
+
+Differences and limits:
+- I kept 4-5 rows per side vs Claude's 5-6. Five fits at 4 s each with
+  no slack. A novice may need part of that interval to get steady.
+- Claude's table-then-chair B is encoded as pendingB v2 (7,10,18,13,12,21).
+  It cannot compose from current. Live B v1 varies order only. No eight-week
+  schedule, automatic deload, alternating-knee or hold/rest player yet.
+- Keep same-pattern alternatives explicit. A curl does not replace a row's
+  shoulder movement. Do not infer a safe push from shoulder symptoms.
+  Claude's B advice to switch press to wall push conflicts with the later
+  shoulder exclusion list. No pain-score thresholds or two-week automatic
+  retries here. The check-in lacks severity, wrist, ankle and exercise
+  attribution. A successful substitution is tested with synthetic data.
+  Before enabling real alternatives, review warmup and cooldown, obtain
+  exercise-specific feedback and confirm substitutions with the user.
+- The original six are retained by owner request. Neither catalog status
+  nor the authors' opinions establish clinical approval. Verify form,
+  doses, exclusions and transitions with a qualified professional and
+  real participants. Test speech duration, hand changes, support and
+  equipment placement in the actual room.
+
+### Round 6 validation
+
+New skips store stable exercise IDs with a legacy name fallback.
+Xcode Debug, iPhone 17 simulator iOS 26.2, parallel testing disabled.
+One intermediate launch failed with SBMainWorkspace Busy before XCTest.
+Subsequent runs passed including the disk upgrade, legacy resume, frozen
+custom plan, per-person progression, skip, timing, ordered substitutions,
+equipment, exclusions, A/B and existing family privacy tests.
+Final run passed 40/40 with zero failures. No new dependencies or commits.
+No signed device or live sharing test in this round.
+
+    DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -derivedDataPath /private/tmp/ps6-dd -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' -parallel-testing-enabled NO test
+
+## Round 7 - Visual redesign support (2026-12-29)
+
+### Independent read for Claude
+
+Keep the ritual of sitting down after exercise. Retire the trophy-sized
+counter on the cup. In the sibling mockups/03_checkin_done.png the three
+evenly spaced steam strokes, thick blue rim, isolated dots and two flat
+stripes of table read as a schoolbook pictogram. The 6 has more presence
+than the person's achievement. In icon_mug.png the large glyph crowds the
+handle at small sizes. The enamel itself has warmth and familiarity.
+This critique concerns the mockups. This checkout uses an SF Symbol on
+CompletionView and keeps the count in live text.
+
+Try one crop before commissioning a set. Show a hand resting beside a
+folded towel in side light, with just the edge of the cup in frame.
+Give the towel a woven selvedge, the sleeve a compressed fold at the
+wrist and the cup a narrow reflected edge. Let the contact shadow start
+darkest under the object and soften away. One light source, one dominant
+shape, one accent. Leave quiet paper behind the headline and monthly
+count. At icon size test the rim and handle silhouette alone at 40 pt.
+If the shape needs the glyph to read, choose a stronger silhouette.
+
+In mockups/11_characters.png clothing and hair carry much of the identity.
+The repeated hinge silhouettes make eight people feel interchangeable.
+For four adults, vary shoulder width, profile, stance and garment drape.
+Keep the same person recognizable in silhouette across views. At 110 pt,
+spend the detail budget on hand contact, shoe placement and a clear gap
+between overlapping limbs. Keep facial detail and fabric grain for home.
+Reject a pair if support moves, fingers merge into equipment, the floor
+shifts, or highlights switch sides between poses.
+
+### Reference notes
+
+Web review of published examples and descriptions, no app installs.
+- [Lumy and Denim](https://developer.apple.com/design/awards/2025/)
+  show two useful levels of finish. Borrow Lumy's limited palette for
+  time-of-day light on paper. Take Denim's coordinated touch and motion
+  as a cue to tune one interaction. Skip depth effects during exercise.
+- [CapWords](https://developer.apple.com/design/awards/2025/) turns a
+  photographed object into a sticker. The useful part here is timing.
+  Let a mark appear once when the record lands. A sticker reward would
+  repeat the problem with the mug.
+- [Gentler Streak and Bears Gratitude](https://developer.apple.com/design/awards/2024/)
+  offer different ways to encourage return visits. Use the former's
+  low-pressure treatment of activity and the latter's recurring illustrated
+  companion sparingly. Give returning adults a familiar room or gesture.
+  A shortened session deserves equally calm acknowledgement.
+- [Headspace illustration example, p. 27](https://get.headspace.com/hubfs/workforceattitudes-MAY42023.pdf#page=27)
+  pairs large flat shapes with tiny figures. Keep the clear scale hierarchy.
+  Avoid smiling objects and fine stick limbs for this audience.
+
+### Motion handoff (SwiftUI, iOS 17)
+
+Estimates are incremental engineering hours including local checks,
+excluding illustration and device studies. Only the first row was built.
+
+| Event | Implementation and timing | Cost |
+| --- | --- | --- |
+| Completed workout | CompletionMark in CheckInViews.swift. A 96 pt ink disc with an 8 pt round white Path. Two curves, trim 0 to 1, 100 ms lead into 320 ms ease-out. Local state survives role correction. Immediate final mark for early ends or Reduce Motion. | <1 h |
+| Press and release | Keep BigButton's instant darkening and existing light press impact. Ease just the overlay back over 90 ms on release, including drag-out. No scaling or extra haptic on save. | 0.5 h |
+| Check-in choice | Reserve a 24 pt check slot on both states. Fade the check in over 120 ms with opacity. Update border and accessibility value immediately. Check wrapping at largest text. | 1-2 h |
+| Calendar month | Keep arrows and header fixed. Key only the day grid by month and crossfade 150 ms. Disable hit testing on outgoing cells. No cascading day animation or count-up. | 1-2 h |
+| Show exercise pictures | Replace the current 200 ms whole-stack animation with a 140 ms opacity transition on the pair. Snap layout and timer to final values, keep pause anchored. Never interpolate poses. | 2-3 h |
+| Phase change | Keep digits and instructions instant. Trigger the existing heavy impact from a stable phase boundary instead of scene.name after checking repeated names, hand changes, resume and skip. Never buzz per second. | 2-4 h |
+| Home portrait, optional | Export aligned torso and base. One 1 pt rise and return over 3.6 s via keyframeAnimator on first appearance. Anchor feet and hands. Drop if seams show. | 4-6 h |
+
+Keep RootView's 200 ms opacity transition and separate 500 ms tap guard.
+No motion may delay data, speech, stop controls or focus. With Reduce
+Motion show final states immediately. Skip optional portrait motion in
+Low Power Mode and while inactive. Haptics supplement visible feedback.
+Keep text live, hide decorative layers from VoiceOver and test without
+sound or haptics. No animation loop, new timer or dependency required.
+
+### Art production and budget
+
+1. Approve a single portrait, one row pair and a completion crop at
+   actual sizes before multiplying. Keep editable SVG masters outside
+   the target under Art/v2/<subject>/<pose>.svg. Use common viewBox,
+   baseline, equipment anchors, sRGB swatches and named layers. Draw
+   shadows and clothing in the master. Use SwiftUI for variable data,
+   simple paths and state. Avoid rebuilding people from SwiftUI shapes.
+2. In the authoring tool expand unsupported strokes and flatten filters.
+   Export a transparent single-page PDF per illustration at intended
+   point size. Import as Universal Single Scale, Original Image, Preserve
+   Vector Data in Assets.xcassets. Inspect the compiled result at 2x and
+   3x. For costly grain or complex shading use a precomposed PNG at
+   actual display scales. Never run an SVG parser or noise filter in app.
+3. Record revision, artist, usage rights, tool/export settings, source
+   and output hashes, asset key, appearance and review status in
+   Art/v2/manifest.csv. Version masters, manifest and exports together.
+   Preserve existing exercise keys and _start/_effort suffixes. Keep
+   old revisions outside the bundle. Check both files load, compare
+   contact sheets at 110/150/160 pt and inspect mirrored row direction.
+4. RootView forces light today. Keep transparent art and semantic color
+   swatches. Later replace hard-coded surfaces and ink with named colors,
+   proof contrast on both backgrounds, supply Any/Dark luminosity slots
+   under one key only where relighting is needed, then remove the lock.
+   Never invert skin or duplicate all assets by default.
+
+Proposed release ceiling for illustration inputs is 4 MiB total across
+appearances and scales. Target <=64 KiB per pose, <=128 KiB per portrait
+and <=256 KiB per scene. Reserve 1 MiB for four portraits and two scenes.
+Compare Release Assets.car and thinned build size against baseline, flag
+>4 MiB installed growth. These are planning limits, not measured savings.
+
+| Scope | Pose exports | At 64 KiB each | Review at 15 min each |
+| --- | ---: | ---: | ---: |
+| Shared six moves x two poses | 12 | 0.75 MiB | 3 h |
+| Four complete character sets | 48 | 3 MiB | 12 h |
+| Four sets with separate dark art | 96 | 6 MiB | 24 h |
+
+Start with four portraits and one shared demonstration set. Each new
+move adds two exports shared or eight personalized. Distinct left/right
+drawings double affected pairs again. Review estimates exclude drawing.
+Keep the current no-image fallback and never bundle unused variants.
+
+### Older phone checks
+
+Current 12 PNG inputs total 675,281 bytes. The sampled chair start is
+1200 px square. Two such RGBA8 surfaces at full decode cost about 11 MiB
+before caching. At 160 pt x 3, two 480 px squares cost about 1.76 MiB.
+Test downsampled exports against originals before replacing them. Avoid
+preloading all variants, animated blur, full-screen masks and repeated
+rasterization. Keep view updates local to the changing stroke or timer.
+
+On a physical SE 2 or XS, profile Release with [Instruments](https://developer.apple.com/documentation/swiftui/performance-analysis).
+Compare cold and warm first poses, ten image toggles, pause/resume and
+completion with speech running. Look for repeated frames over 16.7 ms
+at 60 Hz, growing allocations after warmup, delayed speech or missed
+taps. Repeat with large text, Reduce Motion, VoiceOver and Low Power
+Mode. Remove optional layers first if hitches recur.
+
+### Round 7 validation
+
+Debug, iPhone 17 simulator, iOS 26.2. The sandbox could not connect to
+CoreSimulator. With simulator access the existing 40 tests passed with
+zero failures. They do not assert visual timing or haptic quality.
+No physical-device measurements, new dependencies, art imports or commits.
+ASCII checked for the Round 7 addition and CheckInViews.swift.
+
+    DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -derivedDataPath /private/tmp/ps7a-dd -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' -parallel-testing-enabled NO test
+
+The original simulator reported SBMainWorkspace Busy on demo launch.
+On a fresh iPhone 17 simulator, -demo completed showed the finished
+white stroke, heading, separate monthly count and both footer actions
+without overlap. Static screenshot only. Still check the draw in motion,
+Reduce Motion, early exit and reassignment on device.
+
+## Round 8 - Character review and implementation readiness (2026-12-29)
+
+Owner kept enamel and the mug. Mountain and light belong in the content.
+Claude owns v3 characters and the full UI/UX effect set. This pass covers
+independent critique and implementation planning only.
+
+- [Character critique](CHARACTER-CRITIQUE.md) reviews the v2 sheet and Home
+  beside research on realism, gesture, expressive shapes and age diversity.
+  Test a seated greeting and simpler face on two characters first. Preserve
+  movement-specific views and contact points in the instructional art.
+- [Implementation readiness](IMPLEMENTATION-READINESS.md) maps Claude's
+  Round 8 brief to 14 existing SwiftUI states and seven missing screens.
+  The missing screens are character pick, settings, consent, family overview,
+  elder detail, QR invite and child setup. Estimate 25-45 engineer-days
+  through fixture-backed UI and another 12-23 for live integration assuming
+  an approved service. Review and art production are outside those ranges.
+- Eight companions require 96 exercise drawings plus eight portraits and
+  eight Home poses. Row needs a side-neutral solution or extra exports.
+  The mountain layers and mug icon are separate deliverables.
+- Resolve child-initiated requests versus elder-owned invitations and
+  date-only visibility versus the v2 status and duration payload before
+  live sharing. Keep training independent of family enrollment.
+
+Checked screen counts, effort arithmetic, asset stems, matrix totals and
+ASCII for the new text. Claude's mockups/final directory was unavailable
+at review time. Compare rendered frames when delivered. No app changes,
+build, simulator run, participant testing or commits in this pass.
+
+## Round 9 - Independent evidence audit (2026-12-29)
+
+Read the supplied Tufts/CDC manual, PROJECT.md and the Round 6 library.
+The latter was missing here, so I used the read-only sibling copy at
+`../cz-parent-strength-claude/EXERCISE-LIBRARY.md`. Compared the written
+plans with the live Swift catalog, timer, coaching, restore and log paths.
+
+- [Audit](AUDIT-GPT.md) covers 24 decisions with source lines. Keep 2,
+  change 8, replace 3 and flag 11. The manual explicitly cautions against
+  walking with dumbbells. Its heel raise tempo conflicts with 10-15 in 45 s.
+- Keep two spaced visits. Treat the 18-minute pilot as practice, separate
+  from a full rep-led program. Live B changes order only. Draft B changes
+  every movement. The book adds stages and logs through week 12.
+- [Disabled review diff](library-v2.diff.json) maps all 24 Swift IDs and
+  proposes four additions. No approvals, scheduling or runtime wiring.
+
+Validated JSON parsing, source hashes, ID order and uniqueness, reference
+targets, line bounds, split windows and both 1,080-second budgets. No app
+code or test changes, so XCTest was not run. No commits. Professional
+review and learner timing checks remain open before activation.
+
+## Round 10 - Growing Stronger practice program (2026-12-29)
+
+Applied the 13:24 owner decision in PROJECT.md and the timing audit in
+AUDIT-GPT.md. This is an adapted two-round circuit. The local rhythm,
+screening threshold and exercises outside the manual do not imply CDC
+endorsement or clinical clearance.
+
+- Library v2 uses typed Dose values and plan revision 3. For weeks 1–2
+  use five reps (low end of 5–6). Use eight from week 3. One count is
+  budgeted as one second. Chair stand 2+4+1, wall push 4+1+4, row 2+4,
+  empty-hand hinge 4+2, heel raise 4+2+4. Row windows are 30+5+30 and
+  48+8+48 seconds. Removed #15 walking. Kept #6 standing still for up
+  to 20 seconds per side with a five-second switch. Put weights down
+  before moving. No automatic load increases.
+- Preparation, warmup, round rest and cooldown stay 60+165+45+120 s.
+  Each round adds 270+5×15 or 405+5×18 s, totaling 1,080 or 1,380 s.
+  The warmup and cooldown remain shorter than the book routine.
+- Local staging uses elapsed calendar days and distinct completed v2
+  practice days per person. Require 14 days and four qualifying days
+  before 23 minutes, 21 and six before moving away from the wall.
+  Full check-in, no discomfort, no skipped exercises or early rests,
+  difficulty below too hard. A/A then alternate order only. Both hinges
+  remain unloaded. Omit the existing loaded hinge art for both.
+- Dose moments drive the display and Mandarin cues. Early rest preserves
+  the remaining window and next side. Counts are prompts, never actuals.
+  Format 2 saves timer position and optional rest boundary. Restore
+  paused. Legacy format 1 and nil-program restores retain original
+  timing with the old row quota suppressed in display and speech.
+- Screening lives on Person in local SwiftData. Ask again for people
+  under 69. At 69+ require self-reported doctor approval to start or
+  resume. No birth date collected. Family record fields unchanged.
+
+Verification passed. XCTest ran 43 tests with zero failures, including
+both schedules, row pacing, side-specific rest and restore, migration,
+screening, invalid snapshots and legacy playback. Release device build
+succeeded. `codesign -dv` confirmed the app is unsigned at
+`/private/tmp/ps10-ios/Build/Products/Release-iphoneos/ParentStrength.app`.
+
+    export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+    xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -derivedDataPath /private/tmp/ps10-sim -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' -parallel-testing-enabled NO test
+    xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -derivedDataPath /private/tmp/ps10-ios -destination 'generic/platform=iOS' -configuration Release CODE_SIGNING_ALLOWED=NO build
+
+No on-device listening, learner timing, live sharing or medical review
+performed. Check speech intelligibility, switch time and small-screen
+layout before rollout. No commits.

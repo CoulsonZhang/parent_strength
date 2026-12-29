@@ -1,0 +1,6 @@
+Round 10: implement book-based program. Owner approved: follow Growing Stronger rhythm. Read AUDIT-GROWING-STRONGER.md + PROJECT.md.
+Tasks:
+1. Rewrite EXERCISE-LIBRARY.md to v2: doses per book tempo (approx 7s/rep), weeks1-2: 18min 5-6 reps; week3+: ~23min 8 reps x2 rounds; remove loaded carry walk; hip hinge replaced by wall-touch hinge early weeks; add 69+ doctor screening question; add book exercises we lacked that fit constraints (finger wall climb, grip ball optional, stretches cooldown 20-30s holds); keep balance/row labeled as beyond-book pending other sources.
+2. Update DESIGN docs: session timeline 18/23min variants, safety screen copy, check-in unchanged.
+3. Mockup: updated home (23min), workout screen with rep counting pace cue, safety screen with doctor question. mockups/v3/.
+4. PROCESS.md round 10. Chinese, ASCII-safe.

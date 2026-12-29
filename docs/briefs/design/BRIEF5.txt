@@ -1,0 +1,9 @@
+Round 5 design. Owner decisions (Dec 29): name Yinglang (硬朗) approved; enamel-mug visual direction liked; children see adherence only (no discomfort) phase 1; owner has no preference how app addresses parents - CZ+you+GPT decide; visual polish round requested; elder character must be SELECTABLE (not only white-haired grandmother).
+
+Tasks:
+1. Address/naming decision: propose and decide with reasoning how app+voice addresses elder (options: name, 叔叔/阿姨， 爸爸/妈妈 configurable, 您）. Generic framework: configurable per profile with sensible default. Decide, document in DESIGN-V3 update section.
+2. Selectable elder characters: design a set of 6-8 character variants (grandmother, grandfather, middle-aged woman/man, sporty elder, etc.) in same illustration style; elder picks own character at setup, changeable. Render character sheet mockup + show 2 characters applied on home/workout screens.
+3. Visual polish pass: critique your round 4 mockups honestly, list weaknesses, improve: spacing, type hierarchy, color refinement, illustration detail, icon refinement. Re-render improved 00_overview + key screens. Keep elderly constraints (contrast, size, one-thing-per-screen).
+4. Update DESIGN-V3.md (append round 5 section), PROCESS.md round 5 with decisions + what changed visually and why.
+
+Chinese. ASCII-safe file names.

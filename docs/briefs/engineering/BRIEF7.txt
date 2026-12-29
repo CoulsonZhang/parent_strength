@@ -1,0 +1,9 @@
+Round 7 - visual redesign support. Owner: current enamel mug too childish; wants modern, designed, detailed, crafted feel, not AI slop. Claude leads art direction.
+
+Your role: independent second opinion + feasibility.
+1. Research modern premium app illustration/motion references (web), critique current style honestly, propose what crafted details are feasible in SwiftUI (animations, haptics, transitions, custom drawing vs assets, performance on old iPhones).
+2. Animation/motion spec: implementable micro-interactions list with SwiftUI approach + cost; prototype ONE delightful detail in code if cheap (e.g. animated progress, breathing character placeholder) with tests green.
+3. Asset pipeline: how illustration assets should be produced/versioned (SVG->PDF assets, dark mode future, character variants matrix cost), file size budget.
+4. PROCESS.md round 7.
+
+No third-party deps; no commits; ASCII-safe.

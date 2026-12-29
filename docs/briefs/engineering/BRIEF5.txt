@@ -1,0 +1,10 @@
+Round 5. Owner decisions (Dec 29): name 硬朗 approved; enamel visual liked; children see adherence ONLY phase 1 (no discomfort sharing); owner no preference on elder address form - team decides; elder character selectable; visual polish by Claude.
+
+Your tasks (architecture + implementation prep, code where useful):
+1. Adherence-only sharing: revise ARCHITECTURE.md - shared summary schema v2 containing only adherence fields (date, completed/partial, duration); discomfort/difficulty stay local-only phase 1. Document App Store 5.1.3 compliance position, what changes when own backend arrives, migration of already-published summaries (delete/replace). Implement schema change in code + tests if feasible.
+2. Character selection data: profile field characterID (generic, synced), default, migration. Implement model + tests.
+3. Address form: profile field addressForm (configurable), voice script uses it; default recommendation with reasoning (coordinate with Claude decision in DESIGN-V3 if available, else propose).
+4. Generic framework audit: grep codebase for hardcoded father/mother/parent assumptions, list each with fix plan; fix the cheap ones, tests green.
+5. PROCESS.md round 5: decisions, schema v2, audit table, remaining unverifiable.
+
+No third-party deps; no commits; ASCII-safe.

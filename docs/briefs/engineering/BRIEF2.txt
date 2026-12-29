@@ -1,0 +1,12 @@
+Round 2. You are execution engineer for Parent Strength. This directory has your round 1 scaffold (SwiftUI + SwiftData + engine + tests, build/test passed). PROJECT.md updated with owner decisions at the end.
+
+Owner decisions: CloudKit sync (whole family iOS); two interfaces (parents UI + children/coach dashboard); voice = system TTS first; visual aids with hideable toggle.
+
+Your tasks:
+1. CloudKit sync layer: enable SwiftData + CloudKit mirroring (private database) in the project config; document in PROCESS.md exactly what owner must enable in Xcode/Apple Developer portal (capabilities, container) since you cannot sign. Design the sharing model for children viewing parents data: evaluate CKShare vs shared database vs family iCloud, recommend one with reasoning, implement the data-model side (fields needed: person, timestamps, difficulty, discomfort multi-select, completion, endReason, skipped exercises) - extend models if needed with migration-safe defaults.
+2. TTS voice engine: AVSpeechSynthesizer wrapper (Chinese voice, slower rate, silent-switch override via audio session playback category, duck other audio, priority interruption for stop/safety cues). Cue schedule tied to engine phases per UX script structure (prepare/warmup/exercise/transition/rest/cooldown/pause/skip). Unit-testable cue planner (pure function: phase+second -> cue text), tests included.
+3. Visual aid toggle: setting per person (showExerciseImages, default true) persisted; placeholder view respects it.
+4. Build + test must pass again. Report exact commands/results in PROCESS.md.
+5. PROCESS.md round 2: steps, decisions, what needs owner action in Xcode portal, open questions.
+
+Constraints: no third-party deps; do not commit to git; ASCII-safe names; Chinese UI strings.

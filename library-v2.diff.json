@@ -1,0 +1,637 @@
+{
+  "schema": "review-overlay/1",
+  "proposedLibraryVersion": 2,
+  "enabled": false,
+  "baseSHA256": {
+    "../cz-parent-strength-claude/EXERCISE-LIBRARY.md": "ac2c91a07518c47a2513cd096c0cf4d26f81dda71a385963cf95dbbd7d7a2a42",
+    "growing-stronger.txt": "f9b738bd5d797491bff727c02cc1ee6554280fdc535d42740bc9c14974acaaf9",
+    "ParentStrength/Engine/ExerciseLibrary.swift": "100811d5fb0d544be4471f8ecb334fc569f3a6fae212b9f2d661349b9500bec7"
+  },
+  "defaults": {
+    "review": "required",
+    "schedulable": false,
+    "automaticProgression": false,
+    "automaticSubstitution": false,
+    "minimumReps": null,
+    "stopOnSymptoms": true
+  },
+  "changes": [
+    {
+      "number": 1,
+      "id": "chairStand",
+      "decision": "keep",
+      "role": "chairSquat",
+      "bookLines": [
+        [
+          1376,
+          1425
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45,
+        "counts": [
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "id": "wallPush",
+      "decision": "change",
+      "role": "wallPush",
+      "bookLines": [
+        [
+          1450,
+          1465
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45,
+        "counts": [
+          4,
+          4
+        ]
+      },
+      "equipment": [
+        "wall"
+      ]
+    },
+    {
+      "number": 3,
+      "id": "row",
+      "decision": "flag",
+      "role": "row",
+      "bookLines": [
+        [
+          1273,
+          1282
+        ],
+        [
+          2285,
+          2287
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45,
+        "sides": [
+          "right",
+          "left"
+        ],
+        "sideCapSeconds": 20,
+        "switchSeconds": 5
+      }
+    },
+    {
+      "number": 4,
+      "id": "hinge",
+      "decision": "flag",
+      "role": "hinge",
+      "bookLines": [
+        [
+          1965,
+          1977
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45
+      },
+      "externalLoad": false
+    },
+    {
+      "number": 5,
+      "id": "heelRaise",
+      "decision": "change",
+      "role": "heelRaise",
+      "bookLines": [
+        [
+          1480,
+          1503
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45,
+        "counts": [
+          4,
+          4
+        ],
+        "topHoldSeconds": [
+          2,
+          4
+        ]
+      },
+      "equipment": [
+        "table"
+      ]
+    },
+    {
+      "number": 6,
+      "id": "suitcase",
+      "decision": "flag",
+      "role": "staticCarry",
+      "bookLines": [
+        [
+          1307,
+          1309
+        ],
+        [
+          1843,
+          1848
+        ]
+      ],
+      "dose": {
+        "kind": "hold",
+        "capSeconds": 45,
+        "sides": [
+          "right",
+          "left"
+        ],
+        "sideCapSeconds": 20,
+        "switchSeconds": 5
+      }
+    },
+    {
+      "number": 7,
+      "id": "supportedSquat",
+      "decision": "change",
+      "role": "assistedSquat",
+      "bookLines": [
+        [
+          1382,
+          1425
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45,
+        "counts": [
+          4,
+          2
+        ]
+      },
+      "equipment": [
+        "table",
+        "chair"
+      ]
+    },
+    {
+      "number": 8,
+      "id": "splitSquat",
+      "decision": "flag",
+      "role": "splitSquat",
+      "bookLines": [
+        [
+          1688,
+          1717
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45,
+        "sides": [
+          "right",
+          "left"
+        ],
+        "sideCapSeconds": 20,
+        "switchSeconds": 5
+      }
+    },
+    {
+      "number": 9,
+      "id": "wallHinge",
+      "decision": "flag",
+      "role": "hingeDrill",
+      "bookLines": [
+        [
+          1965,
+          1977
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45
+      },
+      "externalLoad": false
+    },
+    {
+      "number": 10,
+      "id": "kickback",
+      "decision": "change",
+      "role": "hipExtension",
+      "bookLines": [
+        [
+          1784,
+          1793
+        ],
+        [
+          1893,
+          1902
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45,
+        "sides": [
+          "right",
+          "left"
+        ],
+        "sideCapSeconds": 20,
+        "switchSeconds": 5
+      }
+    },
+    {
+      "number": 11,
+      "id": "counterPush",
+      "decision": "replace",
+      "role": "retired",
+      "bookLines": [
+        [
+          1450,
+          1465
+        ]
+      ],
+      "removeFromCandidates": true,
+      "reviewAlternative": "wallPush"
+    },
+    {
+      "number": 12,
+      "id": "seatedPress",
+      "decision": "flag",
+      "role": "diagonalPress",
+      "bookLines": [
+        [
+          1749,
+          1760
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45
+      }
+    },
+    {
+      "number": 13,
+      "id": "seatedRow",
+      "decision": "flag",
+      "role": "row",
+      "bookLines": [
+        [
+          1643,
+          1669
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45
+      }
+    },
+    {
+      "number": 14,
+      "id": "seatedCurl",
+      "decision": "keep",
+      "role": "elbowFlexion",
+      "bookLines": [
+        [
+          1630,
+          1670
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45,
+        "counts": [
+          2,
+          4
+        ]
+      },
+      "earliestPart": 2
+    },
+    {
+      "number": 15,
+      "id": "suitcaseWalk",
+      "decision": "replace",
+      "role": "retired",
+      "bookLines": [
+        [
+          1843,
+          1848
+        ],
+        [
+          1344,
+          1352
+        ]
+      ],
+      "removeFromCandidates": true,
+      "reviewAlternative": "unloadedWalk"
+    },
+    {
+      "number": 16,
+      "id": "seatedHeel",
+      "decision": "change",
+      "role": "seatedHeelRaise",
+      "bookLines": [
+        [
+          1480,
+          1492
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45
+      },
+      "externalLoad": false
+    },
+    {
+      "number": 17,
+      "id": "toeRaise",
+      "decision": "change",
+      "role": "dorsiflexion",
+      "bookLines": [
+        [
+          1480,
+          1487
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45
+      }
+    },
+    {
+      "number": 18,
+      "id": "tandem",
+      "decision": "flag",
+      "role": "tandemBalance",
+      "bookLines": [
+        [
+          1480,
+          1492
+        ]
+      ],
+      "dose": {
+        "kind": "hold",
+        "capSeconds": 45,
+        "sides": [
+          "right",
+          "left"
+        ],
+        "sideCapSeconds": 20,
+        "switchSeconds": 5
+      }
+    },
+    {
+      "number": 19,
+      "id": "singleLeg",
+      "decision": "flag",
+      "role": "supportedBalance",
+      "bookLines": [
+        [
+          1784,
+          1793
+        ],
+        [
+          1808,
+          1812
+        ]
+      ],
+      "dose": {
+        "kind": "hold",
+        "capSeconds": 45,
+        "sides": [
+          "right",
+          "left"
+        ],
+        "sideCapSeconds": 20,
+        "switchSeconds": 5
+      }
+    },
+    {
+      "number": 20,
+      "id": "sideRaise",
+      "decision": "change",
+      "role": "hipAbduction",
+      "bookLines": [
+        [
+          1784,
+          1816
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45,
+        "sides": [
+          "right",
+          "left"
+        ],
+        "sideCapSeconds": 20,
+        "switchSeconds": 5,
+        "counts": [
+          2,
+          4
+        ]
+      },
+      "externalLoad": false,
+      "equipment": [
+        "table"
+      ],
+      "earliestPart": 2
+    },
+    {
+      "number": 21,
+      "id": "seatedMarch",
+      "decision": "flag",
+      "role": "seatedMarch",
+      "bookLines": [
+        [
+          1834,
+          1839
+        ],
+        [
+          1929,
+          1977
+        ]
+      ],
+      "dose": {
+        "kind": "alternatingTotal",
+        "capSeconds": 45
+      }
+    },
+    {
+      "number": 22,
+      "id": "wallPlank",
+      "decision": "flag",
+      "role": "wallHold",
+      "bookLines": [
+        [
+          1450,
+          1465
+        ]
+      ],
+      "dose": {
+        "kind": "repeatHold",
+        "holdSeconds": 10,
+        "betweenSeconds": 5,
+        "cycles": 2
+      }
+    },
+    {
+      "number": 23,
+      "id": "wallReach",
+      "decision": "replace",
+      "role": "retired",
+      "bookLines": [
+        [
+          1520,
+          1552
+        ]
+      ],
+      "removeFromCandidates": true,
+      "reviewAlternative": "fingerMarch"
+    },
+    {
+      "number": 24,
+      "id": "kneeExtension",
+      "decision": "change",
+      "role": "kneeExtension",
+      "bookLines": [
+        [
+          1834,
+          1841
+        ],
+        [
+          1862,
+          1874
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45,
+        "sides": [
+          "right",
+          "left"
+        ],
+        "sideCapSeconds": 20,
+        "switchSeconds": 5,
+        "counts": [
+          2,
+          4
+        ]
+      },
+      "externalLoad": false,
+      "pairWith": "supportedKneeCurl",
+      "equipment": [
+        "chair"
+      ],
+      "earliestPart": 3
+    }
+  ],
+  "add": [
+    {
+      "number": 25,
+      "id": "fingerMarch",
+      "name": "坐姿手指爬墙",
+      "role": "mobility",
+      "earliestPart": 1,
+      "equipment": [
+        "chair"
+      ],
+      "bookLines": [
+        [
+          1520,
+          1552
+        ]
+      ],
+      "dose": {
+        "kind": "sequence",
+        "steps": [
+          "imaginaryWall",
+          "behindBackReach",
+          "palmsOutReach"
+        ],
+        "holdSecondsEach": 10,
+        "cycles": 1
+      },
+      "adapted": true
+    },
+    {
+      "number": 26,
+      "id": "supportedKneeCurl",
+      "name": "扶桌屈膝",
+      "role": "kneeFlexion",
+      "earliestPart": 3,
+      "equipment": [
+        "table"
+      ],
+      "bookLines": [
+        [
+          1893,
+          1916
+        ]
+      ],
+      "dose": {
+        "kind": "practice",
+        "capSeconds": 45,
+        "sides": [
+          "right",
+          "left"
+        ],
+        "sideCapSeconds": 20,
+        "switchSeconds": 5,
+        "counts": [
+          2,
+          4
+        ]
+      },
+      "pairWith": "kneeExtension",
+      "externalLoad": false,
+      "adapted": true
+    },
+    {
+      "number": 27,
+      "id": "unloadedWalk",
+      "name": "空手慢走",
+      "role": "warmup",
+      "earliestPart": 1,
+      "equipment": [],
+      "bookLines": [
+        [
+          1344,
+          1361
+        ]
+      ],
+      "dose": {
+        "kind": "timed",
+        "seconds": 300
+      },
+      "externalLoad": false
+    },
+    {
+      "number": 28,
+      "id": "neckBackStretch",
+      "name": "坐姿颈背伸展",
+      "role": "cooldown",
+      "earliestPart": 1,
+      "equipment": [
+        "chair"
+      ],
+      "bookLines": [
+        [
+          2137,
+          2155
+        ]
+      ],
+      "dose": {
+        "kind": "repeatHold",
+        "holdSeconds": 20,
+        "cycles": 2,
+        "betweenSeconds": 5
+      },
+      "adapted": true
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+Round 8. Owner decisions: Direction A mountain/light approved as CONTENT illustration; theme stays enamel series; app icon stays enamel mug. BUT characters still stiff, not comforting/relaxing, slight uncanny valley. Redo characters. Then deliver FULL app UI/UX effect images.
+
+1. Character redesign v3: diagnose uncanny/stiff causes (profile-only, rigid posture, facial detail level, proportions, gaze). Research comforting character design (soft shapes without childish, warm editorial figures, relaxed posture language). Produce 8 selectable characters v3: relaxed, warm, dignified, clearly illustrated (not pseudo-realistic). Show character sheet + before/after vs v2.
+2. Full app UI/UX effect set in final visual system (enamel theme + mountain content illustration + v3 characters): render ALL screens: elder home, safety place, safety body, rest/120, prepare, warmup, workout exercise, transition, pause, check-in 3 questions, check-in done (mountain), calendar, character pick, settings, consent, family overview, elder detail, invite QR, onboarding child setup. Consistent phone frames, one overview board + individual PNGs in mockups/final/.
+3. App icon: enamel mug refined in new palette (not childish), 3 variants.
+4. PROCESS.md round 8: uncanny diagnosis, character changes, screen inventory.
+
+Elderly constraints unchanged. Chinese. ASCII-safe.

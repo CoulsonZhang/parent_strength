@@ -1,0 +1,10 @@
+Round 9: evidence audit. Source book text in growing-stronger.txt (CDC/Tufts Growing Stronger, free distribution). Our library: EXERCISE-LIBRARY.md (24 exercises) + PROJECT.md decisions.
+
+Tasks:
+1. Extract from book: full exercise list with dose (sets/reps/tempo), progression rules (when to add weight, 8-12 rule), safety screening (PAR-Q style questions), warmup/cooldown, balance exercises, program structure (3 parts, 12 weeks).
+2. Audit our 24 exercises one by one vs book: keep / change dose / replace / flag risk, each with book page/chapter citation. Special attention: our 45s timed format vs book rep-based 8-12; our intensity 4-6/10 vs book effort guidance; hip hinge depth; balance volume.
+3. New exercises from book we lack that fit home/no-floor/elderly constraints: propose additions with plain Chinese names, cues, dose, illustration notes.
+4. Write AUDIT-GROWING-STRONGER.md (Chinese). Honest gaps: book is 2002, note where modern ACSM guidance differs if you know it, labeled as such.
+5. PROCESS.md round 9.
+
+Do not copy book text verbatim beyond short citations. ASCII-safe files (Chinese content OK in md).

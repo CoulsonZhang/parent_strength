@@ -1,0 +1,21 @@
+You are the UI/UX designer for an iOS app called Parent Strength (Chinese name: parents strength training). Read PROJECT.md in this directory first - it is the full project definition.
+
+Your task this round: DESIGN ONLY, no code yet.
+Deliverables in this directory:
+1. UX-DESIGN.md - complete UX design document:
+   - Design principles for elderly users (60-75 years old, China, iPhone, varying eyesight and tech literacy)
+   - Screen-by-screen spec for MVP: home (choose father/mother), pre-workout safety check, workout player (18-min timer flow), check-in after workout, calendar/history
+   - Typography scale (minimum sizes), color palette (high contrast, father=blue mother=pink per existing convention), touch target sizes, spacing
+   - Voice announcement script points (what TTS says at each transition, in Chinese)
+   - Error/edge states: accidental tap, app backgrounded mid-workout, phone call interruption
+   - Accessibility: Dynamic Type, VoiceOver basics, reduce motion
+2. PROCESS.md - process report: steps taken, decisions made and why, open questions for the owner.
+
+Constraints:
+- Zero learning curve: one primary action per screen, huge buttons, no hamburger menus, no gestures beyond tap
+- No account/login in MVP
+- Chinese UI text
+- Write design doc in Chinese (owner reads Chinese), technical terms in English OK
+- ASCII-safe file names only
+
+Do not write Swift code this round. Design decisions must be justified for elderly users, not generic app design.

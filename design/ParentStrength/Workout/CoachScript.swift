@@ -1,0 +1,88 @@
+/// The voice script in UX-DESIGN 6.2. Pure text and timing, delivered through CuePlanner.Event.line.
+enum CoachScript {
+    struct Line: Equatable {
+        let text: String
+        var priority = CuePlanner.Priority.normal
+    }
+
+    static let pause = Line(text: "停下了，歇一会儿。不舒服，就按红框的按钮。")
+    static let audioLost = Line(text: "声音断开了，先停一下。")
+    static let resume = Line(text: "站好，马上继续。")
+    static let stopEarly = Line(text: "好，今天就到这。能来练就很好。")
+    static let discomfort = Line(text: "马上停下，坐稳。胸口痛、喘不上气，马上打一二零。", priority: .stop)
+    static let finish = Line(text: "今天练完了，辛苦了。歇一歇，喝口水。")
+    static let skipped = "好，这个不做了。"
+    static let place = Line(text: "先准备好这几样。椅子靠墙放稳。穿防滑的鞋。哑铃和水放在桌上。")
+
+    static func undo(_ phase: Interval.Phase) -> Line {
+        if case let .work(_, exercise) = phase, ExerciseGuide.of(exercise).bothSides {
+            return Line(text: "好，退回来，再做一次。先练右边。")
+        }
+        return Line(text: "好，退回来，再做一次。")
+    }
+
+    /// `second` is whole seconds since the interval began. `afterSkip` drops the leading "好，停。".
+    static func line(for phase: Interval.Phase, second: Int, next: Exercise?, person: String,
+                     afterSkip: Bool = false) -> Line? {
+        let stop = afterSkip ? "" : "好，停。"
+        let nextGuide = next.map(ExerciseGuide.of)
+        switch (phase, second) {
+        case (.preparation, 0):
+            return Line(text: "\(person)，咱们开始了。能听清我说话吗？听不清，就按手机侧面的音量键。")
+        case (.preparation, 15):
+            return Line(text: "练的时候，如果胸口痛、喘不上气、头晕，或者关节特别疼，马上停下来。", priority: .safety)
+        case (.preparation, 30): return Line(text: "用力到有点累，还能说完整的话，就正好。")
+        case (.preparation, 42): return Line(text: "别憋气。做不动就歇着，没关系。")
+        case (.preparation, 53): return Line(text: "站起来，咱们先热热身。")
+
+        case (.warmup, 0): return Line(text: "先原地踏步，慢慢来。")
+        case (.warmup, 150):
+            guard let nextGuide else { return nil }
+            return Line(text: "热身做完了。第一个动作，\(nextGuide.name)。\(nextGuide.spokenSetup)")
+        case (.warmup, 162), (.transition, 12), (.rest, 42): return Line(text: "三、二、一。")
+
+        case let (.work(_, exercise), second):
+            let guide = ExerciseGuide.of(exercise)
+            if guide.bothSides {
+                switch second {
+                case 0: return Line(text: "开始，先练右边。")
+                case 8: return Line(text: guide.spokenHint)
+                case 20: return Line(text: "换左边。")
+                case 25: return Line(text: "左边，开始。")
+                case 40: return Line(text: "还有五秒。")
+                default: return nil
+                }
+            }
+            switch second {
+            case 0: return Line(text: "开始。")
+            case 2: return Line(text: guide.spokenAmount)
+            case 12: return Line(text: guide.spokenHint)
+            case 25: return Line(text: "别憋气，做够了就歇一歇。")
+            case 35: return Line(text: "还有十秒。")
+            default: return nil
+            }
+
+        case (.transition, 0):
+            guard let nextGuide else { return Line(text: stop) }
+            return Line(text: "\(stop)下一个，\(nextGuide.name)。\(nextGuide.spokenSetup)")
+
+        case (.rest, 0): return Line(text: "\(stop)第一轮做完了。坐下歇一歇，喝口水。")
+        case (.rest, 15): return Line(text: "要是觉得不舒服，就点暂停。")
+        case (.rest, 30):
+            guard let nextGuide else { return nil }
+            return Line(text: "还有一轮，动作一样。先做\(nextGuide.name)，\(nextGuide.spokenSetup)")
+
+        case (.cooldown, 0): return Line(text: "\(stop)两轮都做完了，真好。慢慢走一走。")
+
+        case (.warmup, _), (.cooldown, _):
+            guard second % SmallMove.seconds == 0, let moves = SmallMove.moves(in: phase),
+                  second / SmallMove.seconds < moves.count else { return nil }
+            let step = second / SmallMove.seconds
+            if phase == .cooldown, step == moves.count - 1 {
+                return Line(text: "坐下来，慢慢吸气，慢慢呼气。")
+            }
+            return Line(text: "接下来，\(moves[step].name)。")
+        default: return nil
+        }
+    }
+}

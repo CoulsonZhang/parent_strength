@@ -1,0 +1,9 @@
+Round 6 - exercise library expert review (data/programming side). Owner: expand exercise library, existing 6 stay, future program changes must be easy.
+
+Your role: data model + programming logic + second expert opinion.
+1. Independent audit of current 6 exercises (safety, dosing 45s work, transitions, unilateral time split) - write your own verdicts BEFORE reading Claude round 6 if present; note agreements/disagreements after.
+2. Exercise library as DATA: schema for Exercise (id, names, pattern, equipment, cues, variants, contraindications, media refs, version), WorkoutPlan versioning, session snapshot (plan changes never rewrite history), substitution rules. Implement model + seed library (current 6 + placeholders structured for Claude additions) + tests. Migration from hardcoded engine.
+3. Program engine: compose session from pattern slots, A/B templates, progression state per elder per exercise (level, load suggestion), pain-swap logic, adherence-only sharing unchanged.
+4. PROCESS.md round 6: schema, migration, audit verdicts, test results, remaining.
+
+No third-party deps; no commits; ASCII-safe.

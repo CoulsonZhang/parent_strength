@@ -1,0 +1,7 @@
+Round 9: evidence audit, independent. Source: growing-stronger.txt (CDC/Tufts). Our library EXERCISE-LIBRARY.md + PROJECT.md.
+
+Tasks:
+1. Independent audit of our 24 exercises vs book dose/progression/safety rules; table keep/change/replace/flag with citations.
+2. Program-level audit: frequency 2x/week, session length 18min, A/B rotation, 8-week progression vs book 12-week structure; timed 45s vs rep-based implications for app engine (what data model changes if we switch or hybrid).
+3. Additions from book fitting constraints; encode proposed library v2 as data diff (JSON or Swift) without enabling.
+4. Write AUDIT-GPT.md + PROCESS.md round 9. Tests pass if code touched. No commits.

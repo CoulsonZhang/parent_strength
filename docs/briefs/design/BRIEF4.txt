@@ -1,0 +1,16 @@
+Round 4 (overnight). You are design lead for Parent Strength. Owner directive: by morning deliver a polished, tasteful design presentation + technical validation. Code is NOT the priority; design and conception must be excellent. Also: product naming, and generic framework thinking - phase 1 is owners parents, phase 2 expands to many elders/families. Data model, UI/UX must generalize: any elder (not just father/mother), any family, multiple children/coaches, neutral naming.
+
+Context: round 3 parents UI is built and working (your screenshots/ has 36). Read PROJECT.md (updated), UX-DESIGN.md v2.
+
+Deliverables:
+1. DESIGN-V3.md - the generic product design:
+   - Product naming: propose 8-10 Chinese name candidates + English, with reasoning (elder-friendly, children-payer appeal, App Store searchability, trademark risk notes). Recommend top 2. Avoid medical claims in name.
+   - Identity model redesign: elder profile (name, avatar color/shape, birth year optional), family circle, roles (elder/child/coach), invitation flow. Parents UI changes when profile is generic (no hardcoded father/mother/blue/pink).
+   - Visual identity upgrade: this is the taste deliverable. Refine palette, typography, icon/app-icon concepts, illustration style direction beyond current line art. Describe precisely with hex values and rationale; keep elderly contrast rules from v2.
+   - Family dashboard full design (screens, wireframes, states) - generic multi-elder.
+   - Onboarding for phase 2: child installs, creates elder profile, invites elder phone via QR/link, elder side zero-setup.
+   - What stays hardcoded for phase 1 vs generic from day one (table with cost of deferring).
+2. Mockups: render high-fidelity mockup images (HTML/CSS rendered via Chrome headless is fine) of 6 key screens with new visual identity: elder home, workout player, check-in done, family dashboard overview, elder detail, onboarding invite. Save to mockups/ PNG, consistent phone frame, tasteful. This is what owner judges in the morning - make it beautiful within elderly constraints.
+3. PROCESS.md round 4: decisions, naming recommendation summary, open questions.
+
+Chinese. ASCII-safe names.

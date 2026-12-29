@@ -1,0 +1,10 @@
+Round 6 - exercise library expert review (design/exercise science side). Owner: Claude+GPT act as training expert panel, re-audit exercise library, ADD more exercises so future program changes are easy; existing 6 stay.
+
+Your role: exercise science + elderly safety reviewer.
+1. Audit current 6 (chair sit-to-stand, wall push-up, one-arm row, hip hinge/RDL, calf raise, suitcase carry hold): form cues, contraindications, progression/regression, common errors, safety for 60-80yo beginners at home with chair/table/dumbbells. Flag any pose errors in current illustrations (check mockups/11_characters.png poses).
+2. Propose expanded library: total 18-24 exercises across patterns (squat, hinge, push, pull, carry, calf/ankle, balance, core, mobility). Each: Chinese plain name, equipment, setup, cues (voice script lines), easier/harder variants, contraindications, which current exercise it can substitute. Home-only, chair/table/wall/dumbbells/bodyweight.
+3. Program design: how library composes into 18-min sessions (slots by pattern), 2x/week template A/B variation, progression rules over 8 weeks (reps/load/time), deload, when to swap exercise (pain rule).
+4. Deliver EXERCISE-LIBRARY.md. Illustrations: render pose sheet for NEW exercises in same character style (one character enough) mockups/14_new_exercises.png.
+5. PROCESS.md round 6: audit verdicts, additions, disagreements/uncertainties flagged honestly (you are not a clinician; mark what needs human professional review).
+
+Chinese. ASCII-safe.

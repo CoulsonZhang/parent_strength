@@ -1,0 +1,9 @@
+Round 7 - visual redesign. Owner verdict: enamel mug looks too elementary-school; illustration/animation must be more modern, designed, durable, rich in small details - must feel crafted, not AI slop.
+
+Research first (web): modern editorial illustration for health/fitness apps, contemporary Chinese design (e.g. modern guochao done tastefully), premium elderly/lifestyle brands, award-level app illustration systems. Cite references you actually looked at.
+
+Deliver:
+1. VISUAL-V2.md: critique of current style (why it reads childish), 2-3 distinct art directions with rationale, recommend one. Cover: palette (sophisticated, not primary-school), typography pairing, illustration technique (line weight, texture/grain, shading, detail density), character redesign (dignified adults, not cartoon elders), motion/animation principles (micro-interactions, breathing idle, transitions - specify), icon redesign (mug may evolve or be replaced - propose).
+2. Render: style board mockups/style_board.png (palette, type, texture, character studies) + re-render 3 key screens in new direction (elder home, workout, check-in done) mockups/v2_home.png etc. + character sheet v2 for 4 characters.
+3. Detail checklist: 15+ small crafted details (empty states, haptics, sound, seasonal touches, calendar marks, progress metaphor replacing mug count if needed).
+Constraints unchanged: elderly contrast/size, one-thing-per-screen, dignified not cute. Chinese. ASCII-safe.

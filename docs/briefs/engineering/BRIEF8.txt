@@ -1,0 +1,8 @@
+Round 8 support. Owner: mountain/light = content illustration, enamel theme + mug icon stay, characters redo (stiff/uncanny), full UI/UX effect set by Claude.
+
+Your tasks:
+1. Independent character critique: why stiff/uncanny, what comforting character systems do (research), concrete do/dont list for Claude v3. Write CHARACTER-CRITIQUE.md.
+2. Implementation readiness: map final screen inventory to existing SwiftUI views, list gaps (screens not built: family UI, character pick, consent, invite), estimate effort per gap, asset list needed from design (characters x poses x exercises matrix, mountain layers, icon).
+3. PROCESS.md round 8.
+
+No commits; ASCII-safe.
