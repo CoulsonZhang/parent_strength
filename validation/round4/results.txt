@@ -1,0 +1,37 @@
+/tmp/ps4-ios.log:** BUILD SUCCEEDED **
+/tmp/ps4-release.log:** BUILD SUCCEEDED **
+Test Case '-[ParentStrengthTests.FamilyTests testBackfillAndIdempotentEditAndWithdrawal]' passed (0.014 seconds).
+Test Case '-[ParentStrengthTests.FamilyTests testDashboardBoundaries]' passed (0.002 seconds).
+Test Case '-[ParentStrengthTests.FamilyTests testInviteScope]' passed (0.001 seconds).
+Timer checked at 2045 instants
+Test Case '-[ParentStrengthTests.FamilyTests testJitteredEighteenMinutes]' passed (0.003 seconds).
+Test Case '-[ParentStrengthTests.FamilyTests testProjectionAndConsent]' passed (0.001 seconds).
+Test Case '-[ParentStrengthTests.FamilyTests testRecordBindingAndStopPrivacy]' passed (0.002 seconds).
+Test Case '-[ParentStrengthTests.FamilyTests testRetrySurvivesRelaunchAndChecksAccount]' passed (0.003 seconds).
+Test Case '-[ParentStrengthTests.FamilyTests testRevocationAndAccountReset]' passed (0.001 seconds).
+Test Case '-[ParentStrengthTests.FamilyTests testStaleSnapshotAndFailedRead]' passed (0.001 seconds).
+Test Case '-[ParentStrengthTests.FamilyTests testWithdrawalDuringUploadSurvivesAcknowledgement]' passed (0.001 seconds).
+Test Case '-[ParentStrengthTests.MigrationTests testUpgrade]' passed (0.517 seconds).
+Test Case '-[ParentStrengthTests.ParentsUITests testCountsUseDaysAndMondayWeeks]' passed (0.003 seconds).
+Test Case '-[ParentStrengthTests.ParentsUITests testEveryMomentHasAUsableScene]' passed (0.024 seconds).
+Test Case '-[ParentStrengthTests.ParentsUITests testNoneExcludesSymptoms]' passed (0.001 seconds).
+Test Case '-[ParentStrengthTests.ParentsUITests testOnlyRoundOneCounts]' passed (0.011 seconds).
+Test Case '-[ParentStrengthTests.ParentsUITests testPauseCountsInBeforeContinuing]' passed (0.005 seconds).
+Test Case '-[ParentStrengthTests.ParentsUITests testRelaunchContinuesSameSessionAndExpires]' passed (0.007 seconds).
+Test Case '-[ParentStrengthTests.ParentsUITests testScriptFollowsDesignTimeline]' passed (0.017 seconds).
+Test Case '-[ParentStrengthTests.ParentsUITests testSkipCanBeUndoneFromTheStart]' passed (0.007 seconds).
+Test Case '-[ParentStrengthTests.ParentsUITests testSmallMoveSkipStaysInsideWarmup]' passed (0.003 seconds).
+Test Case '-[ParentStrengthTests.RoundTwoTests testControlCues]' passed (0.000 seconds).
+Test Case '-[ParentStrengthTests.RoundTwoTests testDashboardFieldsAndPreferences]' passed (0.005 seconds).
+Test Case '-[ParentStrengthTests.RoundTwoTests testPhaseCues]' passed (0.000 seconds).
+Test Case '-[ParentStrengthTests.RoundTwoTests testSafetyPreemptsGuidanceAndStopPreemptsSafety]' passed (0.000 seconds).
+Test Case '-[ParentStrengthTests.RoundTwoTests testSkippedWorkAndStop]' passed (0.000 seconds).
+Test Case '-[ParentStrengthTests.WorkoutTests testBeginnerV1]' passed (0.000 seconds).
+Test Case '-[ParentStrengthTests.WorkoutTests testDelayedTickAndTerminalState]' passed (0.000 seconds).
+Test Case '-[ParentStrengthTests.WorkoutTests testPauseResumePreservesFractionalTime]' passed (0.000 seconds).
+Test Case '-[ParentStrengthTests.WorkoutTests testSkipLastInterval]' passed (0.000 seconds).
+Test Case '-[ParentStrengthTests.WorkoutTests testSkipWhileRunningAndPaused]' passed (0.000 seconds).
+Test Case '-[ParentStrengthTests.WorkoutTests testStoredCheckIn]' passed (0.003 seconds).
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.633 (0.642) seconds
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.633 (0.650) seconds
+** TEST SUCCEEDED **
