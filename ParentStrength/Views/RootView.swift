@@ -60,15 +60,15 @@ struct RootView: View {
             }
             #endif
         case let .age(role):
-            MessagePage(title: "您满 69 岁了吗？", text: "满 69 岁，请先问医生能否做力量训练。回答只保存在这台手机上。") {
+            MessagePage(title: "您满 69 岁了吗？", text: "回答只保存在这台手机上。") {
                 Button("已满 69 岁") { answer(.needsDoctor, role) }.buttonStyle(.main(role.color))
                 Button("还没满 69 岁") { answer(.under69, role) }.buttonStyle(.second())
                 Button("今天不练") { cancelScreening() }.buttonStyle(.second())
             }
         case let .doctor(role):
-            MessagePage(title: "医生同意您做力量训练了吗？", text: "还没问过或不确定，今天先休息。") {
-                Button("先问医生，今天不练") { cancelScreening() }.buttonStyle(.main(role.color))
-                Button("医生已同意") { answer(.doctorConfirmed, role) }.buttonStyle(.second())
+            MessagePage(title: "温馨提醒", text: "满 69 岁，建议先问医生能否做力量训练。") {
+                Button("继续") { proceed(role) }.buttonStyle(.main(role.color))
+                Button("先问医生，今天不练") { cancelScreening() }.buttonStyle(.second())
                 Button("重新选择年龄") { screen = .age(role) }.buttonStyle(.second())
             }
         case let .trainedToday(role):
@@ -149,7 +149,7 @@ struct RootView: View {
             screeningSaveFailed = true
             return
         }
-        if person.canTrain { proceed(role) } else { screen = .doctor(role) }
+        if answer == .needsDoctor { screen = .doctor(role) } else { proceed(role) }
     }
 
     private func cancelScreening() {

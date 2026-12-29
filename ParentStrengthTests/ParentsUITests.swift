@@ -30,23 +30,28 @@ final class ParentsUITests: XCTestCase {
         (try? store.mainContext.fetch(FetchDescriptor<WorkoutSession>())) ?? []
     }
 
-    func testScreeningIsLocalAndCannotBeBypassed() throws {
+    func testAgeReminderAllowsStartAndResumeWithoutDoctorConfirmation() throws {
         let workout = WorkoutController(role: .father, context: store.mainContext, defaults: defaults,
                                         say: { _ in }, hush: {})
         XCTAssertThrowsError(try workout.prepare())
         workout.person.screening = .needsDoctor
-        XCTAssertThrowsError(try workout.prepare(symptomsResolved: true))
+        try store.mainContext.save()
+        try workout.prepare()
         workout.start()
-        XCTAssertEqual(workout.timer.state, .ready)
+        XCTAssertEqual(workout.timer.state, .running)
+        workout.pause()
+        workout.resume()
+        XCTAssertEqual(workout.stage, .resuming)
+        XCTAssertEqual(Person.find(.father, in: ModelContext(store)).screening, .needsDoctor)
+        XCTAssertNil(Person.find(.mother, in: store.mainContext).screening)
+    }
+
+    func testPreviouslyConfirmedProfileCanStillTrain() throws {
+        let workout = WorkoutController(role: .father, context: store.mainContext, defaults: defaults,
+                                        say: { _ in }, hush: {})
         workout.person.screening = .doctorConfirmed
         workout.start()
         XCTAssertEqual(workout.timer.state, .running)
-        XCTAssertEqual(Person.find(.father, in: ModelContext(store)).screening, .doctorConfirmed)
-        XCTAssertNil(Person.find(.mother, in: store.mainContext).screening)
-        workout.pause()
-        workout.person.screening = .needsDoctor
-        workout.resume()
-        XCTAssertEqual(workout.stage, .paused)
     }
 
     func testRestAndRestoreAtRowSwitch() throws {

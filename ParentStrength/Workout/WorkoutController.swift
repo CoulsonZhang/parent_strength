@@ -49,7 +49,7 @@ final class WorkoutController {
     private(set) var program: SessionProgram?
     func prepare(symptomsResolved: Bool = false) throws {
         guard timer.state == .ready else { return }
-        guard person.canTrain else { throw WorkoutPlan.Failure.reviewRequired }
+        guard person.hasAnsweredAgeQuestion else { throw WorkoutPlan.Failure.reviewRequired }
         let selection = try person.nextProgram(symptomsResolved: symptomsResolved)
         program = selection
         timer = WorkoutTimer(intervals: selection.intervals)
@@ -57,7 +57,7 @@ final class WorkoutController {
 
     func start() {
         if program == nil { try? prepare() }
-        guard person.canTrain, program != nil else { return }
+        guard person.hasAnsweredAgeQuestion, program != nil else { return }
         guard timer.state == .ready else { return }
         startedAt = .now
         lastTick = .now
@@ -171,7 +171,7 @@ final class WorkoutController {
     }
 
     func resume() {
-        guard person.canTrain, stage == .paused || stage == .confirmingEnd, !expireIfNeeded() else { return }
+        guard person.hasAnsweredAgeQuestion, stage == .paused || stage == .confirmingEnd, !expireIfNeeded() else { return }
         resumeLeft = .seconds(5)
         lastTick = .now
         stage = .resuming

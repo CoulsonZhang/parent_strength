@@ -13,7 +13,7 @@ final class Person {
     // Local SwiftData only. Never included in the family record or program snapshot.
     enum Screening: String, Codable { case under69, needsDoctor, doctorConfirmed }
     var screening: Screening?
-    var canTrain: Bool { screening == .under69 || screening == .doctorConfirmed }
+    var hasAnsweredAgeQuestion: Bool { screening != nil }
 
     var characterID: String = "default"
     var addressForm: String = ""
