@@ -756,3 +756,33 @@ start and resume with the reminder, profile isolation and prior approval.
 
     export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
     xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -derivedDataPath /private/tmp/ps12-sim -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' -parallel-testing-enabled NO test
+
+## Round 13 · 2026-12-29 · Environment hardening
+
+Fetched GitHub main at 0c0a94b. Synced Claude's separate prototype under
+design/ in 3e184e9, including the missing family and character work, automatic
+signing configuration and age reminder changes. Kept the shared text
+reference linked to the root copy. Excluded local logs, Xcode user state
+and working briefs from the source comparison.
+
+Added executable build, test and signing commands and documented the
+macOS runner setup in [README](README.md#developer-setup). Xcode 26.2
+worked through DEVELOPER_DIR without changing system xcode-select.
+
+    ./tools/sign-check.sh
+    APP=design ./tools/sign-check.sh
+    ./tools/build.sh
+    DESTINATION='generic/platform=iOS' ./tools/build.sh
+    DESTINATION="platform=iOS Simulator,id=$UDID" ./tools/test.sh
+    APP=design DESTINATION="platform=iOS Simulator,id=$UDID" ./tools/test.sh
+
+Both offline project checks passed. The engineering Release builds for
+simulator and generic iOS succeeded with signing disabled. No signed
+export, provisioning or live CloudKit delivery was verified by these checks.
+
+Booted a dedicated iPhone 17 on iOS 26.2, installed the unsigned simulator
+build and launched com.coulsonz.ParentStrength. The [home screenshot](validation/round13/home.png)
+shows both parent choices, family access and the calendar. All 44 engineering
+and 56 prototype tests passed, including the prototype's age reminder
+regression. Restored the engineering build after testing, verified launch
+again and shut down the simulator.

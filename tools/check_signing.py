@@ -1,10 +1,16 @@
 """Run without arguments for project checks or pass an exported device .app and development/production."""
+import os
 import plistlib
 import subprocess
 import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
+app_name = os.environ.get("APP", "engineering")
+if app_name == "design":
+    root /= "design"
+elif app_name != "engineering":
+    raise SystemExit("APP must be engineering or design")
 bundle = "com.coulsonz.ParentStrength"
 container = "iCloud." + bundle
 
