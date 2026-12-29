@@ -737,3 +737,22 @@ the round 10 age gate, pending alignment with the latest reminder-only decision.
 Initial push blocked by GitHub CLI HTTP 401 and unavailable HTTPS Keychain
 credentials. SSH also denied access. After login, push main normally and
 compare git rev-parse HEAD with git ls-remote origin refs/heads/main.
+
+## Round 12 · 2026-12-29 · GitHub push and age reminder
+
+Pushed the three prepared commits to CoulsonZhang/parent_strength on main
+by fast-forward from 1fdc9fb through 5ff44e1, 5d18a29 and f03aa2a.
+GitHub HEAD and main matched f03aa2a. The recursive GitHub tree matched
+all 400 local paths, modes, object types and hashes.
+
+Pushed 9d17da6 by fast-forward and verified GitHub HEAD. The app still
+asks the age question locally. At 69+ the reminder offers Continue, rest
+or age correction. Starting and resuming require no doctor confirmation.
+Existing answers remain readable and continuing records no approval.
+Symptom review is unchanged.
+
+All 44 app tests passed on the iPhone 17 simulator (iOS 26.2), including
+start and resume with the reminder, profile isolation and prior approval.
+
+    export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+    xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -derivedDataPath /private/tmp/ps12-sim -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' -parallel-testing-enabled NO test
