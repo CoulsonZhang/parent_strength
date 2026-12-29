@@ -4,35 +4,44 @@ import Network
 import SwiftData
 import SwiftUI
 
-/// One straight path through the app. Screens replace each other, so there is no swipe-back to discover.
+/// Everything on a phone whose person trains. One straight path: screens replace each other, so there is no
+/// swipe-back to discover. The person is fixed by DeviceIdentity; nothing here can switch it.
 struct RootView: View {
     enum Screen {
         case home, calendar, video, family
-        case pick(firstTime: Bool), settings, address, sharing, consent(ShareRequest), lab
-        case age(Person.Role), doctor(Person.Role)
-        case trainedToday(Person.Role), place(Person.Role), body(Person.Role)
+        case pick, settings, address, sharing, join, consent(ShareRequest), lab
+        case age(fromSettings: Bool), doctor
+        case trainedToday, place, body
         case unwell(duringWorkout: Bool)
-        case workout, continueWorkout, review(Person.Role)
+        case workout, continueWorkout, review
         case checkIn(WorkoutSession, CheckIn.Completion), completed(WorkoutSession), askReminder
         case message(String, String)
 
         var key: String { String(describing: self).components(separatedBy: "(")[0] }
     }
 
+    let person: Person
+    let role: DeviceIdentity.Role
+    let source: FamilySource
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @EnvironmentObject private var directory: FamilyDirectory
     @AppStorage("reminderAsked") private var reminderAsked = false
-    // Whose phone this is. Empty until someone answers, or when it is a family member's phone.
-    @AppStorage("phoneRole", store: AppDefaults.store) private var phoneRole = ""
-    @AppStorage("familyPhone", store: AppDefaults.store) private var familyPhone = false
-    // Offered once. Leaving halfway falls back to the default companion instead of asking forever.
-    @AppStorage("companionOffered", store: AppDefaults.store) private var companionOffered = false
-    @Query private var sessions: [WorkoutSession]
     @StateObject private var speech = WorkoutSpeech()
-    @State private var screen = Screen.home
+    @State private var screen: Screen
+    @State private var launched = false
     @State private var workout: WorkoutController?
     @State private var screeningSaveFailed = false
+
+    init(person: Person, role: DeviceIdentity.Role, source: FamilySource, pairFirst: Bool = false) {
+        self.person = person
+        self.role = role
+        self.source = source
+        // A family member mostly looks, so their phone opens on the family. Elders open on their own home.
+        let first: Screen = role == .family ? .family : pairFirst && source.invites.isAvailable ? .join : .home
+        _screen = State(initialValue: first)
+    }
 
     var body: some View {
         content
@@ -40,7 +49,6 @@ struct RootView: View {
             .id(screen.key)
             .transition(.opacity)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: screen.key)
-            .preferredColorScheme(.light)
             .alert("没能保存回答，请重试", isPresented: $screeningSaveFailed) {
                 Button("好的") {}
             }
@@ -52,26 +60,28 @@ struct RootView: View {
     private var content: some View {
         switch screen {
         case .home:
-            if let role = Person.Role(rawValue: phoneRole) {
-                HomeView(person: Person.find(role, in: context), role: role, start: { choose(role) },
-                         openCalendar: { screen = .calendar }, openSettings: { screen = .settings })
-            } else {
-                WhoView(choose: adopt, family: { familyPhone = true; screen = .family })
+            HomeView(person: person, start: start, openCalendar: { screen = .calendar },
+                     openFamily: { screen = .family }, openSettings: { screen = .settings })
+        case .pick:
+            CharacterPickView(selected: person.companion, back: { screen = .settings }) {
+                try person.choose($0, in: context)
+                screen = .settings
             }
-        case let .pick(firstTime):
-            if let person { CharacterPickView(person: person, back: firstTime ? nil : { screen = .settings }) {
-                screen = firstTime ? .home : .settings
-            } }
         case .settings:
-            if let person {
-                SettingsView(person: person, watchers: watchers, back: { screen = .home },
-                             pickCompanion: { screen = .pick(firstTime: false) }, editAddress: { screen = .address },
-                             openSharing: { screen = .sharing }, switchPerson: { phoneRole = ""; screen = .home })
-            }
+            SettingsView(person: person, watching: watching, back: { screen = .home },
+                         pickCompanion: { screen = .pick }, editAddress: { screen = .address },
+                         openSharing: { screen = .sharing }, editAge: { screen = .age(fromSettings: true) })
         case .address:
-            if let person { AddressView(person: person) { screen = .settings } }
-        case .sharing: sharing
-        case let .consent(request): consent(request)
+            AddressView(address: person.addressForm, back: { screen = .settings }) {
+                try setAddress($0)
+                screen = .settings
+            }
+        case .sharing:
+            SharingView(person: person, members: directory.joined) { screen = role == .family ? .family : .settings }
+        case .join:
+            JoinView(invites: source.invites, skipTitle: "以后再说", skip: { screen = landing }) { screen = .consent($0) }
+        case let .consent(request):
+            ConsentView(request: request, board: .own(person, name: request.memberName)) { decide(request, $0) }
         case .lab:
             #if DEBUG && !targetEnvironment(simulator)
             FamilyLab { screen = .home }
@@ -79,40 +89,46 @@ struct RootView: View {
             EmptyView()
             #endif
         case .calendar:
-            CalendarView(back: { screen = .home }, openVideo: { screen = .video })
+            CalendarView(person: person, back: { screen = .home }, openVideo: { screen = .video })
         case .video:
             VideoView { screen = .calendar }
         case .family:
-            family
-        case let .age(role):
+            if role == .family {
+                FamilyView(source: source, me: person, train: { screen = .home }, openSharing: { screen = .sharing },
+                           consent: { screen = .consent($0) })
+            } else {
+                ElderFamilyView(person: person, source: source, back: { screen = .home },
+                                openSharing: { screen = .sharing }, join: { screen = .join })
+            }
+        case let .age(fromSettings):
             MessagePage(title: "您满 69 岁了吗？", text: "回答只保存在这台手机上。") {
-                Button("已满 69 岁") { answer(.needsDoctor, role) }.buttonStyle(.main(role.color))
-                Button("还没满 69 岁") { answer(.under69, role) }.buttonStyle(.second())
-                Button("今天不练") { cancelScreening() }.buttonStyle(.second())
+                Button("已满 69 岁") { answer(.needsDoctor, fromSettings) }.buttonStyle(.main(.enamel))
+                Button("还没满 69 岁") { answer(.under69, fromSettings) }.buttonStyle(.second())
+                Button(fromSettings ? "不改了" : "今天不练") { if fromSettings { screen = .settings } else { cancelScreening() } }
+                    .buttonStyle(.second())
             }
-        case let .doctor(role):
+        case .doctor:
             MessagePage(title: "温馨提醒", text: "满 69 岁，建议先问医生能否做力量训练。") {
-                Button("继续") { proceed(role) }.buttonStyle(.main(role.color))
+                Button("继续") { if stampAge() { proceed() } }.buttonStyle(.main(.enamel))
                 Button("先问医生，今天不练") { cancelScreening() }.buttonStyle(.second())
-                Button("重新选择年龄") { screen = .age(role) }.buttonStyle(.second())
+                Button("重新选择年龄") { screen = .age(fromSettings: false) }.buttonStyle(.second())
             }
-        case let .trainedToday(role):
-            MessagePage(title: "\u{4eca}\u{5929}\u{5df2}\u{7ecf}\u{7ec3}\u{8fc7}\u{4e86}", text: "\u{808c}\u{8089}\u{4e5f}\u{8981}\u{4f11}\u{606f}\u{ff0c}\u{8fc7}\u{4e00}\u{4e24}\u{5929}\u{518d}\u{7ec3}\u{66f4}\u{597d}\u{3002}") {
-                Button("\u{8fd8}\u{60f3}\u{518d}\u{7ec3}\u{4e00}\u{6b21}") { showPlace(role) }.buttonStyle(.second()).padding(.bottom, 8)
-                Button("\u{597d}\u{ff0c}\u{4eca}\u{5929}\u{4f11}\u{606f}") { screen = .home }.buttonStyle(.main(role.color))
+        case .trainedToday:
+            MessagePage(title: "今天已经练过了", text: "肌肉也要休息，过一两天再练更好。") {
+                Button("还想再练一次", action: showPlace).buttonStyle(.second()).padding(.bottom, 8)
+                Button("好，今天休息") { screen = .home }.buttonStyle(.main(.enamel))
             }
-        case let .place(role):
-            PlaceCheckView(role: role, back: { speech.silence(); screen = .home },
-                           next: { speech.silence(); screen = .body(role) })
-        case let .body(role):
-            BodyCheckView(role: role, minutes: Person.find(role, in: context).practiceStage().minutes, back: { showPlace(role) }, unwell: { screen = .unwell(duringWorkout: false) },
-                          start: { begin(role) })
+        case .place:
+            PlaceCheckView(back: { speech.silence(); screen = .home }, next: { speech.silence(); screen = .body })
+        case .body:
+            BodyCheckView(minutes: person.practiceStage().minutes, remindDoctor: person.screening == .needsDoctor,
+                          back: showPlace, unwell: { screen = .unwell(duringWorkout: false) }, start: { begin() })
         case let .unwell(duringWorkout):
             StopAndRestView(duringWorkout: duringWorkout) { screen = .home }
-        case let .review(role):
+        case .review:
             MessagePage(title: "\u{4e0a}\u{6b21}\u{7ec3}\u{4e60}\u{65f6}\u{4e0d}\u{8212}\u{670d}", text: "\u{8fd8}\u{6709}\u{4e0d}\u{9002}\u{5c31}\u{5148}\u{4f11}\u{606f}\u{3002}\u{8bf7}\u{5148}\u{54a8}\u{8be2}\u{533b}\u{751f}\u{ff0c}\u{786e}\u{8ba4}\u{53ef}\u{4ee5}\u{6062}\u{590d}\u{8bad}\u{7ec3}\u{3002}") {
-                Button("\u{4eca}\u{5929}\u{4f11}\u{606f}") { screen = .home }.buttonStyle(.main(role.color))
-                Button("\u{5df2}\u{6062}\u{590d}\u{ff0c}\u{786e}\u{8ba4}\u{53ef}\u{4ee5}\u{7ec3}") { begin(role, symptomsResolved: true) }.buttonStyle(.second())
+                Button("\u{4eca}\u{5929}\u{4f11}\u{606f}") { screen = .home }.buttonStyle(.main(.enamel))
+                Button("\u{5df2}\u{6062}\u{590d}\u{ff0c}\u{786e}\u{8ba4}\u{53ef}\u{4ee5}\u{7ec3}") { begin(symptomsResolved: true) }.buttonStyle(.second())
             }
         case .workout:
             if let workout { WorkoutView(workout: workout, finished: finished) }
@@ -128,11 +144,11 @@ struct RootView: View {
                         workout.resume()
                         if workout.outcome == nil { screen = .workout } else { settle() }
                     }
-                    .buttonStyle(.main(workout.role.color))
+                    .buttonStyle(.main(.enamel))
                 }
             }
         case let .checkIn(session, suggested):
-            CheckInView(session: session, role: role(of: session), suggested: suggested) {
+            CheckInView(session: session, suggested: suggested) {
                 screen = .completed(session)
             }
         case let .completed(session):
@@ -154,129 +170,100 @@ struct RootView: View {
         }
     }
 
-    private var person: Person? {
-        Person.Role(rawValue: phoneRole).map { Person.find($0, in: context) }
+    private var landing: Screen { role == .family ? .family : .home }
+
+    /// Only people who are still in the circle count.
+    private var watching: Int {
+        guard let id = person.profileID else { return 0 }
+        return ConsentLog().granted(id).intersection(directory.joined.map(\.id)).count
     }
 
-    private var watchers: [String] { person?.profileID.map { ConsentLog().granted($0) } ?? [] }
-
-    @ViewBuilder
-    private var family: some View {
-        let goTrain = { familyPhone = false; screen = .home }
-        #if DEBUG
-        if Demo.isActive { Demo.family(goTrain: goTrain) } else { FamilyView(goTrain: goTrain) }
-        #else
-        FamilyView(goTrain: goTrain)
-        #endif
+    private func setAddress(_ address: String) throws {
+        let previous = person.addressForm
+        person.addressForm = address
+        do { try context.save() } catch { person.addressForm = previous; throw error }
     }
 
-    private var sharing: some View {
-        MessagePage(title: watchers.isEmpty ? "现在没有人在看" : "\(watchers.joined(separator: "、"))能看您哪天练过",
-                    text: "哪里不舒服，只留在这部手机上。", background: .porcelain) {
-            ForEach(watchers, id: \.self) { name in
-                Button("不给\(name)看了") {
-                    if let id = person?.profileID { ConsentLog().record(.withdrawn, requester: name, profile: id) }
-                    screen = .settings
-                }
-                .buttonStyle(.enamelSecond())
+    private func decide(_ request: ShareRequest, _ agreed: Bool) {
+        guard let id = person.profileID else { return }
+        if agreed {
+            do { try directory.join(request) } catch {
+                screen = .message("这部手机已经在一个家里了", "先不用再接。要换的话，请家里人帮忙。")
+                return
             }
-            #if DEBUG && !targetEnvironment(simulator)
-            Button("开发测试") { screen = .lab }.buttonStyle(.enamelSecond())
-            #endif
-            Button("好的") { screen = .settings }.buttonStyle(.enamel())
+            // The inviter's suggestion never replaces a form of address already chosen here.
+            if person.addressForm.isEmpty, !request.address.isEmpty { try? setAddress(request.address) }
+        }
+        ConsentLog().record(agreed ? .granted : .declined, for: request.audience, profile: id)
+        screen = landing
+    }
+
+    // MARK: Before a workout
+
+    private func start() {
+        switch person.screening {
+        case .doctorConfirmed: proceed()
+        case .needsDoctor: if person.needsAgeCheck() { screen = .doctor } else { proceed() }
+        default: if person.needsAgeCheck() { screen = .age(fromSettings: false) } else { proceed() }
         }
     }
 
-    @ViewBuilder
-    private func consent(_ request: ShareRequest) -> some View {
-        if let person, let role = Person.Role(rawValue: phoneRole) {
-            ConsentView(request: request, board: ElderBoard.own(name: request.elderName, role: role, sessions: sessions)) { agreed in
-                if let id = person.profileID {
-                    ConsentLog().record(agreed ? .granted : .declined, requester: request.requester, profile: id)
-                }
-                // The child's suggestion never replaces a form of address the elder already chose.
-                if agreed, person.addressForm.isEmpty, !request.address.isEmpty {
-                    person.addressForm = request.address
-                    try? context.save()
-                }
-                goHome()
-            }
-        }
-    }
-
-    private func adopt(_ role: Person.Role) {
-        phoneRole = role.rawValue
-        companionOffered = false
-        goHome()
-    }
-
-    /// Home, with the companion choice in front of it the first time.
-    private func goHome() {
-        guard let person, !person.hasChosenCompanion, !companionOffered else { return screen = .home }
-        companionOffered = true
-        screen = .pick(firstTime: true)
-    }
-
-    private func role(of session: WorkoutSession) -> Person.Role? {
-        session.person.flatMap { Person.Role(rawValue: $0.roleKey) }
-    }
-
-    private func choose(_ role: Person.Role) {
-        switch Person.find(role, in: context).screening {
-        case .doctorConfirmed: proceed(role)
-        case .needsDoctor: screen = .doctor(role)
-        default: screen = .age(role)
-        }
-    }
-
-    private func answer(_ answer: Person.Screening, _ role: Person.Role) {
-        let person = Person.find(role, in: context)
+    private func answer(_ answer: Person.Screening, _ fromSettings: Bool) {
         person.screening = answer
-        do { try context.save() } catch {
+        // At 69 the yearly date starts when the reminder is read, not when the button is pressed.
+        guard saveAge(answer == .under69 ? .now : nil) else { return }
+        if fromSettings { screen = .settings } else if answer == .needsDoctor { screen = .doctor } else { proceed() }
+    }
+
+    private func stampAge() -> Bool { saveAge(.now) }
+
+    private func saveAge(_ date: Date?) -> Bool {
+        person.screenedAt = date
+        do { try context.save(); return true } catch {
             context.rollback()
             screeningSaveFailed = true
-            return
+            return false
         }
-        if answer == .needsDoctor { screen = .doctor(role) } else { proceed(role) }
     }
 
     private func cancelScreening() {
         if let workout { workout.endEarly(); settle() } else { screen = .home }
     }
 
-    private func proceed(_ role: Person.Role) {
+    private func proceed() {
         if workout != nil { screen = .continueWorkout; return }
-        if TrainingLog(sessions).trained(role, on: .now) { screen = .trainedToday(role) } else { showPlace(role) }
+        if TrainingLog(person).trained(on: .now) { screen = .trainedToday } else { showPlace() }
     }
 
-    private func showPlace(_ role: Person.Role) {
-        screen = .place(role)
+    private func showPlace() {
+        screen = .place
         say(CoachScript.place)
     }
 
     private func say(_ line: CoachScript.Line) {
+        guard !WorkoutSpeech.muted else { return }
         // Without a Chinese voice, a tone still marks each change.
         if AVSpeechSynthesisVoice(language: "zh-CN") == nil { AudioServicesPlaySystemSound(1013) }
         speech.speak(.line(line.text, line.priority))
     }
 
-    private func makeController(_ role: Person.Role) -> WorkoutController {
+    private func makeController() -> WorkoutController {
         #if DEBUG
         let defaults = Demo.isActive ? Demo.defaults : .standard
         #else
         let defaults = UserDefaults.standard
         #endif
-        return WorkoutController(role: role, context: context, defaults: defaults, say: { say($0) }, hush: { speech.silence() })
+        return WorkoutController(person: person, context: context, defaults: defaults, say: { say($0) }, hush: { speech.silence() })
     }
 
-    private func begin(_ role: Person.Role, symptomsResolved: Bool = false) {
-        let controller = makeController(role)
+    private func begin(symptomsResolved: Bool = false) {
+        let controller = makeController()
         do {
             try controller.prepare(symptomsResolved: symptomsResolved)
             workout = controller
             screen = .workout
         } catch {
-            screen = symptomsResolved ? .message("\u{6682}\u{65f6}\u{65e0}\u{6cd5}\u{5b89}\u{6392}\u{8bad}\u{7ec3}", "\u{8bf7}\u{5148}\u{4f11}\u{606f}\u{3002}") : .review(role)
+            screen = symptomsResolved ? .message("\u{6682}\u{65f6}\u{65e0}\u{6cd5}\u{5b89}\u{6392}\u{8bad}\u{7ec3}", "\u{8bf7}\u{5148}\u{4f11}\u{606f}\u{3002}") : .review
         }
     }
 
@@ -309,34 +296,20 @@ struct RootView: View {
             fflush(stdout)
         }
         #endif
-        guard workout == nil, case .home = screen else { return }
+        guard !launched else { return }
+        launched = true
         #if DEBUG
         if Demo.isActive {
-            Demo.open(context: context, make: makeController) { workout = $1; screen = $0 }
+            Demo.open(person: person, context: context, make: makeController) { workout = $1; screen = $0 }
             return
         }
         #endif
-        guard let progress = WorkoutProgress.load() else { return openPhone() }
-        let controller = makeController(progress.role)
-        guard controller.restore(progress) else {
-            WorkoutProgress.clear()
-            return openPhone()
-        }
+        guard let progress = WorkoutProgress.load() else { return }
+        let controller = makeController()
+        guard controller.restore(progress) else { return WorkoutProgress.clear() }
         workout = controller
         controller.expireIfNeeded()
-        if controller.outcome != nil || controller.saveFailed { settle() } else { choose(progress.role) }
-    }
-
-    private func openPhone() {
-        if familyPhone { return screen = .family }
-        if phoneRole.isEmpty {
-            // Phones that already trained keep going without being asked, if only one person used them.
-            let log = TrainingLog(sessions)
-            let used = Person.Role.allCases.filter(log.hasRecords)
-            guard used.count == 1 else { return }
-            phoneRole = used[0].rawValue
-        }
-        goHome()
+        if controller.outcome != nil || controller.saveFailed { settle() } else { start() }
     }
 
     private func phaseChanged(_ phase: ScenePhase) {

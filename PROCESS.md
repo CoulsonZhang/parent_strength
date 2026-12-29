@@ -816,3 +816,58 @@ UILaunchScreen and both compiled assets in build/ParentStrength-unsigned.xcarchi
 Fastlane 2.243.0 listed both lanes. Package rejected build 0 and upload
 stopped on missing notes. Signed export, production verification and upload
 remain untested pending owner setup. No build was sent to Apple.
+
+## Round 16 · 2026-12-29 · One phone per person and family circles
+
+Reviewed Claude’s Round 16 flow brief and the mutual sharing addendum.
+The engineering app asks once whether this phone is for training and
+viewing or for viewing only. A participant chooses a character and optional
+form of address and binds the installation to one local Person UUID.
+Training works offline before a family invitation. The home, calendar,
+age answer, recovery and completion all use the bound elder. There is no
+session picker or reassignment action.
+
+DeviceIdentity lives in the local SwiftData store. A single legacy Person
+keeps its profile UUID, preferences, age answer, sessions and check-ins.
+A missing UUID is assigned once. The previous key lets older unfinished
+workouts resume when no profile UUID was recorded. A conflicting UUID
+blocks recovery. Multiple old profiles remain separate and untouched.
+Setup creates a fresh binding without guessing ownership. The old histories
+are retained but unavailable in the new UI. Missing or duplicate bindings
+after setup fail closed when the referenced profile cannot be resolved.
+
+FamilyCircle combines the participant’s own feed with accepted read-only
+feeds keyed by CloudKit owner and profile UUID. Viewer-only phones have
+no local training profile. Participants can invite one another independently.
+Accepting an invitation never grants reciprocal access. PairingToken wraps
+the private zone share URL for the invited account to scan with Camera.
+CloudKit controls acceptance and revocation. The QR contains no training
+data. The device binding is local and the invitation binds family access.
+
+Each approval covers one session and all current and future recipients
+of its zone until withdrawn. The v2 projection exposes date, completion
+and active seconds with schema and record IDs. No discomfort, difficulty,
+age or free text goes into the shared record. A refresh replaces membership
+and removes inaccessible feeds. Pending withdrawals require connectivity.
+
+The [Phase 1 release position](ARCHITECTURE.md#storage-and-cloudkit-boundary)
+keeps publication and invitations limited to the physical-device Debug
+`-demo family` path with synthetic data and test accounts. Release shows
+a preview. Live QR acceptance, revocation and cross-account delivery still
+need two provisioned devices. No real records were shared.
+
+    ./tools/test.sh
+    DESTINATION='generic/platform=iOS' ./tools/build.sh
+
+Tests guard speech, fallback tones and reminder sounds. Debug walkthroughs
+use `-mute YES -demo` with setup, home, family or viewer. No audio playback
+or system volume changes were used for verification.
+
+The final standalone run passed 50 tests on iPhone 17, iOS 26.2.
+An earlier rerun was interrupted by a simultaneous simulator launch.
+The generic iOS Release build passed unsigned. Checked silent simulator
+screens for [setup](validation/round16/setup.png), [elder home](validation/round16/home.png),
+[participant](validation/round16/family.png) and [viewer](validation/round16/viewer.png).
+The two sample feeds are synthetic. The simulator was shut down afterward.
+
+Pending Claude’s Round 16 implementation review before commit and push.

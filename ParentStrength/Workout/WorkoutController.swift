@@ -36,14 +36,14 @@ final class WorkoutController {
     @ObservationIgnored private var pendingOutcome: Outcome?
     private var resumeLeft = Duration.zero
 
-    init(role: Person.Role, context: ModelContext, defaults: UserDefaults = .standard,
+    init(role: Person.Role, context: ModelContext, boundPerson: Person? = nil, defaults: UserDefaults = .standard,
          say: @escaping (CoachScript.Line) -> Void, hush: @escaping () -> Void) {
         self.role = role
         self.context = context
         self.defaults = defaults
         self.say = say
         self.hush = hush
-        person = Person.find(role, in: context)
+        person = boundPerson ?? Person.find(role, in: context)
     }
 
     private(set) var program: SessionProgram?

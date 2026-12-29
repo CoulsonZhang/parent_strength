@@ -1,21 +1,18 @@
-import SwiftData
 import SwiftUI
 
 struct CalendarView: View {
+    let person: Person
     let back: () -> Void
     let openVideo: () -> Void
-    @Query private var sessions: [WorkoutSession]
     @State private var month = Date.now
 
     var body: some View {
-        let log = TrainingLog(sessions)
+        let log = TrainingLog(person)
         let calendar = log.calendar
         Page(back: back) { _ in
             VStack(spacing: 8) {
-                HStack(spacing: 24) {
-                    ForEach(Person.Role.allCases, id: \.self) { legend($0, log) }
-                }
-                .frame(maxWidth: .infinity, minHeight: 48)
+                Text("\(calendar.isDate(month, equalTo: .now, toGranularity: .month) ? "这个月" : "\(calendar.component(.month, from: month)) 月")练了 \(log.count(in: .month, of: month)) 次").type(28, .semibold, cap: 36)
+                    .frame(maxWidth: .infinity, minHeight: 48)
                 monthBar(calendar)
                 HStack(spacing: 0) {
                     ForEach(["\u{4e00}", "\u{4e8c}", "\u{4e09}", "\u{56db}", "\u{4e94}", "\u{516d}", "\u{65e5}"], id: \.self) {
@@ -37,18 +34,6 @@ struct CalendarView: View {
         } footer: {
             Button("\u{770b}\u{52a8}\u{4f5c}\u{793a}\u{8303}\u{89c6}\u{9891}", action: openVideo).buttonStyle(.second(height: 60, size: 26))
         }
-    }
-
-    private func legend(_ role: Person.Role, _ log: TrainingLog) -> some View {
-        HStack(spacing: 8) {
-            RoleMark(role: role, size: 22)
-            // No number when this phone has no history for that person: it may live on their own phone.
-            Text(log.hasRecords(role) ? "\(role.title) \(log.count(role, in: .month, of: month)) \u{6b21}" : role.title)
-                .type(28, .semibold, cap: 36)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .accessibilityElement(children: .combine)
     }
 
     private func monthBar(_ calendar: Calendar) -> some View {
@@ -76,13 +61,12 @@ struct CalendarView: View {
     @ViewBuilder
     private func cell(_ day: Date?, _ log: TrainingLog) -> some View {
         if let day {
-            let trained = Person.Role.allCases.filter { log.trained($0, on: day) }
+            let trained = log.trained(on: day)
             let parts = log.calendar.dateComponents([.month, .day], from: day)
             let today = log.calendar.isDateInToday(day)
             VStack(spacing: 2) {
                 Text("\(parts.day!)").type(20, today ? .bold : .medium, cap: 24)
-                HStack(spacing: 3) { ForEach(trained, id: \.self) { RoleMark(role: $0) } }
-                    .frame(height: 18)
+                Circle().fill(trained ? Color.enamel : .clear).frame(width: 18, height: 18)
             }
             .frame(maxWidth: .infinity, minHeight: 54)
             .overlay {
@@ -95,8 +79,8 @@ struct CalendarView: View {
         }
     }
 
-    private static func spoken(month: Int, day: Int, trained: [Person.Role], today: Bool) -> String {
-        (["\(month) \u{6708} \(day) \u{65e5}" + (today ? "\u{ff0c}\u{4eca}\u{5929}" : "")] + trained.map { "\($0.title)\u{7ec3}\u{4e86}" }).joined(separator: "\u{ff0c}")
+    private static func spoken(month: Int, day: Int, trained: Bool, today: Bool) -> String {
+"\(month) 月 \(day) 日" + (today ? "，今天" : "") + (trained ? "，练了" : "")
     }
 
     /// Monday-first weeks, padded with nil outside the month.

@@ -4,7 +4,6 @@ import SwiftUI
 /// Three questions about a workout that is already saved.
 struct CheckInView: View {
     let session: WorkoutSession
-    let role: Person.Role?
     let done: () -> Void
     @Environment(\.modelContext) private var context
     @State private var step = 1
@@ -15,9 +14,8 @@ struct CheckInView: View {
     @State private var showDizzyAdvice = false
     @State private var saveFailed = false
 
-    init(session: WorkoutSession, role: Person.Role?, suggested: CheckIn.Completion, done: @escaping () -> Void) {
+    init(session: WorkoutSession, suggested: CheckIn.Completion, done: @escaping () -> Void) {
         self.session = session
-        self.role = role
         self.done = done
         _completion = State(initialValue: suggested)
     }
@@ -26,7 +24,7 @@ struct CheckInView: View {
         Group {
             if showDizzyAdvice {
                 MessagePage(title: "\u{5148}\u{5750}\u{4e0b}\u{6b47}\u{7740}\u{ff0c}\u{522b}\u{6025}\u{7740}\u{8d70}\u{52a8}", text: "\u{4e00}\u{76f4}\u{6655}\u{5c31}\u{544a}\u{8bc9}\u{5bb6}\u{4eba}\u{ff0c}\u{53bb}\u{770b}\u{533b}\u{751f}\u{3002}") {
-                    Button("\u{77e5}\u{9053}\u{4e86}") { showDizzyAdvice = false; step = 3 }.buttonStyle(.main(role?.color ?? .neutral))
+                    Button("\u{77e5}\u{9053}\u{4e86}") { showDizzyAdvice = false; step = 3 }.buttonStyle(.main(.enamel))
                 }
             } else {
                 question
@@ -38,7 +36,7 @@ struct CheckInView: View {
     }
 
     private var question: some View {
-        Page(back: step > 1 ? { step -= 1; remindToChoose = false } : nil, trailing: role) { _ in
+        Page(back: step > 1 ? { step -= 1; remindToChoose = false } : nil) { _ in
             VStack(spacing: 16) {
                 switch step {
                 case 1:
@@ -65,7 +63,7 @@ struct CheckInView: View {
             if remindToChoose { Text("\u{8bf7}\u{5148}\u{9009}\u{4e00}\u{4e2a}").type(24, .semibold).foregroundStyle(Color.warning) }
             if saveFailed { Text("\u{8fd8}\u{6ca1}\u{8bb0}\u{597d}\u{ff0c}\u{8bf7}\u{518d}\u{70b9}\u{4e00}\u{6b21}").type(24, .semibold).foregroundStyle(Color.warning) }
             Button(saveFailed ? "\u{518d}\u{8bd5}\u{4e00}\u{6b21}" : step == 3 ? "\u{5b8c}\u{6210}" : "\u{4e0b}\u{4e00}\u{6b65}", action: next)
-                .buttonStyle(BigButton(kind: answered ? .filled(role?.color ?? .neutral) : .inactive))
+                .buttonStyle(BigButton(kind: answered ? .filled(.enamel) : .inactive))
         }
     }
 
@@ -126,13 +124,12 @@ struct CheckInView: View {
                 Text(title)
             }
         }
-        .buttonStyle(BigButton(kind: selected ? .selected(role) : .outline, height: 64, size: 28))
+        .buttonStyle(BigButton(kind: selected ? .selected : .outline, height: 64, size: 28))
         .accessibilityLabel(title)
         .accessibilityValue(selected ? "\u{5df2}\u{9009}\u{4e2d}" : "")
     }
 }
 
-/// Draw once per screen. Changing the credited person only changes the ink.
 private struct CompletionMark: View {
     let ink: Color
     let completed: Bool
@@ -161,45 +158,28 @@ private struct CompletionMark: View {
 struct CompletionView: View {
     let session: WorkoutSession
     let done: () -> Void
-    @Environment(\.modelContext) private var context
-    @Query private var sessions: [WorkoutSession]
-    @State private var saveFailed = false
 
     var body: some View {
-        let role = session.person.flatMap { Person.Role(rawValue: $0.roleKey) }
         let symptoms = session.checkIn?.discomforts.subtracting([.none, .dizziness]) ?? []
-        let count = role.map { TrainingLog(sessions).count($0, in: .month, of: session.startedAt) }
         Page { _ in
             VStack(spacing: 20) {
-                CompletionMark(ink: role?.color ?? .neutral, completed: session.endReason == .completed)
-                Text(session.endReason == .completed ? "\(session.person?.addressPrefix ?? "")\u{4eca}\u{5929}\u{7ec3}\u{5b8c}\u{4e86}\u{ff01}" : "\(session.person?.addressPrefix ?? "")\u{4eca}\u{5929}\u{8f9b}\u{82e6}\u{4e86}\u{ff01}")
-                    .type(34, .bold)
-                    .accessibilityAddTraits(.isHeader)
-                if let count { Text("\u{8fd9}\u{4e2a}\u{6708}\u{7ec3}\u{4e86} \(count) \u{6b21}").type(28, .semibold) }
-                if !symptoms.isEmpty { Note("\u{4e0b}\u{6b21}\u{52a8}\u{4f5c}\u{653e}\u{8f7b}\u{4e00}\u{70b9}\u{3002}\u{8fd8}\u{75bc}\u{5c31}\u{5148}\u{522b}\u{7ec3}\u{ff0c}\u{95ee}\u{95ee}\u{533b}\u{751f}\u{3002}") }
-                if saveFailed { Text("\u{8fd8}\u{6ca1}\u{6539}\u{597d}\u{ff0c}\u{8bf7}\u{518d}\u{70b9}\u{4e00}\u{6b21}").type(24, .semibold).foregroundStyle(Color.warning) }
+                CompletionMark(ink: .enamel, completed: session.endReason == .completed)
+                Text(Self.title(session)).type(34, .bold).accessibilityAddTraits(.isHeader)
+                if let person = session.person {
+                    Text("这个月练了 \(TrainingLog(person).count(in: .month, of: session.startedAt)) 次").type(28, .semibold)
+                }
+                if !symptoms.isEmpty { Note("下次动作放轻一点。还疼就先别练，问问医生。").multilineTextAlignment(.leading) }
             }
             .multilineTextAlignment(.center)
             .padding(.top, 48)
         } footer: {
-            if let role {
-                Button("\u{8bb0}\u{9519}\u{4e86}\u{ff0c}\u{662f}\(role.other.title)\u{7ec3}\u{7684}") { reassign(to: role.other) }
-                    .buttonStyle(.second(size: 26))
-                    .padding(.bottom, 8)
-            }
-            Button("\u{597d}\u{7684}", action: done).buttonStyle(.main(role?.color ?? .neutral))
+            Button("好的", action: done).buttonStyle(.main(.enamel))
         }
     }
 
-    private func reassign(to role: Person.Role) {
-        let previous = session.person
-        session.person = Person.find(role, in: context)
-        do {
-            try context.save()
-            saveFailed = false
-        } catch {
-            session.person = previous
-            saveFailed = true
-        }
+    /// "练完了" only when most of it was really done, by the record and by their own answer.
+    static func title(_ session: WorkoutSession) -> String {
+        let finished = session.endReason == .completed && !session.mostlySkipped && session.checkIn?.completion != .stopped
+        return (session.person?.addressPrefix ?? "") + (finished ? "今天练完了！" : "今天辛苦了！")
     }
 }

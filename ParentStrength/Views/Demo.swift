@@ -13,15 +13,38 @@ enum Demo {
     static let defaults = UserDefaults(suiteName: "ParentStrengthDemo") ?? .standard
 
     nonisolated static func container() -> ModelContainer? {
-        try? ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self,
+        try? ModelContainer(for: DeviceIdentity.self, Person.self, WorkoutSession.self, CheckIn.self,
                             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
     }
 
+    static var role: Person.Role { Person.Role(rawValue: UserDefaults.standard.string(forKey: "demoRole") ?? "") ?? .father }
+
+    static let familyFeeds: FamilyCache = {
+        var result = FamilyCache()
+        for index in 1...2 {
+            let person = Person()
+            let key = FamilyProfile(owner: "sample-\(index)", profileID: person.profileID!)
+            let duration = index * 360
+            let row = WorkoutSession(person: person, startedAt: .now.addingTimeInterval(-Double(duration)))
+            row.endReason = index == 1 ? .completed : .stopped
+            row.activeSeconds = duration
+            row.endedAt = .now
+            result[key] = [SessionSummary(row)!]
+        }
+        return result
+    }()
+
     static func open(context: ModelContext, make: (Person.Role) -> WorkoutController,
                      show: (RootView.Screen, WorkoutController?) -> Void) {
-        let role = Person.Role(rawValue: UserDefaults.standard.string(forKey: "demoRole") ?? "") ?? .father
         if name != "empty" { seed(context) }
         switch name {
+        case "family":
+            let sample = WorkoutSession(person: Person.find(role, in: context), startedAt: .now.addingTimeInterval(-600))
+            sample.endReason = .completed
+            sample.activeSeconds = 600
+            sample.endedAt = .now
+            context.insert(sample)
+            show(.family, nil)
         case "calendar": show(.calendar, nil)
         case "place": show(.place(role), nil)
         case "body": show(.body(role), nil)

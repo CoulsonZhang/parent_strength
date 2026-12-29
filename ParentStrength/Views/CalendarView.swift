@@ -2,6 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct CalendarView: View {
+    let role: Person.Role
     let back: () -> Void
     let openVideo: () -> Void
     @Query private var sessions: [WorkoutSession]
@@ -13,7 +14,7 @@ struct CalendarView: View {
         Page(back: back) { _ in
             VStack(spacing: 8) {
                 HStack(spacing: 24) {
-                    ForEach(Person.Role.allCases, id: \.self) { legend($0, log) }
+                    legend(role, log)
                 }
                 .frame(maxWidth: .infinity, minHeight: 48)
                 monthBar(calendar)
@@ -30,7 +31,7 @@ struct CalendarView: View {
                         }
                     }
                 }
-                if log.days.isEmpty {
+                if !log.hasRecords(role) {
                     Note("\u{7ec3}\u{8fc7}\u{7684}\u{65e5}\u{5b50}\u{ff0c}\u{4f1a}\u{5728}\u{8fd9}\u{91cc}\u{505a}\u{4e0a}\u{8bb0}\u{53f7}\u{3002}")
                 }
             }
@@ -76,7 +77,7 @@ struct CalendarView: View {
     @ViewBuilder
     private func cell(_ day: Date?, _ log: TrainingLog) -> some View {
         if let day {
-            let trained = Person.Role.allCases.filter { log.trained($0, on: day) }
+            let trained = [role].filter { log.trained($0, on: day) }
             let parts = log.calendar.dateComponents([.month, .day], from: day)
             let today = log.calendar.isDateInToday(day)
             VStack(spacing: 2) {

@@ -1,82 +1,143 @@
 import CoreImage.CIFilterBuiltins
 import SwiftUI
 
-/// Everything the child sees. Reads shared training days, never writes to an elder's record.
+/// The family circle on a family member's phone. Reads what others agreed to share, never writes to their record.
 struct FamilyView: View {
-    enum Route { case overview, setup(Elder), invite(Elder, Invite), detail(UUID) }
+    enum Route { case overview, setup(FamilyMember), invite(FamilyMember, Invite), detail(UUID), join }
 
-    let goTrain: () -> Void
-    let invites: InviteService
+    let source: FamilySource
+    /// Set when this family member trains too.
+    var me: Person?
+    let train: () -> Void
+    var openSharing: () -> Void = {}
+    /// Joining a circle shares nothing unless this phone's person trains, and then they are asked first.
+    var consent: (ShareRequest) -> Void = { _ in }
     @EnvironmentObject private var sharing: FamilySharing
-    @StateObject private var directory: FamilyDirectory
-    @State private var route: Route
+    @EnvironmentObject private var directory: FamilyDirectory
+    @State private var route = Self.firstRoute
     @State private var updated: Date?
-    private let fixture: (([Elder]) -> FamilyCache)?
-    private let heard: [FamilyProfile: Date]
-    private let clock: () -> Date
+    @State private var joinFailed = false
 
-    @MainActor
-    init(goTrain: @escaping () -> Void, invites: InviteService? = nil,
-         directory: FamilyDirectory? = nil, route: Route = .overview, fixture: (([Elder]) -> FamilyCache)? = nil,
-         heard: [FamilyProfile: Date] = [:], clock: @escaping () -> Date = { .now }) {
-        self.goTrain = goTrain
-        self.invites = invites ?? UnavailableInviteService()
-        _directory = StateObject(wrappedValue: directory ?? FamilyDirectory())
-        _route = State(initialValue: route)
-        _updated = State(initialValue: fixture == nil ? nil : clock())
-        self.fixture = fixture
-        self.heard = heard
-        self.clock = clock
+    private static var firstRoute: Route {
+        #if DEBUG
+        Demo.familyRoute
+        #else
+        .overview
+        #endif
     }
 
-    private var boards: [ElderBoard] {
-        ElderBoard.build(elders: directory.elders, cache: fixture?(directory.elders) ?? sharing.cache, heard: heard, now: clock(),
-                         calendar: TrainingLog.mondayCalendar)
-    }
-    private var failed: Bool { fixture == nil && sharing.lastError != nil && sharing.cache.isEmpty }
+    private var invites: InviteService { source.invites }
+    private var boards: [MemberBoard] { source.boards(directory, sharing) }
 
     var body: some View {
         Group {
             switch route {
             case .overview:
-                FamilyOverview(boards: boards, failed: failed, updated: updated, canInvite: invites.isAvailable,
-                               requester: $directory.requester, open: open, add: { route = .setup(directory.newElder()) },
-                               goTrain: goTrain, refresh: refresh)
-            case let .setup(elder):
-                AddElderView(elder: elder, requester: directory.requester, invites: invites,
+                FamilyOverview(boards: boards, failed: source.failed(sharing), updated: updated, canInvite: invites.isAvailable,
+                               requester: $directory.requester, open: open, add: { route = .setup(directory.newMember()) },
+                               join: { route = .join }, mine: mine, refresh: refresh)
+            case let .setup(member):
+                AddMemberView(member: member, requester: directory.requester, invites: invites,
                              back: { route = .overview }) { saved, requester, invite in
                     directory.requester = requester
                     directory.save(saved)
                     route = .invite(saved, invite)
                 }
-            case let .invite(elder, invite):
-                InviteView(elder: elder, invite: invite, requester: directory.requester, invites: invites,
-                           back: { route = .setup(elder) }, connected: directory.save,
+            case let .invite(member, invite):
+                InviteView(member: member, invite: invite, requester: directory.requester, invites: invites,
+                           back: { route = .setup(member) }, connected: directory.save,
                            done: { route = .overview })
             case let .detail(id):
                 if let board = boards.first(where: { $0.id == id }) {
-                    ElderDetailView(board: board, save: directory.save) { route = .overview }
+                    MemberDetailView(board: board, save: directory.save) { route = .overview }
+                }
+            case .join:
+                JoinView(invites: invites, skipTitle: "返回", skip: { route = .overview }) { request in
+                    if me != nil { return consent(request) }
+                    do { try directory.join(request) } catch { joinFailed = true }
+                    route = .overview
                 }
             }
         }
         .foregroundStyle(Color.enamelInk)
         .background(Color.porcelain.ignoresSafeArea())
+        .alert("这部手机已经在一个家里了", isPresented: $joinFailed) { Button("好的") {} }
         .task { await refresh() }
     }
 
-    private func open(_ board: ElderBoard) {
+    private var mine: MyCard {
+        MyCard(person: me, now: source.clock(), hidden: me != nil && !directory.joined.isEmpty && me?.profileID.map { ConsentLog().granted($0).isEmpty } == true,
+               train: train, openSharing: openSharing)
+    }
+
+    private func open(_ board: MemberBoard) {
         if board.state == .pending {
-            if invites.isAvailable { route = .setup(board.elder) }
+            if invites.isAvailable { route = .setup(board.member) }
         } else { route = .detail(board.id) }
     }
 
     private func refresh() async {
-        guard fixture == nil else { return }
+        guard source.fixture == nil else { return updated = source.clock() }
         // Simulator builds carry no iCloud entitlement, matching ParentStrengthApp.
         #if !targetEnvironment(simulator)
         await sharing.refresh()
-        if !failed { updated = clock() }
+        if !source.failed(sharing) { updated = source.clock() }
         #endif
+    }
+}
+
+/// This phone's own place in the circle: their week if they train, an offer to start if they do not.
+struct MyCard: View {
+    let person: Person?
+    let now: Date
+    /// Trains, but nobody in the circle may see it yet.
+    let hidden: Bool
+    let train: () -> Void
+    let openSharing: () -> Void
+
+    var body: some View {
+        if let person {
+            let board = MemberBoard.own(person, now: now)
+            VStack(spacing: 13) {
+                HStack(spacing: 13) {
+                    Image(person.companion.selectedPortrait).resizable().scaledToFill()
+                        .frame(width: 46, height: 46).clipShape(Circle()).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("我自己").fam(21, .semibold)
+                        Text(board.status).fam(16).foregroundStyle(Color.enamelSoft)
+                    }
+                    Spacer(minLength: 4)
+                    Button("去练", action: train).buttonStyle(EnamelButton(height: 48, size: 18, cap: 24, radius: 16)).frame(width: 92)
+                }
+                WeekStrip(days: board.week, mark: board.member.mark)
+                Button(action: openSharing) {
+                    Label(hidden ? "家里人还看不到您练没练，去打开" : "谁能看我练没练", systemImage: "person.2")
+                        .fam(16, .semibold).foregroundStyle(Color.enamel).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(16)
+            .card()
+        } else {
+            Button(action: train) {
+                HStack(spacing: 13) {
+                    Image(systemName: "figure.strengthtraining.functional").font(.system(size: 24, weight: .semibold)).frame(width: 46)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("我也一起练").fam(19, .semibold)
+                        Text("练不练、给不给家里人看，都由您定").fam(15).foregroundStyle(Color.enamelSoft)
+                    }
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
+                }
+                .foregroundStyle(Color.enamel)
+                .padding(16)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .card()
+        }
     }
 }
 
@@ -112,14 +173,15 @@ private struct FamilyPage<Content: View, Footer: View>: View {
 // MARK: 20 Overview
 
 struct FamilyOverview: View {
-    let boards: [ElderBoard]
+    let boards: [MemberBoard]
     let failed: Bool
     let updated: Date?
     let canInvite: Bool
     @Binding var requester: String
-    let open: (ElderBoard) -> Void
+    let open: (MemberBoard) -> Void
     let add: () -> Void
-    let goTrain: () -> Void
+    let join: () -> Void
+    let mine: MyCard
     let refresh: () async -> Void
     @State private var renaming = false
     @State private var draft = ""
@@ -130,11 +192,10 @@ struct FamilyOverview: View {
                 Text("我们家").fam(18, .semibold)
                 Spacer()
                 if canInvite {
-                    Button(action: add) { icon("plus") }.accessibilityLabel("添加长辈")
+                    Button(action: add) { icon("plus") }.accessibilityLabel("添加成员")
                 }
                 Menu {
                     Button("我的名字") { draft = requester; renaming = true }
-                    Button("去训练首页", action: goTrain)
                 } label: { icon("slider.horizontal.3") }
                     .accessibilityLabel("设置")
             }
@@ -146,32 +207,37 @@ struct FamilyOverview: View {
                         .clipShape(RoundedRectangle(cornerRadius: 26))
                         .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(Color.enamel, lineWidth: 4) }
                         .accessibilityHidden(true)
-                    Text(ElderBoard.headline(boards, failed: failed)).fam(28, .semibold)
+                    Text(MemberBoard.headline(boards, failed: failed)).fam(28, .semibold)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.top, 14)
                     if let updated, !boards.isEmpty { Text(Self.stamp(updated)).fam(16).foregroundStyle(Color.enamelSoft).padding(.top, 4) }
+                    if mine.person != nil { mine.padding(.top, 14) }
                     if boards.isEmpty {
-                        Text(canInvite ? "接上以后，这里会显示TA哪天练过。" : "扫码连接还在做，现在还接不上长辈的手机。")
+                        Text(canInvite ? "接上以后，谁练过、哪天练的，这里都能看到。" : "扫码连接还在做，现在还接不上家里人的手机。")
                             .fam(18).foregroundStyle(Color.enamelSoft).padding(.top, 14)
-                        if canInvite { Button("添加长辈", action: add).buttonStyle(.familyMain()).padding(.top, 20) }
+                        if canInvite {
+                            Button("添加成员", action: add).buttonStyle(.familyMain()).padding(.top, 20)
+                            Button("家里人给了我 6 位数字", action: join).buttonStyle(.familySecond()).padding(.top, 12)
+                        }
                     } else {
                         VStack(spacing: 0) {
                             ForEach(Array(boards.enumerated()), id: \.element.id) { index, board in
                                 if index > 0 { Rectangle().fill(Color.hairline).frame(height: 1.5) }
-                                Button { open(board) } label: { ElderRow(board: board, compact: boards.count > 3) }
+                                Button { open(board) } label: { MemberRow(board: board, compact: boards.count > 4) }
                                     .buttonStyle(.plain)
                             }
                         }
                         .card()
                         .padding(.top, 14)
                     }
+                    if mine.person == nil { mine.padding(.top, boards.isEmpty ? 28 : 14) }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
             }
             .refreshable { await refresh() }
-            Label("这里只有练没练。累不累、哪里不舒服，只留在长辈自己的手机上。", systemImage: "lock")
+            Label("只共享\(ShareConsent.summary)。累不累、哪里不舒服，只留在各人自己的手机上。", systemImage: "lock")
                 .fam(15).foregroundStyle(Color.enamelSoft)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24).padding(.vertical, 12)
@@ -183,7 +249,7 @@ struct FamilyOverview: View {
                 let name = draft.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !name.isEmpty { requester = String(name.prefix(12)) }
             }
-        } message: { Text("邀请长辈时，TA会看到这个名字。") }
+        } message: { Text("邀请家里人时，TA会看到这个名字。") }
     }
 
     private func icon(_ name: String) -> some View {
@@ -199,16 +265,16 @@ struct FamilyOverview: View {
     }
 }
 
-private struct ElderRow: View {
-    let board: ElderBoard
+private struct MemberRow: View {
+    let board: MemberBoard
     let compact: Bool
 
     var body: some View {
         VStack(spacing: 13) {
             HStack(spacing: 13) {
-                MarkBadge(mark: board.elder.mark, text: board.elder.surname, outlined: board.state == .pending)
+                MarkBadge(mark: board.member.mark, text: board.member.surname, outlined: board.state == .pending)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(board.elder.relation).fam(21, .semibold)
+                    Text(board.member.label).fam(21, .semibold)
                     Text(board.status).fam(16).foregroundStyle(Color.enamelSoft)
                 }
                 Spacer(minLength: 4)
@@ -216,7 +282,7 @@ private struct ElderRow: View {
                 Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.fieldLine)
                     .accessibilityHidden(true)
             }
-            if board.state == .active && !compact { WeekStrip(days: board.week, mark: board.elder.mark) }
+            if board.state == .active && !compact { WeekStrip(days: board.week, mark: board.member.mark) }
         }
         .padding(16)
         .contentShape(Rectangle())
@@ -224,18 +290,18 @@ private struct ElderRow: View {
     }
 }
 
-// MARK: 21 Elder detail
+// MARK: 21 FamilyMember detail
 
-struct ElderDetailView: View {
-    let board: ElderBoard
-    let save: (Elder) -> Void
+struct MemberDetailView: View {
+    let board: MemberBoard
+    let save: (FamilyMember) -> Void
     let back: () -> Void
     @Environment(\.openURL) private var openURL
     @State private var month: Date
     @State private var askingPhone = false
     @State private var number = ""
 
-    init(board: ElderBoard, save: @escaping (Elder) -> Void, back: @escaping () -> Void) {
+    init(board: MemberBoard, save: @escaping (FamilyMember) -> Void, back: @escaping () -> Void) {
         self.board = board
         self.save = save
         self.back = back
@@ -246,9 +312,9 @@ struct ElderDetailView: View {
         FamilyPage(backTitle: "我们家", back: back) {
             VStack(spacing: 0) {
                 HStack(spacing: 14) {
-                    MarkBadge(mark: board.elder.mark, text: board.elder.surname, size: 60)
+                    MarkBadge(mark: board.member.mark, text: board.member.surname, size: 60)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(board.elder.relation).fam(28, .semibold).accessibilityAddTraits(.isHeader)
+                        Text(board.member.label).fam(28, .semibold).accessibilityAddTraits(.isHeader)
                         Text(board.status).fam(16).foregroundStyle(Color.enamelSoft)
                     }
                     Spacer(minLength: 0)
@@ -260,18 +326,19 @@ struct ElderDetailView: View {
                 if board.state == .active {
                     WeeklyBars(board: board).padding(.top, 24)
                     monthCard.padding(.top, 16)
+                    RecentSessions(rows: Array(board.recent.prefix(5)), calendar: board.calendar).padding(.top, 16)
                 }
-                if board.elder.phone != nil {
+                if board.member.phone != nil {
                     Button("改电话号码") { ask() }.fam(16).foregroundStyle(Color.enamel).frame(minHeight: 48).padding(.top, 8)
                 }
             }
             .padding(.bottom, 12)
         } footer: { EmptyView() }
-            .alert("\(board.elder.relation)的电话", isPresented: $askingPhone) {
+            .alert("\(board.member.label)的电话", isPresented: $askingPhone) {
                 TextField("电话号码", text: $number).keyboardType(.phonePad)
                 Button("取消", role: .cancel) {}
                 Button("保存") {
-                    var elder = board.elder
+                    var elder = board.member
                     let digits = Self.dialable(number)
                     elder.phone = digits.isEmpty ? nil : digits
                     save(elder)
@@ -282,12 +349,12 @@ struct ElderDetailView: View {
     static func dialable(_ text: String) -> String { text.filter { ("0"..."9").contains($0) || $0 == "+" } }
 
     private func ask() {
-        number = board.elder.phone ?? ""
+        number = board.member.phone ?? ""
         askingPhone = true
     }
 
     private func call() {
-        guard let phone = board.elder.phone, let url = URL(string: "tel:\(phone)") else { return ask() }
+        guard let phone = board.member.phone, let url = URL(string: "tel:\(phone)") else { return ask() }
         openURL(url)
     }
 
@@ -337,7 +404,7 @@ struct ElderDetailView: View {
             let parts = board.calendar.dateComponents([.month, .day], from: date)
             let kind = board.day(date)
             Group {
-                if kind == .trained { MarkBadge(mark: board.elder.mark, text: "\(parts.day!)", size: 34) } else {
+                if kind == .trained { MarkBadge(mark: board.member.mark, text: "\(parts.day!)", size: 34) } else {
                     Text("\(parts.day!)").font(.system(size: 16)).foregroundStyle(kind == .future ? Color.enamelSoft : .enamelInk)
                 }
             }
@@ -347,9 +414,42 @@ struct ElderDetailView: View {
     }
 }
 
+/// Every shared field, and nothing else: day, minutes, and whether it was finished.
+struct RecentSessions: View {
+    let rows: [SessionSummary]
+    let calendar: Calendar
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("最近几次").fam(21, .semibold).padding(.bottom, 6)
+            ForEach(rows) { row in
+                HStack {
+                    Text(day(row)).fam(17)
+                    Spacer(minLength: 8)
+                    Text(Self.text(row)).fam(17).foregroundStyle(Color.enamelSoft)
+                }
+                .frame(minHeight: 40)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(18)
+        .card()
+    }
+
+    private func day(_ row: SessionSummary) -> String {
+        guard let date = row.day(in: calendar) else { return row.date }
+        let parts = calendar.dateComponents([.month, .day, .weekday], from: date)
+        return "\(parts.month!) 月 \(parts.day!) 日，周\(WeekStrip.names[(parts.weekday! + 5) % 7])"
+    }
+
+    static func text(_ row: SessionSummary) -> String {
+        "\(max(1, row.durationSeconds / 60)) 分钟，\(row.status == .completed ? "做完了" : "做了一部分")"
+    }
+}
+
 /// Eight weeks against the goal of two. A week with no message gets a dashed box, never a zero.
 struct WeeklyBars: View {
-    let board: ElderBoard
+    let board: MemberBoard
     static let goal = 2
 
     var body: some View {
@@ -401,12 +501,12 @@ struct WeeklyBars: View {
     }
 
     @ViewBuilder
-    private func bar(_ week: ElderBoard.Week, top: Int) -> some View {
+    private func bar(_ week: MemberBoard.Week, top: Int) -> some View {
         let shape = UnevenRoundedRectangle(topLeadingRadius: 5, topTrailingRadius: 5)
         if week.unknown {
             shape.strokeBorder(Color.fieldLine, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])).frame(width: 22, height: 38)
         } else {
-            shape.fill(board.elder.mark.color).frame(width: 22, height: CGFloat(week.count) / CGFloat(top) * 76)
+            shape.fill(board.member.mark.color).frame(width: 22, height: CGFloat(week.count) / CGFloat(top) * 76)
         }
     }
 
@@ -425,13 +525,13 @@ private struct HorizontalLine: Shape {
     }
 }
 
-// MARK: 01 Add elder
+// MARK: 01 Add member
 
-struct AddElderView: View {
+struct AddMemberView: View {
     let invites: InviteService
     let back: () -> Void
-    let next: (Elder, String, Invite) -> Void
-    @State private var elder: Elder
+    let next: (FamilyMember, String, Invite) -> Void
+    @State private var member: FamilyMember
     @State private var requester: String
     @State private var custom: String
     @State private var choice: AddressChoice
@@ -440,31 +540,36 @@ struct AddElderView: View {
     @StateObject private var speech = WorkoutSpeech()
     private let asksRequester: Bool
 
-    init(elder: Elder, requester: String, invites: InviteService, back: @escaping () -> Void,
-         next: @escaping (Elder, String, Invite) -> Void) {
+    init(member: FamilyMember, requester: String, invites: InviteService, back: @escaping () -> Void,
+         next: @escaping (FamilyMember, String, Invite) -> Void) {
         self.invites = invites
         self.back = back
         self.next = next
         asksRequester = requester.isEmpty
-        _elder = State(initialValue: elder)
+        _member = State(initialValue: member)
         _requester = State(initialValue: requester)
-        let choice = AddressChoice(address: elder.address, name: elder.name)
+        let choice = AddressChoice(address: member.address, name: member.name)
         _choice = State(initialValue: choice)
-        _custom = State(initialValue: choice == .custom ? elder.address : "")
+        _custom = State(initialValue: choice == .custom ? member.address : "")
     }
 
-    private var called: String { elder.relation.isEmpty ? "TA" : elder.relation }
+    private var called: String { member.relation.isEmpty ? "TA" : member.relation }
     private var ready: Bool {
-        [elder.name, elder.relation, requester].allSatisfy { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        [member.name, member.relation, requester].allSatisfy { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
             && (choice != .custom || !custom.trimmingCharacters(in: .whitespaces).isEmpty)
     }
 
     var body: some View {
         FamilyPage(backTitle: "返回", back: { speech.silence(); back() }, trailing: "第 1 步，共 2 步") {
             VStack(alignment: .leading, spacing: 0) {
-                Text("添加长辈").fam(32, .semibold).accessibilityAddTraits(.isHeader).padding(.top, 6)
-                field("名字", "比如 王秀兰", $elder.name, limit: 12)
-                field("我叫TA", "比如 妈妈", $elder.relation, limit: 6)
+                Text("添加成员").fam(32, .semibold).accessibilityAddTraits(.isHeader).padding(.top, 6)
+                Picker("TA是", selection: $member.role) {
+                    Text("长辈").tag(DeviceIdentity.Role.elder)
+                    Text("其他家人").tag(DeviceIdentity.Role.family)
+                }
+                .pickerStyle(.segmented).padding(.top, 14)
+                field("名字", "比如 王秀兰", $member.name, limit: 12)
+                field("我叫TA", member.role == .elder ? "比如 外婆" : "比如 哥哥", $member.relation, limit: 6)
                 if asksRequester { field("我的名字，\(called)会看到", "比如 张敏", $requester, limit: 12) }
                 HStack {
                     Text("App 怎么叫\(called)").fam(19, .semibold)
@@ -475,7 +580,7 @@ struct AddElderView: View {
                     }
                 }
                 .padding(.top, 14)
-                AddressPicker(name: elder.name, choice: $choice, custom: $custom)
+                AddressPicker(name: member.name, choice: $choice, custom: $custom)
                 Text("不确定就不用改。\(called)在自己手机上随时能换。").fam(16).foregroundStyle(Color.enamelSoft).padding(.top, 11)
             }
             .padding(.bottom, 12)
@@ -485,7 +590,7 @@ struct AddElderView: View {
                 Button(working ? "正在准备" : "下一步", action: submit).buttonStyle(.familyMain()).disabled(!ready || working)
             }
         }
-        .onChange(of: elder.name) { _, name in
+        .onChange(of: member.name) { _, name in
             // "王老师" stops being offered when the name changes to someone else's.
             if case let .suggested(text) = choice, !ChineseName(name).suggestions.contains(text) { choice = .you }
         }
@@ -512,7 +617,7 @@ struct AddElderView: View {
 
     private func submit() {
         speech.silence()
-        var draft = elder
+        var draft = member
         draft.name = draft.name.trimmingCharacters(in: .whitespaces)
         draft.relation = draft.relation.trimmingCharacters(in: .whitespaces)
         draft.address = choice.address(custom: custom)
@@ -613,12 +718,12 @@ private struct PickerText: ViewModifier {
 // MARK: 02 Invite
 
 struct InviteView: View {
-    let elder: Elder
+    let member: FamilyMember
     @State var invite: Invite
     let requester: String
     let invites: InviteService
     let back: () -> Void
-    let connected: (Elder) -> Void
+    let connected: (FamilyMember) -> Void
     let done: () -> Void
     @State private var status = InviteStatus.waiting
     @State private var renewFailed = false
@@ -626,26 +731,28 @@ struct InviteView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { time in
-            let minutes = invite.minutesLeft(at: time.date)
-            switch status {
-            case .waiting: waiting(minutes)
-            case .accepted:
-                result("\(elder.relation)接上了", "TA练过以后，这里就能看到是哪天。", "好的")
-            case .declined:
-                result("\(elder.relation)先不共享", "TA照样可以练。以后想共享，再请TA点一次“同意”。", "知道了")
+        GeometryReader { space in
+            TimelineView(.periodic(from: .now, by: 1)) { time in
+                let minutes = invite.minutesLeft(at: time.date)
+                switch status {
+                case .waiting: waiting(minutes, code: space.size.height < 700 ? 164 : 226)
+                case .accepted:
+                    result("\(member.relation)接上了", "TA练过以后，这里就能看到是哪天。TA能不能看您的，由您定。", "好的")
+                case .declined:
+                    result("\(member.relation)先不共享", "TA照样可以练。以后想共享，再请TA点一次“同意”。", "知道了")
+                }
             }
         }
         .task(id: invite) { await watch() }
     }
 
-    private func waiting(_ minutes: Int) -> some View {
+    private func waiting(_ minutes: Int, code size: CGFloat) -> some View {
         FamilyPage(backTitle: "返回", back: back, trailing: "第 2 步，共 2 步") {
             VStack(alignment: .leading, spacing: 0) {
-                Text("接上\(elder.relation)的手机").fam(32, .semibold).accessibilityAddTraits(.isHeader).padding(.top, 6)
-                Text("打开\(elder.relation) iPhone 的相机，对准这个码。装好 App 以后，再扫一次。").fam(18).foregroundStyle(Color.enamelSoft)
+                Text("接上\(member.relation)的手机").fam(32, .semibold).accessibilityAddTraits(.isHeader).padding(.top, 6)
+                Text("打开\(member.relation) iPhone 的相机，对准这个码。装好 App 以后，再扫一次。").fam(18).foregroundStyle(Color.enamelSoft)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 5)
-                plate(expired: minutes == 0).padding(.top, 20)
+                plate(expired: minutes == 0, size: size).padding(.top, size < 226 ? 12 : 20)
                 if minutes > 0 {
                     HStack(spacing: 14) {
                         Circle().stroke(Color.skyDeep, lineWidth: 4)
@@ -658,18 +765,18 @@ struct InviteView: View {
                             .onAppear { spin = !reduceMotion }
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("正在等\(elder.relation)点“同意”").fam(17, .semibold)
+                            Text("正在等\(member.relation)接上").fam(17, .semibold)
                             Text("这个码 \(minutes) 分钟内有效").fam(17).foregroundStyle(Color.enamelSoft)
                         }
                     }
-                    .padding(.top, 22).padding(.horizontal, 4)
+                    .padding(.top, size < 226 ? 12 : 22).padding(.horizontal, 4)
                 }
                 if renewFailed { Text("没能换新码，请再试一次").fam(16, .semibold).foregroundStyle(Color.warning).padding(.top, 12) }
             }
             .padding(.bottom, 12)
         } footer: {
             if minutes > 0 {
-                ShareLink(item: invite.url, message: Text("\(requester)想看您哪天练过")) {
+                ShareLink(item: invite.url, message: Text("\(requester)请您加入家庭圈。同意后，家里人能知道您\(ShareConsent.summary)")) {
                     Label("不在身边，发链接过去", systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(.familySecond())
@@ -679,16 +786,17 @@ struct InviteView: View {
         }
     }
 
-    private func plate(expired: Bool) -> some View {
+    private func plate(expired: Bool, size: CGFloat) -> some View {
         VStack(spacing: 0) {
             if expired {
-                Text("这个码过期了").fam(22, .semibold).frame(height: 226)
+                Text("这个码过期了").fam(22, .semibold).frame(height: size)
             } else {
                 if let code = Self.qr(invite.url.absoluteString) {
-                    Image(uiImage: code).interpolation(.none).resizable().scaledToFit().frame(width: 226, height: 226)
+                    Image(uiImage: code).interpolation(.none).resizable().scaledToFit().frame(width: size, height: size)
                         .accessibilityLabel("邀请二维码")
                 }
-                Text("扫不了，就在\(elder.relation)的 App 里输入").fam(16).foregroundStyle(Color.enamelSoft).padding(.top, 14)
+                Text("扫不了，就在\(member.relation)的 App 里输入").fam(16).foregroundStyle(Color.enamelSoft)
+                    .multilineTextAlignment(.center).padding(.top, 14).padding(.horizontal, 24)
                 Text(invite.spacedCode)
                     .font(.custom("DINAlternate-Bold", fixedSize: 44)).kerning(3).lineLimit(1).foregroundStyle(Color.enamel)
                     .accessibilityLabel(invite.code.map(String.init).joined(separator: " "))
@@ -716,9 +824,10 @@ struct InviteView: View {
             // A failed check is retried; the code itself is still good.
             if let latest = try? await invites.status(of: invite), latest != .waiting {
                 if case let .accepted(profile) = latest {
-                    var linked = elder
-                    linked.owner = profile.owner
-                    linked.profileID = profile.profileID
+                    var linked = member
+                    linked.joined = true
+                    linked.owner = profile?.owner
+                    linked.profileID = profile?.profileID
                     connected(linked)
                 }
                 status = latest
@@ -731,7 +840,7 @@ struct InviteView: View {
     private func renew() {
         Task {
             do {
-                invite = try await invites.create(for: elder, requester: requester)
+                invite = try await invites.create(for: member, requester: requester)
                 renewFailed = false
             } catch { renewFailed = true }
         }

@@ -3,6 +3,7 @@ import SwiftUI
 /// Round 8 enamel palette. The older screens keep Theme.swift until they are restyled.
 extension Color {
     static let enamel = Color(hex: 0x1D3F72)
+    static let enamelPale = Color(hex: 0xE3EEFB)
     static let enamelDeep = Color(hex: 0x132C52)
     static let porcelain = Color(hex: 0xF5F5EF)
     static let paper = Color(hex: 0xFFFEFA)
@@ -81,7 +82,7 @@ extension ButtonStyle where Self == EnamelButton {
 // MARK: Marks
 
 /// Shape and colour always travel together, so colour is never the only cue.
-enum ElderMark: String, Codable, CaseIterable {
+enum MemberMark: String, Codable, CaseIterable {
     case circle, square, begonia, diamond, hexagon, leaf
 
     var color: Color {
@@ -96,13 +97,13 @@ enum ElderMark: String, Codable, CaseIterable {
     }
 
     /// Next unused mark; repeats from the seventh elder on, where the surname tells them apart.
-    static func next(after used: [ElderMark]) -> ElderMark {
+    static func next(after used: [MemberMark]) -> MemberMark {
         allCases.first { !used.contains($0) } ?? allCases[used.count % allCases.count]
     }
 }
 
 struct MarkShape: Shape {
-    let mark: ElderMark
+    let mark: MemberMark
 
     func path(in rect: CGRect) -> Path {
         let side = min(rect.width, rect.height)
@@ -134,7 +135,7 @@ struct MarkShape: Shape {
 }
 
 struct MarkBadge: View {
-    let mark: ElderMark
+    let mark: MemberMark
     var text = ""
     var size: CGFloat = 46
     var outlined = false
@@ -159,8 +160,8 @@ struct MarkBadge: View {
 /// Monday to Sunday. Unknown days are dashed: no message is not the same as no training.
 struct WeekStrip: View {
     static let names = ["一", "二", "三", "四", "五", "六", "日"]
-    let days: [ElderBoard.Day]
-    let mark: ElderMark
+    let days: [MemberBoard.Day]
+    let mark: MemberMark
     var size: CGFloat = 33
 
     var body: some View {
@@ -174,7 +175,7 @@ struct WeekStrip: View {
     }
 
     @ViewBuilder
-    private func cell(_ name: String, _ day: ElderBoard.Day) -> some View {
+    private func cell(_ name: String, _ day: MemberBoard.Day) -> some View {
         let text = Text(name).font(.system(size: size * 0.5)).foregroundStyle(Color.enamelSoft).frame(width: size, height: size)
         switch day {
         case .trained: MarkBadge(mark: mark, text: name, size: size)
@@ -184,8 +185,8 @@ struct WeekStrip: View {
         }
     }
 
-    static func spoken(_ days: [ElderBoard.Day]) -> String {
-        func list(_ kind: ElderBoard.Day) -> String {
+    static func spoken(_ days: [MemberBoard.Day]) -> String {
+        func list(_ kind: MemberBoard.Day) -> String {
             days.indices.filter { days[$0] == kind }.map { "周" + names[$0] }.joined(separator: "、")
         }
         let trained = list(.trained), unknown = list(.unknown)

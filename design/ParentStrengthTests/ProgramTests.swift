@@ -97,54 +97,57 @@ final class ProgramTests: XCTestCase {
 
     @MainActor
     func testHistoryAndIndependentProgression() throws {
-        let db = try ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self,
+        let db = try ModelContainer(for: DeviceIdentity.self, Person.self, WorkoutSession.self, CheckIn.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
-        let father = Person.find(.father, in: db.mainContext)
-        let mother = Person.find(.mother, in: db.mainContext)
-        let original = try father.nextProgram()
+        let first = Person()
+        let second = Person()
+        [first, second].forEach(db.mainContext.insert)
+        let original = try first.nextProgram()
         let calendar = Calendar.current
         func date(_ day: Int) -> Date { calendar.date(byAdding: .day, value: day, to: Date(timeIntervalSince1970: 0))! }
         for day in [0, 3, 7, 10, 14, 17] {
-            let program = try father.nextProgram(now: date(day))
+            let program = try first.nextProgram(now: date(day))
             XCTAssertEqual(program.plan.id, day == 14 ? "B" : "A")
             XCTAssertEqual(program.exercises.first { $0.id == "row" }?.dose?.reps, day < 14 ? 5 : 8)
-            let session = WorkoutSession(person: father, startedAt: date(day), program: program)
+            let session = WorkoutSession(person: first, startedAt: date(day), program: program)
             db.mainContext.insert(session)
             session.endedAt = date(day).addingTimeInterval(1400)
             session.endReason = .completed
             session.checkIn = CheckIn(difficulty: .easy, discomforts: [.none], completion: .full)
             try db.mainContext.save()
-            if day == 7 { XCTAssertEqual(father.practiceStage(now: date(40)), .introduction) }
-            if day == 10 { XCTAssertEqual(father.practiceStage(now: date(13)), .introduction) }
+            if day == 7 { XCTAssertEqual(first.practiceStage(now: date(40)), .introduction) }
+            if day == 10 { XCTAssertEqual(first.practiceStage(now: date(13)), .introduction) }
         }
-        XCTAssertEqual(father.practiceStage(now: date(21)), .ongoing)
-        let next = try father.nextProgram()
+        XCTAssertEqual(first.practiceStage(now: date(21)), .ongoing)
+        let next = try first.nextProgram()
         XCTAssertEqual(next.states["chairStand"]?.level, 0)
         XCTAssertEqual(next.states["row"]?.level, 0)
         XCTAssertEqual(next.loads["row"], .light)
-        XCTAssertEqual(try mother.nextProgram(), original)
+        XCTAssertEqual(try second.nextProgram(), original)
         let reader = ModelContext(db)
         let records = try reader.fetch(FetchDescriptor<WorkoutSession>(sortBy: [SortDescriptor(\.startedAt)]))
         XCTAssertEqual(records.first?.program, original)
-        let last = try XCTUnwrap(father.sessions?.max { $0.startedAt < $1.startedAt })
+        let last = try XCTUnwrap(first.sessions?.max { $0.startedAt < $1.startedAt })
         last.checkIn?.difficulty = .tooHard
-        XCTAssertEqual(try father.nextProgram().states["row"]?.level, 0)
+        XCTAssertEqual(try first.nextProgram().states["row"]?.level, 0)
         last.checkIn?.discomforts = [.shoulder]
-        XCTAssertThrowsError(try father.nextProgram())
-        XCTAssertEqual(try father.nextProgram(symptomsResolved: true).states["row"]?.level, 0)
+        XCTAssertThrowsError(try first.nextProgram())
+        XCTAssertEqual(try first.nextProgram(symptomsResolved: true).states["row"]?.level, 0)
     }
 
     @MainActor
     func testResumeUsesFrozenCopyAndLegacyFallback() throws {
-        let db = try ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self,
+        let db = try ModelContainer(for: DeviceIdentity.self, Person.self, WorkoutSession.self, CheckIn.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
+        let person = Person(legacyKey: "father")
+        db.mainContext.insert(person)
         func controller() -> WorkoutController {
-            WorkoutController(role: .father, context: db.mainContext, say: { _ in }, hush: {})
+            WorkoutController(person: person, context: db.mainContext, say: { _ in }, hush: {})
         }
         var library = ExerciseLibrary.current
         library[0].guide.amount = "historical"
         let saved = try WorkoutPlan.b.compose(library: library)
-        var progress = WorkoutProgress(role: .father, timer: WorkoutTimer(intervals: saved.intervals).snapshot,
+        var progress = WorkoutProgress(role: "father", timer: WorkoutTimer(intervals: saved.intervals).snapshot,
                                        startedAt: .now, savedAt: .now, program: saved)
         let resumed = controller()
         XCTAssertTrue(resumed.restore(try JSONDecoder().decode(WorkoutProgress.self, from: JSONEncoder().encode(progress))))

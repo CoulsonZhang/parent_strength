@@ -17,11 +17,11 @@ extension Color {
 }
 
 extension Person.Role {
-    var color: Color { self == .father ? Color(hex: 0x0B4F9E) : Color(hex: 0xB0185F) }
-    var paleColor: Color { self == .father ? Color(hex: 0xE3EEFB) : Color(hex: 0xFCE6EF) }
+    var color: Color { Color(hex: 0x0B4F9E) }
+    var paleColor: Color { Color(hex: 0xE3EEFB) }
 }
 
-/// Square for father, circle for mother, so colour is never the only cue.
+
 struct RoleMark: View {
     let role: Person.Role
     var size: CGFloat = 18
@@ -29,7 +29,7 @@ struct RoleMark: View {
 
     var body: some View {
         Group {
-            if role == .father { Rectangle().fill(color ?? role.color) } else { Circle().fill(color ?? role.color) }
+            Circle().fill(color ?? role.color)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)

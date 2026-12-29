@@ -3,7 +3,7 @@ import SwiftData
 
 @Model
 final class Person {
-    enum Role: String, Codable, CaseIterable { case father, mother }
+    /// "father" or "mother" in stores written before round 16. Never shown. Only matches their unfinished workouts.
     private(set) var roleKey: String = ""
     var showExerciseImages: Bool = true
     var profileID: UUID? = UUID()
@@ -13,7 +13,15 @@ final class Person {
     // Local SwiftData only. Never included in the family record or program snapshot.
     enum Screening: String, Codable { case under69, needsDoctor, doctorConfirmed }
     var screening: Screening?
+    var screenedAt: Date?
     var hasAnsweredAgeQuestion: Bool { screening != nil }
+
+    /// Once a year, not before every workout. Answers from before round 16 carry no date and are asked once more.
+    func needsAgeCheck(now: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard screening != nil, let screenedAt,
+              let due = calendar.date(byAdding: .year, value: 1, to: screenedAt) else { return true }
+        return now >= due || screenedAt > now
+    }
 
     var characterID: String = "default"
     var addressForm: String = ""
@@ -22,7 +30,7 @@ final class Person {
         return name.isEmpty ? "" : name + "\u{ff0c}"
     }
 
-    init(role: Role? = nil) { roleKey = role?.rawValue ?? "" }
+    init(legacyKey: String = "") { roleKey = legacyKey }
 }
 
 @Model
@@ -48,6 +56,12 @@ final class WorkoutSession {
     private var programData: Data?
     var program: SessionProgram? {
         programData.flatMap { try? JSONDecoder().decode(SessionProgram.self, from: $0) }
+    }
+
+    /// Under half of the exercises were done, so nobody is told they finished.
+    var mostlySkipped: Bool {
+        let work = (program ?? BeginnerV1.program).intervals.filter { if case .work = $0.phase { true } else { false } }.count
+        return (work - skippedExercises.count) * 2 < work
     }
 
     init(person: Person, startedAt: Date = .now, program: SessionProgram? = nil) {

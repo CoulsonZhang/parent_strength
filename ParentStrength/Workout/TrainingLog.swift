@@ -1,11 +1,6 @@
 import Foundation
 import SwiftData
 
-extension Person.Role {
-    var title: String { self == .father ? "\u{7238}\u{7238}" : "\u{5988}\u{5988}" }
-    var other: Person.Role { self == .father ? .mother : .father }
-}
-
 /// Day-based counting shared by the home, completion and calendar screens.
 struct TrainingLog {
     private(set) var days: [Person.Role: Set<Date>] = [:]
@@ -64,6 +59,11 @@ struct WorkoutProgress: Codable {
     var startTimeZoneID: String?
     var program: SessionProgram?
     var profileID: UUID?
+
+    func matches(_ elder: Person) -> Bool {
+        if let profileID { return profileID == elder.profileID }
+        return role.rawValue == elder.roleKey || role.rawValue == elder.legacyKey
+    }
 
     static let key = "workoutProgress"
     static let limit: TimeInterval = 30 * 60

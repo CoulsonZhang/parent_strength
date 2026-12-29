@@ -1,15 +1,19 @@
 import Foundation
 
-/// What this child calls an elder. Kept on the child's phone and never shared.
-struct Elder: Codable, Equatable, Identifiable {
+/// Someone else in the family circle, as listed on this phone. `relation` and `phone` never leave it.
+struct FamilyMember: Codable, Equatable, Identifiable {
+    /// The member's ID in the circle, the same on every phone.
     var id = UUID()
     var name: String
     var relation: String
-    var mark: ElderMark = .circle
-    /// How the app addresses the elder. Empty means only "您".
+    var role = DeviceIdentity.Role.elder
+    /// In the circle, whether or not they train or share.
+    var joined = false
+    var mark: MemberMark = .circle
+    /// How the app should address them. Empty means only "您".
     var address = ""
     var phone: String?
-    // Set once the elder has agreed on their own phone.
+    // Set once they have agreed on their own phone.
     var owner: String?
     var profileID: UUID?
 
@@ -18,6 +22,8 @@ struct Elder: Codable, Equatable, Identifiable {
         return FamilyProfile(owner: owner, profileID: profileID)
     }
     var surname: String { ChineseName(name).surname }
+    /// What this phone's user calls them. Falls back to the name they joined with.
+    var label: String { !relation.isEmpty ? relation : !name.isEmpty ? name : "家人" }
 }
 
 struct ChineseName {
@@ -41,9 +47,9 @@ struct ChineseName {
     var suggestions: [String] { given.isEmpty ? [] : [surname + "老师", given] }
 }
 
-/// One elder's row and detail, derived from ProfileStats.dashboard. Training days only.
-struct ElderBoard: Identifiable {
-    enum State { case pending, unavailable, waitingFirst, active }
+/// One member's row and detail, derived from ProfileStats.dashboard. Day, duration and completion only.
+struct MemberBoard: Identifiable {
+    enum State { case pending, notSharing, unavailable, waitingFirst, active }
     enum Day { case trained, none, unknown, future }
     struct Week: Equatable {
         let start: Date
@@ -51,45 +57,48 @@ struct ElderBoard: Identifiable {
         let unknown: Bool
     }
 
-    let elder: Elder
+    let member: FamilyMember
     let state: State
     let weeklyCount: Int
     let days: Set<Date>
+    /// Newest first.
+    let recent: [SessionSummary]
     /// Last day we can speak for. Later days without a record stay unknown.
     let heardThrough: Date?
     let now: Date
     let calendar: Calendar
-    var id: UUID { elder.id }
+    var id: UUID { member.id }
 
-    static func build(elders: [Elder], cache: FamilyCache, heard: [FamilyProfile: Date], now: Date,
-                      calendar: Calendar) -> [ElderBoard] {
+    static func build(members: [FamilyMember], cache: FamilyCache, heard: [FamilyProfile: Date], now: Date,
+                      calendar: Calendar) -> [MemberBoard] {
         let stats = ProfileStats.dashboard(cache, now: now, calendar: calendar, recentLimit: .max)
-        let known = Set(elders.compactMap(\.profile))
+        let known = Set(members.compactMap(\.profile))
         // A share accepted through the system sheet has no local label yet. Show it rather than drop it.
         let unnamed = cache.keys.filter { !known.contains($0) }.sorted { $0.profileID.uuidString < $1.profileID.uuidString }
-        var marks = elders.map(\.mark)
-        let extra = unnamed.map { profile -> Elder in
-            let mark = ElderMark.next(after: marks)
+        var marks = members.map(\.mark)
+        let extra = unnamed.map { profile -> FamilyMember in
+            let mark = MemberMark.next(after: marks)
             marks.append(mark)
-            return Elder(id: profile.profileID, name: "", relation: "长辈", mark: mark, owner: profile.owner, profileID: profile.profileID)
+            return FamilyMember(id: profile.profileID, name: "", relation: "", joined: true, mark: mark, owner: profile.owner, profileID: profile.profileID)
         }
-        return (elders + extra).map { elder in
-            let row = elder.profile.flatMap { stats[$0] }
+        return (members + extra).map { member in
+            let row = member.profile.flatMap { stats[$0] }
             let days = Set((row?.recent ?? []).compactMap { $0.day(in: calendar) }.map(calendar.startOfDay))
-            let state: State = elder.profile == nil ? .pending : row == nil ? .unavailable : days.isEmpty ? .waitingFirst : .active
-            let message = elder.profile.flatMap { heard[$0] }.map(calendar.startOfDay)
-            return ElderBoard(elder: elder, state: state, weeklyCount: row?.weeklyCount ?? 0, days: days,
+            let state: State = member.profile == nil ? (member.joined ? .notSharing : .pending) : row == nil ? .unavailable : days.isEmpty ? .waitingFirst : .active
+            let message = member.profile.flatMap { heard[$0] }.map(calendar.startOfDay)
+            return MemberBoard(member: member, state: state, weeklyCount: row?.weeklyCount ?? 0, days: days, recent: row?.recent ?? [],
                               heardThrough: [message, days.max()].compactMap { $0 }.max(), now: now, calendar: calendar)
         }
     }
 
-    /// The elder's own week, for the consent preview. Their phone knows every day, so nothing is unknown.
-    static func own(name: String, role: Person.Role, sessions: [WorkoutSession], now: Date = .now,
-                    calendar: Calendar = TrainingLog.mondayCalendar) -> ElderBoard {
-        let log = TrainingLog(sessions, calendar: calendar)
-        return ElderBoard(elder: Elder(name: name, relation: "", mark: role == .father ? .square : .circle), state: .active,
-                          weeklyCount: log.count(role, in: .weekOfYear, of: now), days: log.days[role] ?? [],
-                          heardThrough: calendar.startOfDay(for: now), now: now, calendar: calendar)
+    /// This phone's own person. The phone knows every day, so nothing is unknown.
+    static func own(_ person: Person, name: String = "", mark: MemberMark = .square, now: Date = .now,
+                    calendar: Calendar = TrainingLog.mondayCalendar) -> MemberBoard {
+        let log = TrainingLog(person, calendar: calendar)
+        let rows = (person.sessions ?? []).compactMap(SessionSummary.init).sorted { $0.date > $1.date }
+        return MemberBoard(member: FamilyMember(name: name, relation: "", joined: true, mark: mark), state: .active,
+                           weeklyCount: log.count(in: .weekOfYear, of: now), days: log.days, recent: rows,
+                           heardThrough: calendar.startOfDay(for: now), now: now, calendar: calendar)
     }
 
     private var today: Date { calendar.startOfDay(for: now) }
@@ -128,12 +137,13 @@ struct ElderBoard: Identifiable {
     /// The line under the elder's name.
     var status: String {
         switch state {
-        case .pending: return "等TA点“同意”"
+        case .pending: return "还没接上"
+        case .notSharing: return "没有共享练习"
         case .unavailable: return "现在看不到记录"
         case .waitingFirst: return "已接上，等第一次练习"
         case .active: break
         }
-        guard let last = days.max() else { return "" }
+        guard let last = days.max() else { return "还没练过" }
         if last == today { return "今天练过" }
         // Two quiet days after a known message: say what is missing instead of implying a skipped day.
         if let heardThrough, heardThrough > last, let silent = silentDays, silent >= 2 {
@@ -158,22 +168,24 @@ struct ElderBoard: Identifiable {
     }
 
     /// First sentence of the overview: the answer, before any detail.
-    static func headline(_ boards: [ElderBoard], failed: Bool) -> String {
+    static func headline(_ boards: [MemberBoard], failed: Bool) -> String {
         if failed { return "现在读不到消息，稍后再看" }
         let connected = boards.filter { $0.state == .active || $0.state == .waitingFirst }
-        guard !connected.isEmpty else { return "先接上一位长辈的手机" }
+        guard !connected.isEmpty else {
+            return boards.isEmpty ? "先接上一位家里人的手机" : "家里人练过以后，这里就能看到"
+        }
         if let quiet = connected.first(where: { $0.state == .active && ($0.silentDays ?? 0) > 7 }) {
-            return "\(quiet.elder.relation)那边 \(quiet.silentDays!) 天没有新消息"
+            return "\(quiet.member.label)那边 \(quiet.silentDays!) 天没有新消息"
         }
         let trained = connected.filter { $0.weeklyCount > 0 }
         if trained.isEmpty { return "这周还没有新的练习" }
-        if connected.count == 1 { return "\(connected[0].elder.relation)这周练过了" }
+        if connected.count == 1 { return "\(connected[0].member.label)这周练过了" }
         let numbers = ["两", "三", "四", "五", "六", "七", "八", "九", "十"]
         if trained.count == connected.count {
             let number = connected.count - 2 < numbers.count ? numbers[connected.count - 2] : " \(connected.count) "
-            return "这周，\(number)位长辈都练过了"
+            return "这周，\(number)位\(connected.allSatisfy { $0.member.role == .elder } ? "长辈" : "家人")都练过了"
         }
         if connected.count >= 4 { return "这周，\(connected.count) 位里有 \(trained.count) 位练过了" }
-        return "这周，\(trained.map(\.elder.relation).joined(separator: "和"))练过了"
+        return "这周，\(trained.map(\.member.label).joined(separator: "和"))练过了"
     }
 }

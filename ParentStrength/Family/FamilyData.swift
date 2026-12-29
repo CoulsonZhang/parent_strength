@@ -91,3 +91,27 @@ struct ProfileStats {
         }
     }
 }
+
+/// Membership is the live set of accepted private shares. Each participant
+/// grants access independently, so accepting a share never publishes a row.
+struct FamilyCircle {
+    enum MemberRole: Equatable {
+        case participant(UUID)
+        case viewer
+    }
+
+    let localRole: MemberRole
+    let feeds: FamilyCache
+
+    init(local: Person?, accepted: FamilyCache) {
+        localRole = local?.profileID.map(MemberRole.participant) ?? .viewer
+        feeds = accepted.reduce(into: FamilyCache()) { result, entry in
+            result[entry.key] = entry.value.filter { $0.profileID == entry.key.profileID && $0.isValid }
+        }
+    }
+
+    func canPublish(_ session: WorkoutSession) -> Bool {
+        guard case let .participant(id) = localRole else { return false }
+        return session.person?.profileID == id && SessionSummary(session) != nil
+    }
+}

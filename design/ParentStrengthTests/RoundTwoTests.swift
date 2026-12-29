@@ -56,13 +56,13 @@ final class RoundTwoTests: XCTestCase {
 
     @MainActor
     func testDashboardFieldsAndPreferences() throws {
-        let store = try ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self,
+        let store = try ModelContainer(for: DeviceIdentity.self, Person.self, WorkoutSession.self, CheckIn.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
-        let dad = Person(role: .father)
-        let mom = Person(role: .mother)
-        dad.showExerciseImages = false
-        store.mainContext.insert(mom)
-        let session = WorkoutSession(person: dad)
+        let hidesImages = Person()
+        let other = Person()
+        hidesImages.showExerciseImages = false
+        store.mainContext.insert(other)
+        let session = WorkoutSession(person: hidesImages)
         store.mainContext.insert(session)
         session.endReason = .stopped
         session.endedAt = .now
@@ -74,7 +74,7 @@ final class RoundTwoTests: XCTestCase {
         let context = ModelContext(store)
         let saved = try XCTUnwrap(context.fetch(FetchDescriptor<WorkoutSession>()).first)
         XCTAssertEqual(saved.person?.showExerciseImages, false)
-        XCTAssertEqual(try context.fetch(FetchDescriptor<Person>()).first { $0.roleKey == "mother" }?.showExerciseImages, true)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Person>()).first { $0.profileID == other.profileID }?.showExerciseImages, true)
         XCTAssertNotNil(saved.person?.profileID)
         XCTAssertNotNil(saved.sessionID)
         XCTAssertNotNil(saved.endedAt)

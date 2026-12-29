@@ -161,10 +161,7 @@ private struct CompletionMark: View {
 struct CompletionView: View {
     let session: WorkoutSession
     let done: () -> Void
-    @Environment(\.modelContext) private var context
     @Query private var sessions: [WorkoutSession]
-    @State private var saveFailed = false
-
     var body: some View {
         let role = session.person.flatMap { Person.Role(rawValue: $0.roleKey) }
         let symptoms = session.checkIn?.discomforts.subtracting([.none, .dizziness]) ?? []
@@ -177,29 +174,11 @@ struct CompletionView: View {
                     .accessibilityAddTraits(.isHeader)
                 if let count { Text("\u{8fd9}\u{4e2a}\u{6708}\u{7ec3}\u{4e86} \(count) \u{6b21}").type(28, .semibold) }
                 if !symptoms.isEmpty { Note("\u{4e0b}\u{6b21}\u{52a8}\u{4f5c}\u{653e}\u{8f7b}\u{4e00}\u{70b9}\u{3002}\u{8fd8}\u{75bc}\u{5c31}\u{5148}\u{522b}\u{7ec3}\u{ff0c}\u{95ee}\u{95ee}\u{533b}\u{751f}\u{3002}") }
-                if saveFailed { Text("\u{8fd8}\u{6ca1}\u{6539}\u{597d}\u{ff0c}\u{8bf7}\u{518d}\u{70b9}\u{4e00}\u{6b21}").type(24, .semibold).foregroundStyle(Color.warning) }
             }
             .multilineTextAlignment(.center)
             .padding(.top, 48)
         } footer: {
-            if let role {
-                Button("\u{8bb0}\u{9519}\u{4e86}\u{ff0c}\u{662f}\(role.other.title)\u{7ec3}\u{7684}") { reassign(to: role.other) }
-                    .buttonStyle(.second(size: 26))
-                    .padding(.bottom, 8)
-            }
             Button("\u{597d}\u{7684}", action: done).buttonStyle(.main(role?.color ?? .neutral))
-        }
-    }
-
-    private func reassign(to role: Person.Role) {
-        let previous = session.person
-        session.person = Person.find(role, in: context)
-        do {
-            try context.save()
-            saveFailed = false
-        } catch {
-            session.person = previous
-            saveFailed = true
         }
     }
 }

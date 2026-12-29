@@ -93,18 +93,4 @@ struct FamilyLab: View {
     }
 }
 
-private final class ShareDelegate: NSObject, ObservableObject, UICloudSharingControllerDelegate {
-    @Published var error = ""
-    var controller: UICloudSharingController?
-    func itemTitle(for csc: UICloudSharingController) -> String? { "Synthetic exercise" }
-    func cloudSharingController(_ csc: UICloudSharingController, failedToSaveShareWithError error: Error) {
-        self.error = error.localizedDescription
-    }
-}
-
-private struct ShareSheet: UIViewControllerRepresentable {
-    let controller: UICloudSharingController
-    func makeUIViewController(context: Context) -> UICloudSharingController { controller }
-    func updateUIViewController(_ controller: UICloudSharingController, context: Context) {}
-}
 #endif

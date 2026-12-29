@@ -6,6 +6,9 @@ import SwiftUI
 
 /// One straight path through the app. Screens replace each other, so there is no swipe-back to discover.
 struct RootView: View {
+    let person: Person
+    let boundRole: Person.Role
+
     enum Screen {
         case home, calendar, video, family
         case age(Person.Role), doctor(Person.Role)
@@ -46,19 +49,13 @@ struct RootView: View {
     private var content: some View {
         switch screen {
         case .home:
-            HomeView(choose: choose, openCalendar: { screen = .calendar }, openFamily: { screen = .family })
+            HomeView(person: person, role: boundRole, start: { choose(boundRole) }, openCalendar: { screen = .calendar }, openFamily: { screen = .family })
         case .calendar:
-            CalendarView(back: { screen = .home }, openVideo: { screen = .video })
+            CalendarView(role: boundRole, back: { screen = .home }, openVideo: { screen = .video })
         case .video:
             VideoView { screen = .calendar }
         case .family:
-            #if DEBUG && !targetEnvironment(simulator)
-            FamilyLab { screen = .home }
-            #else
-            MessagePage(title: "\u{8fd9}\u{91cc}\u{662f}\u{7ed9}\u{5bb6}\u{4eba}\u{770b}\u{7684}", text: "\u{8fd9}\u{4e2a}\u{9875}\u{9762}\u{8fd8}\u{5728}\u{505a}\u{3002}\u{8981}\u{8bad}\u{7ec3}\u{ff0c}\u{70b9}\u{4e0b}\u{9762}\u{7684}\u{6309}\u{94ae}\u{3002}") {
-                Button("\u{56de}\u{5230}\u{8bad}\u{7ec3}\u{9996}\u{9875}") { screen = .home }.buttonStyle(.main(.neutral))
-            }
-            #endif
+            ViewerHome(person: person, back: { screen = .home })
         case let .age(role):
             MessagePage(title: "您满 69 岁了吗？", text: "回答只保存在这台手机上。") {
                 Button("已满 69 岁") { answer(.needsDoctor, role) }.buttonStyle(.main(role.color))
@@ -80,7 +77,7 @@ struct RootView: View {
             PlaceCheckView(role: role, back: { speech.silence(); screen = .home },
                            next: { speech.silence(); screen = .body(role) })
         case let .body(role):
-            BodyCheckView(role: role, minutes: Person.find(role, in: context).practiceStage().minutes, back: { showPlace(role) }, unwell: { screen = .unwell(duringWorkout: false) },
+            BodyCheckView(role: role, minutes: person.practiceStage().minutes, back: { showPlace(role) }, unwell: { screen = .unwell(duringWorkout: false) },
                           start: { begin(role) })
         case let .unwell(duringWorkout):
             StopAndRestView(duringWorkout: duringWorkout) { screen = .home }
@@ -134,7 +131,7 @@ struct RootView: View {
     }
 
     private func choose(_ role: Person.Role) {
-        switch Person.find(role, in: context).screening {
+        switch person.screening {
         case .doctorConfirmed: proceed(role)
         case .needsDoctor: screen = .doctor(role)
         default: screen = .age(role)
@@ -142,7 +139,6 @@ struct RootView: View {
     }
 
     private func answer(_ answer: Person.Screening, _ role: Person.Role) {
-        let person = Person.find(role, in: context)
         person.screening = answer
         do { try context.save() } catch {
             context.rollback()
@@ -167,6 +163,7 @@ struct RootView: View {
     }
 
     private func say(_ line: CoachScript.Line) {
+        guard !WorkoutSpeech.muted else { return }
         // Without a Chinese voice, a tone still marks each change.
         if AVSpeechSynthesisVoice(language: "zh-CN") == nil { AudioServicesPlaySystemSound(1013) }
         speech.speak(.line(line.text, line.priority))
@@ -178,7 +175,7 @@ struct RootView: View {
         #else
         let defaults = UserDefaults.standard
         #endif
-        return WorkoutController(role: role, context: context, defaults: defaults, say: { say($0) }, hush: { speech.silence() })
+        return WorkoutController(role: role, context: context, boundPerson: person, defaults: defaults, say: { say($0) }, hush: { speech.silence() })
     }
 
     private func begin(_ role: Person.Role, symptomsResolved: Bool = false) {
@@ -223,12 +220,14 @@ struct RootView: View {
         #endif
         guard workout == nil, case .home = screen else { return }
         #if DEBUG
-        if Demo.isActive {
+        if Demo.isActive && Demo.name != "setup" {
             Demo.open(context: context, make: makeController) { workout = $1; screen = $0 }
             return
         }
+        if Demo.isActive { return }
         #endif
-        guard let progress = WorkoutProgress.load() else { return }
+        guard var progress = WorkoutProgress.load(), progress.matches(person) else { return }
+        progress.role = boundRole
         let controller = makeController(progress.role)
         guard controller.restore(progress) else { return WorkoutProgress.clear() }
         workout = controller

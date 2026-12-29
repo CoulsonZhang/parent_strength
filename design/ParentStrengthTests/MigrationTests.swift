@@ -52,7 +52,7 @@ private enum RoundOne {
 final class MigrationTests: XCTestCase {
     @MainActor
     func testProfilePreferences() throws {
-        let db = try ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self,
+        let db = try ModelContainer(for: DeviceIdentity.self, Person.self, WorkoutSession.self, CheckIn.self,
                                     configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
         let person = Person()
         XCTAssertEqual(person.characterID, "default")
@@ -84,7 +84,7 @@ final class MigrationTests: XCTestCase {
             session.checkIn = RoundOne.CheckIn(difficulty: .moderate, discomfort: .knee, completion: .partial)
             try original.mainContext.save()
         }
-        let upgraded = try ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self, configurations: config)
+        let upgraded = try ModelContainer(for: DeviceIdentity.self, Person.self, WorkoutSession.self, CheckIn.self, configurations: config)
         let person = try XCTUnwrap(upgraded.mainContext.fetch(FetchDescriptor<Person>()).first)
         XCTAssertEqual(person.roleKey, "father")
         XCTAssertEqual(person.characterID, "default")
@@ -96,5 +96,9 @@ final class MigrationTests: XCTestCase {
         XCTAssertEqual(session.checkIn?.discomforts, [.knee])
         XCTAssertEqual(session.checkIn?.difficulty, .moderate)
         XCTAssertEqual(session.checkIn?.completion, .partial)
+        guard case let .phone(role, elder) = try DeviceIdentity.resolve(in: upgraded.mainContext) else { return XCTFail("asked again") }
+        XCTAssertEqual(role, .elder)
+        XCTAssertEqual(elder, person)
+        XCTAssertNotNil(person.profileID)
     }
 }

@@ -108,7 +108,7 @@ struct WorkoutView: View {
     private var content: some View {
         if workout.saveFailed && workout.outcome == nil {
             MessagePage(title: "\u{8fd8}\u{6ca1}\u{8bb0}\u{597d}\u{ff0c}\u{8bf7}\u{518d}\u{70b9}\u{4e00}\u{6b21}") {
-                Button("\u{518d}\u{8bd5}\u{4e00}\u{6b21}") { workout.retrySave() }.buttonStyle(.main(workout.role.color))
+                Button("\u{518d}\u{8bd5}\u{4e00}\u{6b21}") { workout.retrySave() }.buttonStyle(.main(.enamel))
             }
         } else {
             switch workout.stage {
@@ -149,7 +149,7 @@ struct WorkoutView: View {
             }
             .frame(minHeight: height)
         } footer: {
-            Button("\u{6682}\u{505c}") { workout.pause() }.buttonStyle(.main(workout.role.color))
+            Button("\u{6682}\u{505c}") { workout.pause() }.buttonStyle(.main(.enamel))
         }
     }
 
@@ -164,7 +164,7 @@ struct WorkoutView: View {
                 Heading(title)
                 Note("\u{505c}\u{5728}\u{ff1a}\(workout.timer.placeName)\u{ff0c}\u{8fd8}\u{5269} \(workout.timer.visibleCountdown) \u{79d2}")
                 Button("\u{63a5}\u{7740}\u{7ec3}") { workout.resume() }
-                    .buttonStyle(.main(workout.role.color, height: 100))
+                    .buttonStyle(.main(.enamel, height: 100))
                     .padding(.top, 20)
                 Button("\u{4eca}\u{5929}\u{5c31}\u{7ec3}\u{5230}\u{8fd9}") { workout.askToEnd() }.buttonStyle(.second())
             }
@@ -180,7 +180,7 @@ struct WorkoutView: View {
     private var confirmEnd: some View {
         MessagePage(title: "\u{4eca}\u{5929}\u{5c31}\u{7ec3}\u{5230}\u{8fd9}\u{91cc}\u{5417}\u{ff1f}", background: .resting) {
             Button("\u{7ed3}\u{675f}\u{8bad}\u{7ec3}") { workout.endEarly() }.buttonStyle(.second()).padding(.bottom, 8)
-            Button("\u{63a5}\u{7740}\u{7ec3}") { workout.resume() }.buttonStyle(.main(workout.role.color))
+            Button("\u{63a5}\u{7740}\u{7ec3}") { workout.resume() }.buttonStyle(.main(.enamel))
         }
     }
 }
@@ -214,7 +214,7 @@ struct PlayerView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .accessibilityAddTraits(.isHeader)
-                    if let side = scene.side { Text(side).type(28, .bold, cap: 36).foregroundStyle(workout.role.color) }
+                    if let side = scene.side { Text(side).type(28, .bold, cap: 36).foregroundStyle(Color.enamel) }
                     countdown(showsImages ? 110 : width < 390 ? 160 : 200)
                     Text(scene.hint)
                         .type(28, .semibold, cap: 36)
@@ -232,7 +232,7 @@ struct PlayerView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: showsImages)
         }
         .foregroundStyle(Color.ink)
-        .background((scene.active ? workout.role.paleColor : .resting).ignoresSafeArea())
+        .background((scene.active ? Color.enamelPale : .resting).ignoresSafeArea())
         .sensoryFeedback(.impact(weight: .heavy), trigger: scene.name)
         .modifier(TapGuard())
         .task {
@@ -309,7 +309,7 @@ struct PlayerView: View {
             }
             GeometryReader { space in
                 HStack(spacing: 16) {
-                    Button("\u{6682}\u{505c}") { workout.pause() }.buttonStyle(.main(workout.role.color))
+                    Button("\u{6682}\u{505c}") { workout.pause() }.buttonStyle(.main(.enamel))
                     if workout.timer.canSkip {
                         Button("\u{8df3}\u{8fc7}") {
                             guard skipReady else { return }

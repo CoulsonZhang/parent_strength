@@ -1,15 +1,13 @@
-import SwiftData
 import SwiftUI
 
-/// One elder, one main button. The room shows whichever companion they picked.
+/// One person, one main button. The room shows whichever companion they picked.
 struct HomeView: View {
     let person: Person
-    let role: Person.Role
     let start: () -> Void
     let openCalendar: () -> Void
+    let openFamily: () -> Void
     let openSettings: () -> Void
     var now = Date.now
-    @Query private var sessions: [WorkoutSession]
 
     var body: some View {
         GeometryReader { space in
@@ -27,8 +25,11 @@ struct HomeView: View {
                         }
                         .buttonStyle(EnamelButton(height: small ? 92 : 104, radius: 28))
                         .accessibilityIdentifier("start")
-                        Button(action: openCalendar) { Label("练习日历", systemImage: "calendar") }
-                            .buttonStyle(.enamelSecond(height: small ? 60 : 66))
+                        // Side by side while the words fit; stacked at the largest text sizes.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 12) { more(small) }
+                            VStack(spacing: 9) { more(small) }
+                        }
                     }
                     .padding(.horizontal, 20).padding(.top, small ? 9 : 16).padding(.bottom, 14)
                 }
@@ -41,10 +42,15 @@ struct HomeView: View {
         .background(Color.porcelain.ignoresSafeArea())
     }
 
-    private var line: String {
-        let status = Self.status(role, log: TrainingLog(sessions), now: now)
-        return TrainingLog(sessions).hasRecords(role) ? status : "今天练第一次，慢慢来"
+    @ViewBuilder
+    private func more(_ small: Bool) -> some View {
+        Button(action: openCalendar) { Label("练习日历", systemImage: "calendar").lineLimit(1).fixedSize() }
+            .buttonStyle(EnamelButton(primary: false, height: small ? 60 : 66, size: 23, cap: 34))
+        Button(action: openFamily) { Label("家里人", systemImage: "person.2").lineLimit(1).fixedSize() }
+            .buttonStyle(EnamelButton(primary: false, height: small ? 60 : 66, size: 23, cap: 34))
     }
+
+    private var line: String { Self.status(TrainingLog(person), now: now) }
 
     private func room(_ small: Bool) -> some View {
         Color.sky
@@ -59,7 +65,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(person.addressPrefix + Self.greeting(now)).type(small ? 34 : 42, .bold, cap: 48)
                             .lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
-                        Text(Self.date(now)).type(22, cap: 28)
+                        Text(Self.date(now)).type(22, cap: 28).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     Spacer(minLength: 8)
                     Button(action: openSettings) { Label("设置", systemImage: "slider.horizontal.3") }
@@ -84,40 +90,10 @@ struct HomeView: View {
         return "\(parts.month!) 月 \(parts.day!) 日，星期\(WeekStrip.names[(parts.weekday! + 5) % 7])"
     }
 
-    static func status(_ role: Person.Role, log: TrainingLog, now: Date = .now) -> String {
-        if log.trained(role, on: now) { return "今天练过了 ✓" }
-        // Another profile may train on another phone, so an empty history here is not "did not train".
-        guard log.hasRecords(role) else { return "点这里开始" }
-        let count = log.count(role, in: .weekOfYear, of: now)
+    static func status(_ log: TrainingLog, now: Date = .now) -> String {
+        if log.trained(on: now) { return "今天练过了 ✓" }
+        guard !log.days.isEmpty else { return "今天练第一次，慢慢来" }
+        let count = log.count(in: .weekOfYear, of: now)
         return count == 0 ? "这周还没练" : "这周练了 \(count) 次"
-    }
-}
-
-/// Asked once per phone, and again from settings when a phone is shared.
-struct WhoView: View {
-    let choose: (Person.Role) -> Void
-    let family: () -> Void
-
-    var body: some View {
-        Page(background: .porcelain) { height in
-            let tall: CGFloat = min(220, max(150, (height - 100) / 2))
-            VStack(alignment: .leading, spacing: 16) {
-                Text("这部手机，谁来练？").type(34, .bold).accessibilityAddTraits(.isHeader)
-                ForEach(Person.Role.allCases, id: \.self) { role in
-                    Button { choose(role) } label: {
-                        HStack(spacing: 20) {
-                            RoleMark(role: role, size: 40, color: .white)
-                            Text(role.title).type(48, .bold, cap: 64)
-                            Spacer(minLength: 0)
-                        }
-                        .padding(.horizontal, 20)
-                    }
-                    .buttonStyle(.main(role.color, height: tall))
-                }
-            }
-            .padding(.top, 12)
-        } footer: {
-            Button("我是家人，看练没练", action: family).buttonStyle(.enamelSecond())
-        }
     }
 }

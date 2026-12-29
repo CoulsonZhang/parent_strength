@@ -2,51 +2,24 @@ import SwiftData
 import SwiftUI
 
 struct HomeView: View {
-    let choose: (Person.Role) -> Void
+    let person: Person
+    let role: Person.Role
+    let start: () -> Void
     let openCalendar: () -> Void
     let openFamily: () -> Void
-    @Query private var sessions: [WorkoutSession]
 
     var body: some View {
-        let log = TrainingLog(sessions)
-        Page { height in
-            VStack(spacing: 16) {
-                HStack {
-                    Text("\u{4eca}\u{5929}\u{8c01}\u{6765}\u{7ec3}\u{ff1f}").type(34, .bold).accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 4)
-                    Button(action: openFamily) {
-                        Text("\u{5bb6}\u{4eba}\u{67e5}\u{770b}")
-                            .type(20, .medium, cap: 28)
-                            .modifier(SoftText())
-                            .fixedSize(horizontal: true, vertical: false)
-                            .frame(minWidth: 88, minHeight: 60, alignment: .trailing)
-                            .contentShape(Rectangle())
-                    }
-                }
-                ForEach(Person.Role.allCases, id: \.self) { role in
-                    personButton(role, log: log, height: min(260, max(170, (height - 60 - 32) / 2)))
-                }
+        Page { _ in
+            VStack(spacing: 24) {
+                Text(person.characterID == "tree" ? "🌳" : "☀️").font(.system(size: 76))
+                Heading("\(person.addressPrefix)您好！")
+                Text(Self.status(role, log: TrainingLog(person.sessions ?? []))).type(26, .medium)
+                Button("开始练习", action: start).buttonStyle(.main(role.color))
+                Button("看练习日历", action: openCalendar).buttonStyle(.second())
             }
         } footer: {
-            Button("\u{770b}\u{7ec3}\u{4e60}\u{65e5}\u{5386}", action: openCalendar).buttonStyle(.second())
+            Button("家庭圈", action: openFamily).buttonStyle(.second())
         }
-    }
-
-    private func personButton(_ role: Person.Role, log: TrainingLog, height: CGFloat) -> some View {
-        let status = Self.status(role, log: log)
-        return Button { choose(role) } label: {
-            HStack(spacing: 20) {
-                RoleMark(role: role, size: 40, color: .white)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(role.title).type(48, .bold, cap: 64)
-                    Text(status).type(24, .medium, cap: 40)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 20)
-        }
-        .buttonStyle(.main(role.color, height: height))
-        .accessibilityLabel("\(role.title)\u{ff0c}\(status)")
     }
 
     static func status(_ role: Person.Role, log: TrainingLog, now: Date = .now) -> String {

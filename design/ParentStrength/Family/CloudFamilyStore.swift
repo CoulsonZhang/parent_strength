@@ -3,7 +3,7 @@ import CloudKit
 import UIKit
 
 enum FamilyError: Error {
-    case unavailable, invalidSession, invalidShare
+    case unavailable, invalidSession, invalidShare, invalidIdentity, otherCircle
 }
 
 @MainActor
@@ -42,7 +42,18 @@ final class CloudFamilyStore: FamilyStore {
         return row
     }
 
+    /// Dates and durations are treated as health data. Uploads stay off in shipped builds until the privacy review.
+    /// Withdrawals still go through. Debug builds reach this only from FamilyLab, with synthetic rows.
+    static var uploadsAllowed: Bool {
+        #if DEBUG
+        true
+        #else
+        false
+        #endif
+    }
+
     func write(_ publication: Publication) async throws {
+        guard publication.summary == nil || Self.uploadsAllowed else { throw FamilyError.unavailable }
         let zoneID = zone(publication.profileID)
         let id = CKRecord.ID(recordName: publication.sessionID.uuidString, zoneID: zoneID)
         guard let summary = publication.summary else {
@@ -61,6 +72,7 @@ final class CloudFamilyStore: FamilyStore {
     }
 
     func invitation(profile: UUID, delegate: UICloudSharingControllerDelegate) async throws -> UICloudSharingController {
+        guard Self.uploadsAllowed else { throw FamilyError.unavailable }
         let zoneID = zone(profile)
         _ = try await database.save(CKRecordZone(zoneID: zoneID))
         let id = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zoneID)

@@ -10,7 +10,6 @@ final class WorkoutController {
     enum PauseReason { case tapped, left, audioLost }
     enum Outcome { case checkIn, nothingRecorded, discomfort, expired(recorded: Bool) }
 
-    let role: Person.Role
     let person: Person
     private(set) var timer = WorkoutTimer()
     private(set) var stage = Stage.training
@@ -36,14 +35,13 @@ final class WorkoutController {
     @ObservationIgnored private var pendingOutcome: Outcome?
     private var resumeLeft = Duration.zero
 
-    init(role: Person.Role, context: ModelContext, defaults: UserDefaults = .standard,
+    init(person: Person, context: ModelContext, defaults: UserDefaults = .standard,
          say: @escaping (CoachScript.Line) -> Void, hush: @escaping () -> Void) {
-        self.role = role
+        self.person = person
         self.context = context
         self.defaults = defaults
         self.say = say
         self.hush = hush
-        person = Person.find(role, in: context)
     }
 
     private(set) var program: SessionProgram?
@@ -68,8 +66,7 @@ final class WorkoutController {
 
     /// Returns to the paused screen of an interrupted workout. False if it no longer fits the plan.
     func restore(_ progress: WorkoutProgress) -> Bool {
-        guard timer.state == .ready, progress.role == role,
-              progress.profileID == nil || progress.profileID == person.profileID else { return false }
+        guard timer.state == .ready, progress.belongs(to: person) else { return false }
         let selection = progress.program ?? BeginnerV1.program
         guard selection.isPlayable else { return false }
         var restored = WorkoutTimer(intervals: selection.intervals)
@@ -283,14 +280,14 @@ final class WorkoutController {
         session?.skippedCount = timer.skippedCount
         session?.skippedExercises = timer.skippedExercises
         try? context.save()
-        WorkoutProgress(role: role, timer: timer.snapshot, sessionID: session?.sessionID, startedAt: startedAt,
+        WorkoutProgress(timer: timer.snapshot, sessionID: session?.sessionID, startedAt: startedAt,
                         savedAt: stage == .training ? .now : pausedAt,
                         activeTime: activeTime, startTimeZoneID: startTimeZoneID,
                         program: program, profileID: person.profileID).save(to: defaults)
     }
 
     private func end(_ reason: WorkoutSession.EndReason) {
-        if reason == .completed { say(CoachScript.finish) }
+        if reason == .completed { say(suggestedCompletion == .stopped ? CoachScript.finishShort : CoachScript.finish) }
         guard let session else {
             WorkoutProgress.clear(from: defaults)
             outcome = switch reason {

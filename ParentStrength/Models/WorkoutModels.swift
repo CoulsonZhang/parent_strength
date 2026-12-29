@@ -3,7 +3,24 @@ import SwiftData
 
 @Model
 final class Person {
-    enum Role: String, Codable, CaseIterable { case father, mother }
+    struct Role: RawRepresentable, Hashable, Codable {
+        let rawValue: String
+        init?(rawValue: String) {
+            guard rawValue == "father" || rawValue == "mother" || UUID(uuidString: rawValue) != nil else { return nil }
+            self.rawValue = rawValue
+        }
+        static let father = Self(rawValue: "father")!
+        static let mother = Self(rawValue: "mother")!
+        var title: String { "我" }
+    }
+
+    private(set) var legacyKey: String?
+
+    func migrateKey() {
+        if ["father", "mother"].contains(roleKey) { legacyKey = roleKey }
+        if profileID == nil { profileID = UUID() }
+        roleKey = profileID!.uuidString
+    }
     private(set) var roleKey: String = ""
     var showExerciseImages: Bool = true
     var profileID: UUID? = UUID()

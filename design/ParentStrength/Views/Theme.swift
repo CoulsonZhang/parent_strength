@@ -16,26 +16,6 @@ extension Color {
     static let neutral = Color(hex: 0x333333)
 }
 
-extension Person.Role {
-    var color: Color { self == .father ? Color(hex: 0x0B4F9E) : Color(hex: 0xB0185F) }
-    var paleColor: Color { self == .father ? Color(hex: 0xE3EEFB) : Color(hex: 0xFCE6EF) }
-}
-
-/// Square for father, circle for mother, so colour is never the only cue.
-struct RoleMark: View {
-    let role: Person.Role
-    var size: CGFloat = 18
-    var color: Color?
-
-    var body: some View {
-        Group {
-            if role == .father { Rectangle().fill(color ?? role.color) } else { Circle().fill(color ?? role.color) }
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-}
-
 // MARK: Type
 
 /// The design size is the minimum. Larger system text sizes grow it up to `cap`.
@@ -75,7 +55,7 @@ struct SoftText: ViewModifier {
 // MARK: Buttons
 
 struct BigButton: ButtonStyle {
-    enum Kind { case filled(Color), outline, danger, inactive, selected(Person.Role?) }
+    enum Kind { case filled(Color), outline, danger, inactive, selected }
     var kind: Kind
     var height: CGFloat = 80
     var size: CGFloat = 30
@@ -113,7 +93,7 @@ struct BigButton: ButtonStyle {
         case let .filled(color): color
         case .outline, .danger: .white
         case .inactive: Color(hex: 0xDEDCD8)
-        case let .selected(role): role?.paleColor ?? .resting
+        case .selected: .enamelPale
         }
     }
     private var border: Color {
@@ -121,7 +101,7 @@ struct BigButton: ButtonStyle {
         case .filled, .inactive: .clear
         case .outline: contrast == .increased ? .ink : .line
         case .danger: .warning
-        case let .selected(role): role?.color ?? .neutral
+        case .selected: .enamel
         }
     }
     private var borderWidth: CGFloat {
@@ -148,32 +128,21 @@ extension ButtonStyle where Self == BigButton {
 struct Page<Content: View, Footer: View>: View {
     var background = Color.page
     var back: (() -> Void)?
-    var trailing: Person.Role?
     @ViewBuilder var content: (CGFloat) -> Content
     @ViewBuilder var footer: Footer
 
     var body: some View {
         VStack(spacing: 0) {
-            if back != nil || trailing != nil {
+            if let back {
                 HStack {
-                    if let back {
-                        Button(action: back) {
-                            Label("\u{8fd4}\u{56de}", systemImage: "chevron.left")
-                                .type(24, .semibold, cap: 36)
-                                .foregroundStyle(Color.ink)
-                                .frame(minWidth: 88, minHeight: 60, alignment: .leading)
-                                .contentShape(Rectangle())
-                        }
+                    Button(action: back) {
+                        Label("\u{8fd4}\u{56de}", systemImage: "chevron.left")
+                            .type(24, .semibold, cap: 36)
+                            .foregroundStyle(Color.ink)
+                            .frame(minWidth: 88, minHeight: 60, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                     Spacer()
-                    if let trailing {
-                        HStack(spacing: 8) {
-                            RoleMark(role: trailing)
-                            Text("\(trailing.title)\u{7684}\u{8bad}\u{7ec3}").type(24, .semibold, cap: 32)
-                        }
-                        .foregroundStyle(trailing.color)
-                        .accessibilityElement(children: .combine)
-                    }
                 }
                 .frame(minHeight: 60)
             }

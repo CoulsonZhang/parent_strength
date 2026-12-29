@@ -102,7 +102,7 @@ final class FamilyTests: XCTestCase {
 
     @MainActor
     func testBackfillAndIdempotentEditAndWithdrawal() async throws {
-        let container = try ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self,
+        let container = try ModelContainer(for: DeviceIdentity.self, Person.self, WorkoutSession.self, CheckIn.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
         let person = Person()
         let session = WorkoutSession(person: person)

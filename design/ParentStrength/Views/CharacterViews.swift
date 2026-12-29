@@ -32,37 +32,29 @@ extension Person {
 }
 
 struct CharacterPickView: View {
-    let person: Person
+    /// Nothing is preselected the first time.
+    @State var selected: Companion?
+    var firstTime = false
     var back: (() -> Void)?
-    let done: () -> Void
-    @Environment(\.modelContext) private var context
-    @State private var selected: Companion?
+    let save: (Companion) throws -> Void
     @State private var saveFailed = false
-
-    init(person: Person, back: (() -> Void)? = nil, done: @escaping () -> Void) {
-        self.person = person
-        self.back = back
-        self.done = done
-        // Nothing is preselected the first time.
-        _selected = State(initialValue: person.hasChosenCompanion ? person.companion : nil)
-    }
 
     var body: some View {
         Page(background: .porcelain, back: back) { height in
             VStack(alignment: .leading, spacing: 0) {
-                Text("选一位陪您练").type(36, .semibold).accessibilityAddTraits(.isHeader)
-                if !person.hasChosenCompanion { Text("以后在“设置”里可以换").type(22, cap: 32).padding(.top, 2) }
+                Text(firstTime ? "选一个您喜欢的" : "换一个人物").type(36, .semibold).accessibilityAddTraits(.isHeader)
+                if firstTime { Text("以后在“设置”里可以换").type(22, cap: 32).padding(.top, 2) }
                 let tile = min(128, max(92, (height - 100) / 4 - 14))
                 LazyVGrid(columns: [GridItem(spacing: 14), GridItem()], spacing: 14) {
                     ForEach(Companion.allCases, id: \.self) { portrait($0, height: tile) }
                 }
-                .padding(.horizontal, 4)
+                .padding(.horizontal, 6)
                 .padding(.vertical, 12)
             }
             .foregroundStyle(Color.enamelInk)
         } footer: {
             if saveFailed { Text("没能保存，请再点一次").type(22, .semibold, cap: 30).foregroundStyle(Color.warning) }
-            Button(selected == nil ? "先选一位" : "就选这位", action: save).buttonStyle(.enamel(height: 82)).disabled(selected == nil)
+            Button(selected == nil ? "先选一位" : "就选这位", action: choose).buttonStyle(.enamel(height: 82)).disabled(selected == nil)
         }
     }
 
@@ -90,12 +82,9 @@ struct CharacterPickView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    private func save() {
+    private func choose() {
         guard let selected else { return }
-        do {
-            try person.choose(selected, in: context)
-            done()
-        } catch { saveFailed = true }
+        do { try save(selected) } catch { saveFailed = true }
     }
 }
 

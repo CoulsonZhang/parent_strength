@@ -81,15 +81,15 @@ final class WorkoutTests: XCTestCase {
 
     @MainActor
     func testStoredCheckIn() throws {
-        let container = try ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self,
+        let container = try ModelContainer(for: DeviceIdentity.self, Person.self, WorkoutSession.self, CheckIn.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
-        let session = WorkoutSession(person: Person(role: .mother))
+        let session = WorkoutSession(person: Person())
         container.mainContext.insert(session)
         session.checkIn = CheckIn(difficulty: .easy, discomfort: .none, completion: .full)
         try container.mainContext.save()
         let context = ModelContext(container)
         let person = try XCTUnwrap(context.fetch(FetchDescriptor<Person>()).first)
-        XCTAssertEqual(person.roleKey, "mother")
+        XCTAssertEqual(person.roleKey, "")
         XCTAssertEqual(person.sessions?.first?.checkIn?.completion, .full)
     }
 }

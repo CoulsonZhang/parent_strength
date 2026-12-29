@@ -3,6 +3,13 @@ import Combine
 
 @MainActor
 final class WorkoutSpeech: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
+    static var muted: Bool {
+        let process = ProcessInfo.processInfo
+        return process.environment["XCTestConfigurationFilePath"] != nil ||
+            NSClassFromString("XCTestCase") != nil || process.arguments.contains("-mute") ||
+            process.arguments.contains("-demo")
+    }
+
     private let synth = AVSpeechSynthesizer()
     private let audio = AVAudioSession.sharedInstance()
     private var latest: AVSpeechUtterance?
@@ -17,7 +24,7 @@ final class WorkoutSpeech: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     }
 
     func speak(_ event: CuePlanner.Event, second: Int = 0, prefix: String = "") {
-        guard let text = CuePlanner.cue(event, second: second) else { return }
+        guard !Self.muted, let text = CuePlanner.cue(event, second: second) else { return }
         let incoming = CuePlanner.priority(event, second: second)
         if latest != nil && incoming < priority {
             // Keep only the latest control or phase entry during a safety warning.

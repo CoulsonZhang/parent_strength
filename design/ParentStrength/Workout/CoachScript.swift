@@ -11,6 +11,8 @@ enum CoachScript {
     static let stopEarly = Line(text: "\u{597d}\u{ff0c}\u{4eca}\u{5929}\u{5c31}\u{5230}\u{8fd9}\u{3002}\u{80fd}\u{6765}\u{7ec3}\u{5c31}\u{5f88}\u{597d}\u{3002}")
     static let discomfort = Line(text: "\u{9a6c}\u{4e0a}\u{505c}\u{4e0b}\u{ff0c}\u{5750}\u{7a33}\u{3002}\u{80f8}\u{53e3}\u{75db}\u{3001}\u{5598}\u{4e0d}\u{4e0a}\u{6c14}\u{ff0c}\u{9a6c}\u{4e0a}\u{6253}\u{4e00}\u{4e8c}\u{96f6}\u{3002}", priority: .stop)
     static let finish = Line(text: "\u{4eca}\u{5929}\u{7ec3}\u{5b8c}\u{4e86}\u{ff0c}\u{8f9b}\u{82e6}\u{4e86}\u{3002}\u{6b47}\u{4e00}\u{6b47}\u{ff0c}\u{559d}\u{53e3}\u{6c34}\u{3002}")
+    /// Most exercises were skipped, so it thanks without saying the workout is finished.
+    static let finishShort = Line(text: "今天辛苦了。歇一歇，喝口水。")
     static let skipped = "\u{597d}\u{ff0c}\u{8fd9}\u{4e2a}\u{4e0d}\u{505a}\u{4e86}\u{3002}"
     static let place = Line(text: "\u{5148}\u{51c6}\u{5907}\u{597d}\u{8fd9}\u{51e0}\u{6837}\u{3002}\u{6905}\u{5b50}\u{9760}\u{5899}\u{653e}\u{7a33}\u{3002}\u{7a7f}\u{9632}\u{6ed1}\u{7684}\u{978b}\u{3002}\u{54d1}\u{94c3}\u{548c}\u{6c34}\u{653e}\u{5728}\u{684c}\u{4e0a}\u{3002}")
 

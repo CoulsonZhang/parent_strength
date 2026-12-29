@@ -16,7 +16,7 @@ struct ParentStrengthApp: App {
             var values = URLResourceValues()
             values.isExcludedFromBackup = true
             try directory.setResourceValues(values)
-            return try ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self,
+            return try ModelContainer(for: DeviceIdentity.self, Person.self, WorkoutSession.self, CheckIn.self,
                                       configurations: ModelConfiguration(cloudKitDatabase: .none))
         } catch {
             print("Store initialization failed: \(error)")
@@ -27,7 +27,7 @@ struct ParentStrengthApp: App {
     var body: some Scene {
         WindowGroup {
             if let container {
-                RootView().modelContainer(container)
+                IdentityView().modelContainer(container)
                     .environmentObject(FamilySharing.shared)
                     .onReceive(NotificationCenter.default.publisher(for: .CKAccountChanged)) { _ in
                         FamilySharing.shared.reset()

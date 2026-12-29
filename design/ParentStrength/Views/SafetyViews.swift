@@ -1,12 +1,11 @@
 import SwiftUI
 
 struct PlaceCheckView: View {
-    let role: Person.Role
     let back: () -> Void
     let next: () -> Void
 
     var body: some View {
-        Page(back: back, trailing: role) { _ in
+        Page(back: back) { _ in
             VStack(alignment: .leading, spacing: 28) {
                 Heading("\u{5148}\u{51c6}\u{5907}\u{597d}\u{8fd9}\u{51e0}\u{6837}")
                 row("chair.fill", "\u{6905}\u{5b50}\u{9760}\u{5899}\u{653e}\u{7a33}")
@@ -15,7 +14,7 @@ struct PlaceCheckView: View {
             }
             .padding(.top, 12)
         } footer: {
-            Button("\u{90fd}\u{51c6}\u{5907}\u{597d}\u{4e86}", action: next).buttonStyle(.main(role.color))
+            Button("\u{90fd}\u{51c6}\u{5907}\u{597d}\u{4e86}", action: next).buttonStyle(.main(.enamel))
         }
     }
 
@@ -23,9 +22,9 @@ struct PlaceCheckView: View {
         HStack(spacing: 16) {
             Image(systemName: icon)
                 .font(.system(size: 32))
-                .foregroundStyle(role.color)
+                .foregroundStyle(Color.enamel)
                 .frame(width: 64, height: 64)
-                .background(role.paleColor, in: RoundedRectangle(cornerRadius: 16))
+                .background(Color.enamelPale, in: RoundedRectangle(cornerRadius: 16))
                 .accessibilityHidden(true)
             Text(text).type(28, .semibold)
                 .fixedSize(horizontal: false, vertical: true)
@@ -34,16 +33,17 @@ struct PlaceCheckView: View {
 }
 
 struct BodyCheckView: View {
-    let role: Person.Role
     let minutes: Int
+    /// Over 69: the reminder stays in view here, so the full page only has to come once a year.
+    var remindDoctor = false
     let back: () -> Void
     let unwell: () -> Void
     let start: () -> Void
 
     var body: some View {
-        Page(back: back, trailing: role) { _ in
+        Page(back: back) { _ in
             VStack(spacing: 20) {
-                Note("今天约 \(minutes) 分钟，累了就歇。")
+                Note("今天约 \(minutes) 分钟，累了就歇。" + (remindDoctor ? "满 69 岁，建议先问过医生。" : ""))
                 Heading("\u{4eca}\u{5929}\u{8eab}\u{4f53}\u{6709}\u{6ca1}\u{6709}\u{4e0d}\u{8212}\u{670d}\u{ff1f}")
                 Note("\u{6bd4}\u{5982}\u{80f8}\u{53e3}\u{75db}\u{3001}\u{6c14}\u{77ed}\u{3001}\u{5934}\u{6655}\u{3001}\n\u{5173}\u{8282}\u{7279}\u{522b}\u{75bc}")
             }
@@ -52,7 +52,7 @@ struct BodyCheckView: View {
             Button(action: unwell) { Label("\u{6709}\u{70b9}\u{4e0d}\u{8212}\u{670d}", systemImage: "exclamationmark.triangle.fill") }
                 .buttonStyle(.danger)
                 .padding(.bottom, 8)
-            Button("\u{6ca1}\u{6709}\u{ff0c}\u{5f00}\u{59cb}\u{8bad}\u{7ec3}", action: start).buttonStyle(.main(role.color))
+            Button("\u{6ca1}\u{6709}\u{ff0c}\u{5f00}\u{59cb}\u{8bad}\u{7ec3}", action: start).buttonStyle(.main(.enamel))
         }
     }
 }

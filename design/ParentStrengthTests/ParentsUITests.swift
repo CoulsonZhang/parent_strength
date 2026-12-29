@@ -6,18 +6,21 @@ import XCTest
 final class ParentsUITests: XCTestCase {
     private var store: ModelContainer!
     private var defaults: UserDefaults!
+    private var person: Person!
     private var spoken: [String] = []
 
     override func setUp() async throws {
-        store = try ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self,
+        store = try ModelContainer(for: DeviceIdentity.self, Person.self, WorkoutSession.self, CheckIn.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
         defaults = UserDefaults(suiteName: "ParentsUITests")
         defaults.removePersistentDomain(forName: "ParentsUITests")
         spoken = []
+        person = Person()
+        store.mainContext.insert(person)
     }
 
-    private func controller(_ role: Person.Role = .father, at seconds: Int = 0) -> WorkoutController {
-        let workout = WorkoutController(role: role, context: store.mainContext, defaults: defaults,
+    private func controller(at seconds: Int = 0) -> WorkoutController {
+        let workout = WorkoutController(person: person, context: store.mainContext, defaults: defaults,
                                         say: { [weak self] in self?.spoken.append($0.text) }, hush: {})
         workout.person.screening = .under69
         workout.start()
@@ -31,7 +34,7 @@ final class ParentsUITests: XCTestCase {
     }
 
     func testAgeReminderAllowsStartAndResumeWithoutDoctorConfirmation() throws {
-        let workout = WorkoutController(role: .father, context: store.mainContext, defaults: defaults,
+        let workout = WorkoutController(person: person, context: store.mainContext, defaults: defaults,
                                         say: { _ in }, hush: {})
         XCTAssertThrowsError(try workout.prepare())
         workout.person.screening = .needsDoctor
@@ -42,12 +45,11 @@ final class ParentsUITests: XCTestCase {
         workout.pause()
         workout.resume()
         XCTAssertEqual(workout.stage, .resuming)
-        XCTAssertEqual(Person.find(.father, in: ModelContext(store)).screening, .needsDoctor)
-        XCTAssertNil(Person.find(.mother, in: store.mainContext).screening)
+        XCTAssertEqual(try ModelContext(store).fetch(FetchDescriptor<Person>()).map(\.screening), [.needsDoctor])
     }
 
     func testPreviouslyConfirmedProfileCanStillTrain() throws {
-        let workout = WorkoutController(role: .father, context: store.mainContext, defaults: defaults,
+        let workout = WorkoutController(person: person, context: store.mainContext, defaults: defaults,
                                         say: { _ in }, hush: {})
         workout.person.screening = .doctorConfirmed
         workout.start()
@@ -59,7 +61,7 @@ final class ParentsUITests: XCTestCase {
         XCTAssertEqual(workout.timer.visibleCountdown, 25)
         workout.restEarly()
         workout.pause()
-        let resumed = WorkoutController(role: .father, context: store.mainContext, defaults: defaults,
+        let resumed = WorkoutController(person: person, context: store.mainContext, defaults: defaults,
                                         say: { [weak self] in self?.spoken.append($0.text) }, hush: {})
         XCTAssertTrue(resumed.restore(try XCTUnwrap(WorkoutProgress.load(from: defaults))))
         resumed.resume()
@@ -84,13 +86,12 @@ final class ParentsUITests: XCTestCase {
     }
 
     func testCustomAddressAndActiveDuration() throws {
-        let person = Person.find(.father, in: store.mainContext)
         person.addressForm = "  Alex "
         let workout = controller(at: 240)
         XCTAssertTrue(spoken.first?.hasPrefix("Alex\u{ff0c}") == true)
         workout.pause()
         workout.advance(by: .seconds(20))
-        let resumed = WorkoutController(role: .father, context: store.mainContext, defaults: defaults,
+        let resumed = WorkoutController(person: person, context: store.mainContext, defaults: defaults,
                                         say: { _ in }, hush: {})
         XCTAssertTrue(resumed.restore(try XCTUnwrap(WorkoutProgress.load(from: defaults))))
         resumed.resume()
@@ -196,7 +197,7 @@ final class ParentsUITests: XCTestCase {
         let first = controller(at: 240)
         first.pause(.left)
         let progress = try XCTUnwrap(WorkoutProgress.load(from: defaults))
-        let second = WorkoutController(role: progress.role, context: store.mainContext, defaults: defaults,
+        let second = WorkoutController(person: person, context: store.mainContext, defaults: defaults,
                                        say: { _ in }, hush: {})
         XCTAssertTrue(second.restore(progress))
         XCTAssertEqual(second.timer.placeName, "\u{6905}\u{5b50}\u{8d77}\u{7acb}")
@@ -213,15 +214,14 @@ final class ParentsUITests: XCTestCase {
         func date(_ day: Int, _ hour: Int = 9) -> Date {
             calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour))!
         }
-        let dad = Person(role: .father)
+        let someone = Person()
         // Sunday 27th, then Monday 28th twice.
-        let log = TrainingLog([date(27), date(28), date(28, 18)].map { WorkoutSession(person: dad, startedAt: $0) },
+        let log = TrainingLog([date(27), date(28), date(28, 18)].map { WorkoutSession(person: someone, startedAt: $0) },
                               calendar: calendar)
-        XCTAssertEqual(log.count(.father, in: .weekOfYear, of: date(29)), 1)
-        XCTAssertEqual(log.count(.father, in: .month, of: date(29)), 2)
-        XCTAssertFalse(log.hasRecords(.mother))
-        XCTAssertEqual(HomeView.status(.father, log: log, now: date(29)), "\u{8fd9}\u{5468}\u{7ec3}\u{4e86} 1 \u{6b21}")
-        XCTAssertEqual(HomeView.status(.mother, log: log, now: date(29)), "\u{70b9}\u{8fd9}\u{91cc}\u{5f00}\u{59cb}")
+        XCTAssertEqual(log.count(in: .weekOfYear, of: date(29)), 1)
+        XCTAssertEqual(log.count(in: .month, of: date(29)), 2)
+        XCTAssertEqual(HomeView.status(log, now: date(29)), "\u{8fd9}\u{5468}\u{7ec3}\u{4e86} 1 \u{6b21}")
+        XCTAssertEqual(HomeView.status(TrainingLog([]), now: date(29)), "今天练第一次，慢慢来")
         // 1 December 2026 is a Tuesday.
         let weeks = CalendarView.weeks(of: date(1), calendar: calendar)
         XCTAssertEqual(weeks.count, 5)
@@ -229,6 +229,41 @@ final class ParentsUITests: XCTestCase {
         XCTAssertEqual(weeks[0][1], calendar.startOfDay(for: date(1)))
         XCTAssertEqual(weeks.joined().compactMap { $0 }.count, 31)
     }
+
+    func testMostlySkippedWorkoutIsThankedNotCalledFinished() {
+        let skipped = controller(at: 226)
+        while skipped.outcome == nil {
+            if skipped.timer.canSkip { skipped.skip() } else { skipped.advance(by: .seconds(1)) }
+        }
+        XCTAssertEqual(skipped.session?.endReason, .completed)
+        XCTAssertEqual(skipped.suggestedCompletion, .stopped)
+        XCTAssertEqual(skipped.session?.mostlySkipped, true)
+        XCTAssertEqual(CompletionView.title(skipped.session!), "今天辛苦了！")
+        XCTAssertEqual(spoken.last, CoachScript.finishShort.text)
+        // Their own "全部做完" does not override what was recorded.
+        skipped.session?.checkIn = CheckIn(difficulty: .easy, discomforts: [], completion: .full)
+        XCTAssertEqual(CompletionView.title(skipped.session!), "今天辛苦了！")
+
+        person.addressForm = "王老师"
+        let whole = controller(at: 1080)
+        XCTAssertEqual(CompletionView.title(whole.session!), "王老师，今天练完了！")
+        whole.session?.checkIn = CheckIn(difficulty: .easy, discomforts: [], completion: .stopped)
+        XCTAssertEqual(CompletionView.title(whole.session!), "王老师，今天辛苦了！")
+    }
+
+    func testAgeIsAskedOnceAYear() throws {
+        let calendar = FamilyFixture.calendar, asked = FamilyFixture.date(2026, 12, 29)
+        XCTAssertTrue(person.needsAgeCheck(now: asked))
+        person.screening = .under69
+        XCTAssertTrue(person.needsAgeCheck(now: asked), "an undated answer is asked once more")
+        person.screenedAt = asked
+        XCTAssertFalse(person.needsAgeCheck(now: asked, calendar: calendar))
+        XCTAssertFalse(person.needsAgeCheck(now: FamilyFixture.date(2027, 12, 28), calendar: calendar))
+        XCTAssertTrue(person.needsAgeCheck(now: FamilyFixture.date(2027, 12, 29), calendar: calendar))
+        XCTAssertTrue(person.needsAgeCheck(now: FamilyFixture.date(2026, 12, 1), calendar: calendar), "clock moved back")
+    }
+
+    func testNothingCanMakeSoundUnderTest() { XCTAssertTrue(WorkoutSpeech.muted) }
 
     func testNoneExcludesSymptoms() {
         XCTAssertEqual(CheckInView.toggled(.knee, in: [.none]), [.knee])
