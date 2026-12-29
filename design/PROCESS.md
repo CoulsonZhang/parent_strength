@@ -1,6 +1,89 @@
 # 过程报告
 
-最新：第 12 轮，2026-12-29，Xcode 开发环境。第 1 至 11 轮报告原样保留在后面。
+最新：第 13 轮，2026-12-29，预配签名。第 1 至 12 轮报告原样保留在后面。
+
+# 第 13 轮
+
+范围：工程签名配置、命令行签名构建、69 岁提醒同步、商标补查。
+
+## 1. 结论
+
+- **工程已配好。** 团队、自动签名、Bundle ID、iCloud 容器、推送都写进去了，owner 在 Xcode 里只需核对。
+- **签名构建还没成功，有两个障碍。** 一是团队名下没有登记任何设备；二是命令行用不了签名私钥。都要 owner 在 Mac 前处理，见第 4 节。
+- 56 项测试通过，真机 Release 未签名构建成功。没有上真机。
+- **商标：官方库仍没查到，不能说没有冲突。** 新线索见第 6 节。
+
+## 2. 工程配置
+
+| 项目 | 值 | 状态 |
+|---|---|---|
+| DEVELOPMENT_TEAM | `2S88CT9GG2` | 本轮加，App 和测试两个 target，Debug 和 Release |
+| CODE_SIGN_STYLE | Automatic | 本轮加，同上 |
+| Bundle ID | `com.coulsonz.ParentStrength` | 原本就对 |
+| iCloud 容器 | `iCloud.com.coulsonz.ParentStrength`，CloudKit | 原本就对 |
+| aps-environment | development | 原本就对 |
+| CKSharingSupported、后台 remote-notification | 已声明 | 原本就对，构建出的 App 里也核对过 |
+
+团队 ID 取自证书的 OU。**证书名字括号里的 `9RZY643949` 不是团队 ID，别填错。** Xcode 本机记录显示这是付费的个人团队。
+
+## 3. 签名构建的结果
+
+命令：
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild build \
+  -project ParentStrength.xcodeproj -scheme ParentStrength \
+  -destination 'generic/platform=iOS' -allowProvisioningUpdates
+```
+
+跑了两次，都是退出码 65，原文相同：
+
+```
+error: Communication with Apple failed: Your team has no devices from which to generate a provisioning profile. Connect a device to use or manually add device IDs in Certificates, Identifiers & Profiles.
+error: No profiles for 'com.coulsonz.ParentStrength' were found: Xcode couldn't find any iOS App Development provisioning profiles matching 'com.coulsonz.ParentStrength'.
+```
+
+构建停在描述文件这步，还没走到签名。所以另拿一个临时文件单独试签：
+
+| 检查 | 结果 |
+|---|---|
+| 证书信任 | 开始时 0 个有效身份，缺 Apple 的 G3 中间证书。第一次签名构建之后再查，变成 1 个有效。我没有手动装证书，可能是 Xcode 自动补的 |
+| 用私钥签名 | **失败：`errSecInternalComponent`**，信任恢复后重试仍失败 |
+| 可能的原因 | 本轮在后台会话里运行，读钥匙串时系统报 `User interaction is not allowed`，弹不出授权窗口。这是推断 |
+
+## 4. 需要 owner 做
+
+1. 用线把 iPhone 接到 Mac mini，点“信任”，打开 设置 > 隐私与安全性 > 开发者模式。
+2. 用 Xcode 打开本目录的 `ParentStrength.xcodeproj`，看 ParentStrength > Signing & Capabilities，确认 Team 是 Zheyu Zhang，有 iCloud、Push Notifications、Background Modes。
+3. 选这部手机，点运行。Xcode 提示登记设备就同意。弹出钥匙串窗口时，输入开机密码，点**始终允许**。
+
+做完后 Claude 再试一次命令行签名。如果后台仍签不了，说明钥匙串在后台会话里是锁着的，要 owner 在那个会话里解锁。
+
+## 5. App 代码
+
+- **第 11 轮的家人端和选人物已完成，** 没有重做。
+- **同步 GPT 第 12 轮：满 69 岁只提醒，不硬拦**，按 owner 13:34 的决定。提醒页现在可以点“继续”。原来“拦住”的测试换成“提醒后能练”，另加 1 项。提醒页没有截图看过。
+- 现在 `Engine`、`Models`、`Workout` 三个目录和 GPT 的一致。**GPT 要把本轮的工程文件同步进 GitHub 仓库。** 没有改 GPT 的目录。
+- 改动前的文件在 `archive/r13-before/`。
+
+仍没做的，和第 11 轮一样：
+
+- 扫码邀请没有后端；点“同意”不会上传。
+- **同意页只说“哪天练过”，共享数据却还带练习时长和是否做完。接通前必须改。**
+
+## 6. 商标补查
+
+- “硬朗朗”集团有自己的网站 yingll.com，搜索摘要显示它自称“硬朗朗”是注册商标，做共享医疗和共享养老。**这是目前最要紧的线索。** 网站证书有问题，没能打开原文。
+- 美国已有注册商标 **YING LANG**（注册号 6318894），商品是箱包、雨伞等。拼写几乎一样，但商品和我们不同。
+- 细节和清单在 `TRADEMARK-PREP.md`。没有提交任何申请。
+
+## 7. 下一步
+
+1. Owner 做第 4 节。
+2. Claude 重跑签名构建，装到手机上。
+3. GPT 删掉共享数据里多余的两个字段，再接 CloudKit。
+
+---
 
 # 第 12 轮
 

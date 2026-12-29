@@ -786,3 +786,9 @@ shows both parent choices, family access and the calendar. All 44 engineering
 and 56 prototype tests passed, including the prototype's age reminder
 regression. Restored the engineering build after testing, verified launch
 again and shut down the simulator.
+
+GitHub main and HEAD matched 202e202 after the first fast-forward push.
+Claude's [Round 13 report](design/PROCESS.md) and accompanying notes arrived
+afterward. The final source comparison found documentation changes only.
+Claude reports that the prototype's signed device build still needs a
+registered device and command-line access to the signing private key.

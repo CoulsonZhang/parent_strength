@@ -1,6 +1,6 @@
 # 商标检索准备：硬朗 / YINGLANG
 
-日期：2026-12-29。只做检索准备，**没有提交任何申请**。这不是法律意见。
+日期：2026-12-29，第 13 轮补查。只做检索准备，**没有提交任何申请**。这不是法律意见。
 
 ## 1. 结论
 
@@ -17,7 +17,16 @@
 | **Hubei Yinglang Network Technology Co., Ltd** | App Store 开发商。美国区至少 5 个 App，其中 [Better4U](https://apps.apple.com/us/app/better4u/id6736648760) 和 [Water Reminder-Tracker](https://apps.apple.com/us/app/water-reminder-tracker/id6474302634) 属于 Health & Fitness | 英文名相同，也做健康类 App | 高：App Store 接口直接返回。中文名是不是“硬朗”**不知道**；公司名不等于商标 |
 | Shenzhen Yinglang Technology Co., Ltd | 2026-01-19 在美国申请 [REVONIQUE](https://uspto.report/TM/99601388)（化妆、美甲）和 [VIONELLE](https://uspto.report/TM/99601381)（女装） | 只是申请人名字相同，商标和商品都不同 | 冲突可能低。来自第三方网站的搜索摘要 |
 
-**没查到的：** App Store 中国区和美国区搜“硬朗”“yinglang”“ying lang”，结果里没有名称含“硬朗”或“Yinglang”的 App。网页搜索没有发现名为 YINGLANG 的美国商标。两者都**不能证明没有**。
+**第 13 轮补充：**
+
+| 对象 | 看到什么 | 为什么要紧 | 可信度 |
+|---|---|---|---|
+| **硬朗朗集团**官网 [yingll.com](https://yingll.com/?code=view&id=216&mod=article&u=) | 搜索摘要称它以“硬朗朗”为品牌和注册商标，有共享医疗、共享养老系统，口号是“身体就要硬朗朗” | 第二个来源也这么说，人群和我们重合。**最优先请代理查** | 中。两处都是自称；网站证书有问题，没读到原文，也没有注册号和类别 |
+| **YING LANG**，美国注册号 [6318894](https://trademarks.justia.com/900/88/ying-90088387.html)，序列号 90088387，权利人 Liu Xuegang | 2020 年 8 月申请，2021 年 4 月注册，商品是箱包、雨伞、宠物和户外用品 | 和 YINGLANG 只差一个空格；商品不同 | 中。来自第三方网站的搜索摘要，原页面拒绝读取，类别和现状要在 USPTO 核对 |
+
+HALEWELL 在网页搜索里没有找到美国商标记录，不能证明没有。
+
+**没查到的：** App Store 中国区和美国区搜“硬朗”“yinglang”“ying lang”，结果里没有名称含“硬朗”或“Yinglang”的 App。网页搜索没有发现连写的 YINGLANG 美国商标，带空格的 YING LANG 见上表。两者都**不能证明没有**。
 
 ## 3. 要查的清单
 
@@ -68,4 +77,4 @@
 
 ## 6. 本轮怎么查的
 
-网页搜索 10 次；App Store 公开接口，中国和美国各 3 个词，每词最多 50 条；另查两个 App 的公开资料，并尝试直接打开“硬朗朗”的宣传页。没有登录任何网站，没有提交任何表单。
+网页搜索 10 次；App Store 公开接口，中国和美国各 3 个词，每词最多 50 条；另查两个 App 的公开资料，并尝试直接打开“硬朗朗”的宣传页。第 13 轮又做了 7 次网页搜索，并尝试打开 Justia 和 yingll.com，都没读到。没有登录任何网站，没有提交任何表单。
