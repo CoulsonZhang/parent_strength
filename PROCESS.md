@@ -703,3 +703,37 @@ succeeded. `codesign -dv` confirmed the app is unsigned at
 No on-device listening, learner timing, live sharing or medical review
 performed. Check speech intelligibility, switch time and small-screen
 layout before rollout. No commits.
+
+## Round 11 · 2026-12-29 · Mac mini, repository and signing
+
+Neither source directory was a Git checkout. Cloned CoulsonZhang/parent_strength
+(main at 1fdc9fb) into cz-parent-strength-gpt/parent_strength. Kept engineering
+at root and Claude's separate project under design/ to preserve conflicting
+implementations. Imported briefs through round 10, assets, validation,
+audits and the unchanged shared book extract. Excluded agent logs and build
+state. Used the identity already resolved by Git from ~/.gitconfig. No
+identity overrides or global configuration changes.
+
+Xcode 26.2 (17C52), Apple Swift 6.2.3, Apple Git 2.50.1 (155), gh 2.105.0.
+System selection is /Library/Developer/CommandLineTools. Use the export
+below for Xcode. No fastlane installed or needed for these builds. No Pods.
+
+From the clone, 43 app tests passed. Repeat the test command from design/
+with /private/tmp/ps11-design for its 21 tests, also passing. Unsigned
+Release for iOS succeeded.
+
+    export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+    xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -derivedDataPath /private/tmp/ps11-sim -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' -parallel-testing-enabled NO test
+    xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength -derivedDataPath /private/tmp/ps11-ios -destination 'generic/platform=iOS' -configuration Release CODE_SIGNING_ALLOWED=NO build
+    plutil -lint Config/* design/Config/*
+    python3 tools/check_signing.py
+
+Plists and project checks passed. Existing entitlements are wired in both
+app configurations. Zero valid signing identities from security find-identity
+-v -p codesigning. See OWNER-CHECKLIST.md. Signed exports, live sharing,
+push delivery and TestFlight remain unverified. The root app still enforces
+the round 10 age gate, pending alignment with the latest reminder-only decision.
+
+Initial push blocked by GitHub CLI HTTP 401 and unavailable HTTPS Keychain
+credentials. SSH also denied access. After login, push main normally and
+compare git rev-parse HEAD with git ls-remote origin refs/heads/main.
