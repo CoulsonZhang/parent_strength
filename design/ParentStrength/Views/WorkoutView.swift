@@ -19,51 +19,65 @@ struct PlayerScene: Equatable {
         let upcoming = timer.upcoming.map(ExerciseGuide.of)
         switch timer.current?.phase {
         case .preparation, nil:
-            (top, name, hint, active) = ("准备", "", "用力到有点累，还能说话就正好", false)
+            (top, name, hint, active) = ("\u{51c6}\u{5907}", "", "\u{7528}\u{529b}\u{5230}\u{6709}\u{70b9}\u{7d2f}\u{ff0c}\u{8fd8}\u{80fd}\u{8bf4}\u{8bdd}\u{5c31}\u{6b63}\u{597d}", false)
             isPreparation = true
         case let .work(round, exercise):
             let guide = ExerciseGuide.of(exercise)
-            (top, name, active) = ("第 \(round) 轮", guide.name, true)
-            position = Self.position(exercise)
+            (top, name, active) = ("\u{7b2c} \(round) \u{8f6e}", guide.name, true)
+            position = Self.position(exercise, in: timer)
             hint = (elapsed / 15) % 2 == 0 ? guide.amount : guide.hint
             next = Self.nextWork(after: timer)
             image = guide.image
-            if guide.bothSides {
-                mirrored = elapsed >= 20
-                side = mirrored ? "换左边" : "先练右边"
+            if let pace = timer.pace {
+                side = pace.side?.rawValue
+                hint = timer.restUntil == nil ? pace.hint : "慢慢收好，歇一歇"
+                if timer.restUntil != nil { active = false; image = nil }
+                if pace.side == .switching { image = nil }
+                mirrored = guide.mirrorOnSwitch && pace.side == .left
+            } else if guide.bothSides {
+                mirrored = guide.mirrorOnSwitch && elapsed >= 20
+                if (20..<25).contains(elapsed) { hint = "\u{653e}\u{7a33}\u{54d1}\u{94c3}\u{ff0c}\u{518d}\u{6362}\u{624b}" }
+                side = elapsed >= 20 ? "\u{6362}\u{5de6}\u{8fb9}" : "\u{5148}\u{7ec3}\u{53f3}\u{8fb9}"
             }
         case .transition:
-            (top, name, hint, active) = ("换动作", upcoming?.name ?? "", upcoming?.setup ?? "", false)
-            position = timer.upcoming.flatMap(Self.position)
+            (top, name, hint, active) = ("\u{6362}\u{52a8}\u{4f5c}", upcoming?.name ?? "", upcoming?.setup ?? "", false)
+            if timer.previousWasWeighted && elapsed < 5 { hint = "先放稳哑铃，再准备下一项" }
+            position = timer.upcoming.flatMap { Self.position($0, in: timer) }
             image = upcoming?.image
         case .rest where elapsed < 30:
-            (top, name, hint, active) = ("第 1 轮做完了", "歇一歇", "坐下来，喝口水", false)
+            (top, name, hint, active) = ("\u{7b2c} 1 \u{8f6e}\u{505a}\u{5b8c}\u{4e86}", "\u{6b47}\u{4e00}\u{6b47}", "\u{5750}\u{4e0b}\u{6765}\u{ff0c}\u{559d}\u{53e3}\u{6c34}", false)
+            if elapsed < 6 { hint = "先放稳哑铃，再坐下" }
         case .rest:
-            (top, name, hint, active) = ("准备第 2 轮", upcoming?.name ?? "", upcoming?.setup ?? "", false)
+            (top, name, hint, active) = ("\u{51c6}\u{5907}\u{7b2c} 2 \u{8f6e}", upcoming?.name ?? "", upcoming?.setup ?? "", false)
             image = upcoming?.image
         case .warmup, .cooldown:
             let warming = timer.current?.phase == .warmup
             guard let step = timer.smallMoveIndex else {
-                (top, name, hint, active) = ("准备第 1 个动作", upcoming?.name ?? "", upcoming?.setup ?? "", false)
+                (top, name, hint, active) = ("\u{51c6}\u{5907}\u{7b2c} 1 \u{4e2a}\u{52a8}\u{4f5c}", upcoming?.name ?? "", upcoming?.setup ?? "", false)
                 image = upcoming?.image
                 return
             }
             let moves = warming ? SmallMove.warmup : SmallMove.cooldown
-            (top, name, hint, active) = (warming ? "热身" : "放松", moves[step].name, moves[step].hint, true)
-            position = "第 \(step + 1) 个，共 \(moves.count) 个"
+            (top, name, hint, active) = (warming ? "\u{70ed}\u{8eab}" : "\u{653e}\u{677e}", moves[step].name, moves[step].hint, true)
+            position = "\u{7b2c} \(step + 1) \u{4e2a}\u{ff0c}\u{5171} \(moves.count) \u{4e2a}"
+            if !warming && step == 0 { hint = "放稳哑铃，空手慢慢走" }
             next = step + 1 < moves.count ? moves[step + 1].name : warming ? upcoming?.name : nil
         }
     }
 
-    private static func position(_ exercise: Exercise) -> String? {
-        BeginnerV1.exercises.firstIndex(of: exercise).map { "第 \($0 + 1) 个，共 \(BeginnerV1.exercises.count) 个" }
+    private static func position(_ exercise: Exercise, in timer: WorkoutTimer) -> String? {
+        let ids = timer.intervals.compactMap { interval -> String? in
+            if case let .work(1, item) = interval.phase { return item.id }
+            return nil
+        }
+        return ids.firstIndex(of: exercise.id).map { "\u{7b2c} \($0 + 1) \u{4e2a}\u{ff0c}\u{5171} \(ids.count) \u{4e2a}" }
     }
 
     private static func nextWork(after timer: WorkoutTimer) -> String? {
         guard timer.index + 1 < timer.intervals.count else { return nil }
         switch timer.intervals[timer.index + 1].phase {
-        case .rest: return "歇一歇"
-        case .cooldown: return "放松"
+        case .rest: return "\u{6b47}\u{4e00}\u{6b47}"
+        case .cooldown: return "\u{653e}\u{677e}"
         default: return timer.upcoming.map { ExerciseGuide.of($0).name }
         }
     }
@@ -93,8 +107,8 @@ struct WorkoutView: View {
     @ViewBuilder
     private var content: some View {
         if workout.saveFailed && workout.outcome == nil {
-            MessagePage(title: "还没记好，请再点一次") {
-                Button("再试一次") { workout.retrySave() }.buttonStyle(.main(workout.role.color))
+            MessagePage(title: "\u{8fd8}\u{6ca1}\u{8bb0}\u{597d}\u{ff0c}\u{8bf7}\u{518d}\u{70b9}\u{4e00}\u{6b21}") {
+                Button("\u{518d}\u{8bd5}\u{4e00}\u{6b21}") { workout.retrySave() }.buttonStyle(.main(workout.role.color))
             }
         } else {
             switch workout.stage {
@@ -128,45 +142,45 @@ struct WorkoutView: View {
     private var countIn: some View {
         Page(background: .resting) { height in
             VStack(spacing: 12) {
-                Text("站好，马上继续").type(34, .bold)
+                Text("\u{7ad9}\u{597d}\u{ff0c}\u{9a6c}\u{4e0a}\u{7ee7}\u{7eed}").type(34, .bold)
                 Text("\(workout.resumeCount)")
                     .font(.system(size: 200, weight: .bold).monospacedDigit())
                 Text(workout.timer.placeName).type(34, .bold, cap: 48)
             }
             .frame(minHeight: height)
         } footer: {
-            Button("暂停") { workout.pause() }.buttonStyle(.main(workout.role.color))
+            Button("\u{6682}\u{505c}") { workout.pause() }.buttonStyle(.main(workout.role.color))
         }
     }
 
     private var paused: some View {
         let title = switch workout.pauseReason {
-        case .tapped: "先歇一会儿"
-        case .left: "刚才停在这里"
-        case .audioLost: "声音断开了"
+        case .tapped: "\u{5148}\u{6b47}\u{4e00}\u{4f1a}\u{513f}"
+        case .left: "\u{521a}\u{624d}\u{505c}\u{5728}\u{8fd9}\u{91cc}"
+        case .audioLost: "\u{58f0}\u{97f3}\u{65ad}\u{5f00}\u{4e86}"
         }
         return Page(background: .resting) { _ in
             VStack(spacing: 16) {
                 Heading(title)
-                Note("停在：\(workout.timer.placeName)，还剩 \(workout.timer.visibleCountdown) 秒")
-                Button("接着练") { workout.resume() }
+                Note("\u{505c}\u{5728}\u{ff1a}\(workout.timer.placeName)\u{ff0c}\u{8fd8}\u{5269} \(workout.timer.visibleCountdown) \u{79d2}")
+                Button("\u{63a5}\u{7740}\u{7ec3}") { workout.resume() }
                     .buttonStyle(.main(workout.role.color, height: 100))
                     .padding(.top, 20)
-                Button("今天就练到这") { workout.askToEnd() }.buttonStyle(.second())
+                Button("\u{4eca}\u{5929}\u{5c31}\u{7ec3}\u{5230}\u{8fd9}") { workout.askToEnd() }.buttonStyle(.second())
             }
             .padding(.top, 40)
         } footer: {
             Button { workout.reportDiscomfort() } label: {
-                Label("身体不舒服", systemImage: "exclamationmark.triangle.fill")
+                Label("\u{8eab}\u{4f53}\u{4e0d}\u{8212}\u{670d}", systemImage: "exclamationmark.triangle.fill")
             }
             .buttonStyle(.danger)
         }
     }
 
     private var confirmEnd: some View {
-        MessagePage(title: "今天就练到这里吗？", background: .resting) {
-            Button("结束训练") { workout.endEarly() }.buttonStyle(.second()).padding(.bottom, 8)
-            Button("接着练") { workout.resume() }.buttonStyle(.main(workout.role.color))
+        MessagePage(title: "\u{4eca}\u{5929}\u{5c31}\u{7ec3}\u{5230}\u{8fd9}\u{91cc}\u{5417}\u{ff1f}", background: .resting) {
+            Button("\u{7ed3}\u{675f}\u{8bad}\u{7ec3}") { workout.endEarly() }.buttonStyle(.second()).padding(.bottom, 8)
+            Button("\u{63a5}\u{7740}\u{7ec3}") { workout.resume() }.buttonStyle(.main(workout.role.color))
         }
     }
 }
@@ -201,14 +215,14 @@ struct PlayerView: View {
                         .minimumScaleFactor(0.8)
                         .accessibilityAddTraits(.isHeader)
                     if let side = scene.side { Text(side).type(28, .bold, cap: 36).foregroundStyle(workout.role.color) }
-                    countdown(showsImages ? 120 : width < 390 ? 200 : 240)
+                    countdown(showsImages ? 110 : width < 390 ? 160 : 200)
                     Text(scene.hint)
                         .type(28, .semibold, cap: 36)
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                         .multilineTextAlignment(.center)
                     if let next = scene.next, !workout.canUndo, showsNext(scene, width: width, images: showsImages) {
-                        Text("下一个：\(next)").type(24, cap: 32).modifier(SoftText()).padding(.top, 4)
+                        Text("\u{4e0b}\u{4e00}\u{4e2a}\u{ff1a}\(next)").type(24, cap: 32).modifier(SoftText()).padding(.top, 4)
                     }
                 }
                 Spacer(minLength: 0)
@@ -244,10 +258,10 @@ struct PlayerView: View {
             Spacer(minLength: 8)
             if hasArtwork {
                 let shown = workout.person.showExerciseImages
-                Button(shown ? "隐藏图" : "显示图") { workout.toggleImages() }
+                Button(shown ? "\u{9690}\u{85cf}\u{56fe}" : "\u{663e}\u{793a}\u{56fe}") { workout.toggleImages() }
                     .buttonStyle(BigButton(kind: .outline, height: 60, size: 24, cap: 28))
                     .frame(width: 104)
-                    .accessibilityLabel(shown ? "隐藏动作图" : "显示动作图")
+                    .accessibilityLabel(shown ? "\u{9690}\u{85cf}\u{52a8}\u{4f5c}\u{56fe}" : "\u{663e}\u{793a}\u{52a8}\u{4f5c}\u{56fe}")
             }
         }
         .frame(minHeight: 64, alignment: .top)
@@ -261,18 +275,18 @@ struct PlayerView: View {
             .minimumScaleFactor(0.7)
             // Digits have no descenders, so the default line height wastes space.
             .frame(height: size * 0.92)
-            .accessibilityLabel("还剩 \(workout.timer.visibleCountdown) 秒")
+            .accessibilityLabel("\u{8fd8}\u{5269} \(workout.timer.visibleCountdown) \u{79d2}")
     }
 
     private func preparation(_ scene: PlayerScene) -> some View {
         VStack(spacing: 14) {
-            Text("有这些情况，马上停").type(34, .bold, cap: 44)
+            Text("\u{6709}\u{8fd9}\u{4e9b}\u{60c5}\u{51b5}\u{ff0c}\u{9a6c}\u{4e0a}\u{505c}").type(34, .bold, cap: 44)
             Grid(horizontalSpacing: 28, verticalSpacing: 8) {
-                GridRow { stopSign("胸口痛"); stopSign("喘不上气") }
-                GridRow { stopSign("头晕"); stopSign("关节特别疼") }
+                GridRow { stopSign("\u{80f8}\u{53e3}\u{75db}"); stopSign("\u{5598}\u{4e0d}\u{4e0a}\u{6c14}") }
+                GridRow { stopSign("\u{5934}\u{6655}"); stopSign("\u{5173}\u{8282}\u{7279}\u{522b}\u{75bc}") }
             }
             countdown(120)
-            Text(volumeLow ? "声音有点小，按侧面的音量键调大" : scene.hint)
+            Text(volumeLow ? "\u{58f0}\u{97f3}\u{6709}\u{70b9}\u{5c0f}\u{ff0c}\u{6309}\u{4fa7}\u{9762}\u{7684}\u{97f3}\u{91cf}\u{952e}\u{8c03}\u{5927}" : scene.hint)
                 .type(24, .semibold, cap: 32)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -286,16 +300,18 @@ struct PlayerView: View {
 
     private var controls: some View {
         VStack(spacing: 16) {
-            if workout.canUndo {
-                Button("退回去做") { workout.undoSkip() }
+            if let pace = workout.timer.pace, pace.side != .switching, workout.timer.restUntil == nil {
+                Button("先歇一歇") { workout.restEarly() }.buttonStyle(.second(height: 60))
+            } else if workout.canUndo {
+                Button("\u{9000}\u{56de}\u{53bb}\u{505a}") { workout.undoSkip() }
                     .buttonStyle(.second(height: 60))
                     .modifier(TapGuard())
             }
             GeometryReader { space in
                 HStack(spacing: 16) {
-                    Button("暂停") { workout.pause() }.buttonStyle(.main(workout.role.color))
+                    Button("\u{6682}\u{505c}") { workout.pause() }.buttonStyle(.main(workout.role.color))
                     if workout.timer.canSkip {
-                        Button("跳过") {
+                        Button("\u{8df3}\u{8fc7}") {
                             guard skipReady else { return }
                             skipReady = false
                             workout.skip()
@@ -329,7 +345,7 @@ struct ExerciseImages: View {
             card("_effort")
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("动作图：\(hint)")
+        .accessibilityLabel("\u{52a8}\u{4f5c}\u{56fe}\u{ff1a}\(hint)")
         .allowsHitTesting(false)
     }
 

@@ -45,8 +45,8 @@ final class RoundTwoTests: XCTestCase {
         timer.skip()
         XCTAssertEqual(timer.skippedCount, 3)
         XCTAssertEqual(timer.skippedExercises, [
-            SkippedExercise(round: 1, name: BeginnerV1.exercises[0].name),
-            SkippedExercise(round: 1, name: BeginnerV1.exercises[1].name)
+            SkippedExercise(round: 1, name: BeginnerV1.exercises[0].name, exerciseID: "chairStand"),
+            SkippedExercise(round: 1, name: BeginnerV1.exercises[1].name, exerciseID: "wallPush")
         ])
         timer.stop()
         timer.resume()

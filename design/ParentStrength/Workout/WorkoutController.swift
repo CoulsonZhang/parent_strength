@@ -26,6 +26,8 @@ final class WorkoutController {
     @ObservationIgnored private let say: (CoachScript.Line) -> Void
     @ObservationIgnored private let hush: () -> Void
     @ObservationIgnored private var startedAt = Date()
+    @ObservationIgnored private var activeTime: Duration? = .zero
+    @ObservationIgnored private var startTimeZoneID: String? = TimeZone.current.identifier
     @ObservationIgnored private var pausedAt = Date()
     @ObservationIgnored private var lastTick = ContinuousClock.now
     @ObservationIgnored private var undoPoint: WorkoutTimer.Snapshot?
@@ -44,7 +46,18 @@ final class WorkoutController {
         person = Person.find(role, in: context)
     }
 
+    private(set) var program: SessionProgram?
+    func prepare(symptomsResolved: Bool = false) throws {
+        guard timer.state == .ready else { return }
+        guard person.hasAnsweredAgeQuestion else { throw WorkoutPlan.Failure.reviewRequired }
+        let selection = try person.nextProgram(symptomsResolved: symptomsResolved)
+        program = selection
+        timer = WorkoutTimer(intervals: selection.intervals)
+    }
+
     func start() {
+        if program == nil { try? prepare() }
+        guard person.hasAnsweredAgeQuestion, program != nil else { return }
         guard timer.state == .ready else { return }
         startedAt = .now
         lastTick = .now
@@ -55,14 +68,27 @@ final class WorkoutController {
 
     /// Returns to the paused screen of an interrupted workout. False if it no longer fits the plan.
     func restore(_ progress: WorkoutProgress) -> Bool {
-        guard timer.state == .ready, timer.restore(progress.timer, as: .paused) else { return false }
+        guard timer.state == .ready, progress.role == role,
+              progress.profileID == nil || progress.profileID == person.profileID else { return false }
+        let selection = progress.program ?? BeginnerV1.program
+        guard selection.isPlayable else { return false }
+        var restored = WorkoutTimer(intervals: selection.intervals)
+        guard restored.restore(progress.timer, as: .paused) else { return false }
+        if let id = progress.sessionID {
+            guard let record = try? context.fetch(FetchDescriptor<WorkoutSession>()).first(where: { $0.sessionID == id }),
+                  record.person == person, record.endedAt == nil,
+                  record.program == progress.program || (record.program == nil && selection == BeginnerV1.program)
+            else { return false }
+            session = record
+        }
+        program = selection
+        timer = restored
         startedAt = progress.startedAt
+        activeTime = progress.activeTime
+        startTimeZoneID = progress.startTimeZoneID
         pausedAt = progress.savedAt
         pauseReason = .left
         stage = .paused
-        if let id = progress.sessionID {
-            session = try? context.fetch(FetchDescriptor<WorkoutSession>()).first { $0.sessionID == id }
-        }
         return true
     }
 
@@ -85,7 +111,12 @@ final class WorkoutController {
         if stage == .resuming { return countIn(delta) }
         guard stage == .training, timer.state == .running else { return }
 
+        let oldRest = timer.restUntil
         let oldIndex = timer.index, oldElapsed = timer.elapsed, oldMove = timer.smallMoveIndex
+        if delta > .zero, let activeTime {
+            let tail = timer.intervals.dropFirst(timer.index + 1).reduce(0) { $0 + $1.seconds }
+            self.activeTime = activeTime + min(delta, timer.remaining + .seconds(tail))
+        }
         timer.advance(by: delta)
         if canUndo {
             undoLeft -= delta
@@ -95,6 +126,7 @@ final class WorkoutController {
 
         let changed = timer.index != oldIndex
         if changed { quietUntil = 0 }
+        else if let oldRest { quietUntil = oldRest }
         // Speak only the latest line that became due.
         let first = changed ? 0 : oldElapsed + 1
         if first <= timer.elapsed {
@@ -102,7 +134,8 @@ final class WorkoutController {
                 if announce(second: second) { break }
             }
         }
-        if changed || timer.smallMoveIndex != oldMove { store() }
+        if changed || timer.smallMoveIndex != oldMove || oldRest != timer.restUntil
+            || (first <= timer.elapsed && timer.pace?.cue != nil && timer.restUntil == nil) { store() }
     }
 
     private func countIn(_ delta: Duration) {
@@ -112,10 +145,10 @@ final class WorkoutController {
             resumeLeft = .zero
             stage = .training
             timer.resume()
-            if timer.elapsed == 0 { announce(second: 0) }
+            if timer.elapsed == 0 && timer.pace == nil { announce(second: 0) }
             return
         }
-        if resumeCount != before, let word = [3: "三", 2: "二", 1: "一"][resumeCount] {
+        if resumeCount != before, let word = [3: "\u{4e09}", 2: "\u{4e8c}", 1: "\u{4e00}"][resumeCount] {
             say(.init(text: word))
         }
     }
@@ -138,16 +171,27 @@ final class WorkoutController {
     }
 
     func resume() {
-        guard stage == .paused || stage == .confirmingEnd, !expireIfNeeded() else { return }
+        guard person.hasAnsweredAgeQuestion, stage == .paused || stage == .confirmingEnd, !expireIfNeeded() else { return }
         resumeLeft = .seconds(5)
         lastTick = .now
         stage = .resuming
         say(CoachScript.resume)
     }
 
+    func restEarly() {
+        guard stage == .training, timer.restUntil == nil else { return }
+        timer.restEarly()
+        guard let end = timer.restUntil else { return }
+        session?.restedEarly = true
+        quietUntil = end
+        say(.init(text: "慢慢收好，歇一歇。"))
+        store()
+    }
+
     func skip() {
         guard stage == .training, timer.canSkip, let current = timer.current else { return }
         var point = timer.snapshot
+        point.restUntil = nil
         if let step = timer.smallMoveIndex {
             let end = current.seconds - (step + 1) * SmallMove.seconds
             point.remaining = .seconds(end + SmallMove.seconds)
@@ -163,7 +207,7 @@ final class WorkoutController {
         canUndo = true
         if let phase = timer.current?.phase,
            let line = CoachScript.line(for: phase, second: timer.elapsed, next: timer.upcoming,
-                                       person: role.title, afterSkip: true) {
+                                       addressPrefix: person.addressPrefix, afterSkip: true, putDown: timer.previousWasWeighted) {
             say(.init(text: CoachScript.skipped + line.text))
         }
         store()
@@ -174,8 +218,13 @@ final class WorkoutController {
               let phase = timer.current?.phase else { return }
         clearUndo()
         // Let this sentence finish before the regular lines continue.
-        quietUntil = timer.elapsed + 6
-        say(CoachScript.undo(phase))
+        if timer.pace != nil {
+            quietUntil = 0
+            announce(second: 0)
+        } else {
+            quietUntil = timer.elapsed + 6
+            say(CoachScript.undo(phase))
+        }
         store()
     }
 
@@ -217,7 +266,8 @@ final class WorkoutController {
     @discardableResult
     private func announce(second: Int) -> Bool {
         guard let phase = timer.current?.phase,
-              let line = CoachScript.line(for: phase, second: second, next: timer.upcoming, person: role.title)
+              let line = CoachScript.line(for: phase, second: second, next: timer.upcoming, addressPrefix: person.addressPrefix, duration: timer.current?.seconds,
+                                          putDown: timer.previousWasWeighted)
         else { return false }
         say(line)
         return true
@@ -225,7 +275,8 @@ final class WorkoutController {
 
     private func store() {
         if session == nil, timer.hasReachedRoundOne {
-            let record = WorkoutSession(person: person, startedAt: startedAt)
+            let record = WorkoutSession(person: person, startedAt: startedAt, program: program)
+            record.startTimeZoneID = startTimeZoneID
             context.insert(record)
             session = record
         }
@@ -233,7 +284,9 @@ final class WorkoutController {
         session?.skippedExercises = timer.skippedExercises
         try? context.save()
         WorkoutProgress(role: role, timer: timer.snapshot, sessionID: session?.sessionID, startedAt: startedAt,
-                        savedAt: stage == .training ? .now : pausedAt).save(to: defaults)
+                        savedAt: stage == .training ? .now : pausedAt,
+                        activeTime: activeTime, startTimeZoneID: startTimeZoneID,
+                        program: program, profileID: person.profileID).save(to: defaults)
     }
 
     private func end(_ reason: WorkoutSession.EndReason) {
@@ -249,6 +302,7 @@ final class WorkoutController {
         }
         session.endedAt = reason == .expired ? pausedAt : .now
         session.endReason = reason
+        session.activeSeconds = activeTime.map { Int($0.components.seconds) }
         session.skippedCount = timer.skippedCount
         session.skippedExercises = timer.skippedExercises
         pendingOutcome = switch reason {
@@ -283,7 +337,7 @@ final class WorkoutController {
             if position < timer.index { reached += 1 }
         }
         let done = reached - timer.skippedExercises.count
-        return done >= total ? .full : done * 2 >= total ? .partial : .stopped
+        return done >= total && session?.restedEarly != true ? .full : done * 2 >= total ? .partial : .stopped
     }
 
 }

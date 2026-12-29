@@ -7,6 +7,24 @@ objects = {
 000000000000000000000001 = {
 	isa = PBXProject;
 	buildConfigurationList = 000000000000000000000010;
+	attributes = {
+		TargetAttributes = {
+			000000000000000000000004 = {
+				DevelopmentTeam = 2S88CT9GG2;
+				ProvisioningStyle = Automatic;
+				SystemCapabilities = {
+					com.apple.BackgroundModes = { enabled = 1; };
+					com.apple.Push = { enabled = 1; };
+					com.apple.iCloud = { enabled = 1; };
+				};
+			};
+			000000000000000000000005 = {
+				DevelopmentTeam = 2S88CT9GG2;
+				ProvisioningStyle = Automatic;
+				TestTargetID = 000000000000000000000004;
+			};
+		};
+	};
 	compatibilityVersion = "Xcode 16.0";
 	developmentRegion = "zh-Hans";
 	knownRegions = ("zh-Hans", Base);
@@ -164,9 +182,10 @@ objects = {
 	name = Debug;
 	buildSettings = {
 	PRODUCT_BUNDLE_IDENTIFIER = com.coulsonz.ParentStrength;
+	DEVELOPMENT_TEAM = 2S88CT9GG2;
+	CODE_SIGN_STYLE = Automatic;
     CODE_SIGN_ENTITLEMENTS = Config/ParentStrength.entitlements;
     INFOPLIST_FILE = Config/Info.plist;
-	INFOPLIST_KEY_CFBundleDisplayName = "爸妈力量训练";
 	INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 	INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 	INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -179,9 +198,10 @@ objects = {
 	name = Release;
 	buildSettings = {
 	PRODUCT_BUNDLE_IDENTIFIER = com.coulsonz.ParentStrength;
+	DEVELOPMENT_TEAM = 2S88CT9GG2;
+	CODE_SIGN_STYLE = Automatic;
     CODE_SIGN_ENTITLEMENTS = Config/ParentStrength.entitlements;
     INFOPLIST_FILE = Config/Info.plist;
-	INFOPLIST_KEY_CFBundleDisplayName = "爸妈力量训练";
 	INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 	INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 	INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -200,6 +220,8 @@ objects = {
 	name = Debug;
 	buildSettings = {
 	PRODUCT_BUNDLE_IDENTIFIER = com.coulsonz.ParentStrengthTests;
+	DEVELOPMENT_TEAM = 2S88CT9GG2;
+	CODE_SIGN_STYLE = Automatic;
 	TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ParentStrength.app/ParentStrength";
 	BUNDLE_LOADER = "$(TEST_HOST)";
 	GENERATE_INFOPLIST_FILE = YES;
@@ -211,6 +233,8 @@ objects = {
 	name = Release;
 	buildSettings = {
 	PRODUCT_BUNDLE_IDENTIFIER = com.coulsonz.ParentStrengthTests;
+	DEVELOPMENT_TEAM = 2S88CT9GG2;
+	CODE_SIGN_STYLE = Automatic;
 	TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ParentStrength.app/ParentStrength";
 	BUNDLE_LOADER = "$(TEST_HOST)";
 	GENERATE_INFOPLIST_FILE = YES;

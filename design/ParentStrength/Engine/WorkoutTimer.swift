@@ -1,6 +1,7 @@
 struct SkippedExercise: Codable, Equatable {
     let round: Int
     let name: String
+    var exerciseID: String?
 }
 
 /// The caller supplies elapsed time so the engine has no clock or UI dependency.
@@ -14,6 +15,17 @@ struct WorkoutTimer {
     private(set) var skippedCount = 0
 
     private(set) var skippedExercises: [SkippedExercise] = []
+
+    private(set) var restUntil: Int?
+    var pace: Dose.Moment? {
+        guard case let .work(_, exercise) = current?.phase else { return nil }
+        return exercise.dose?.moment(at: elapsed)
+    }
+
+    mutating func restEarly() {
+        guard state == .running, let pace, pace.side != .switching else { return }
+        restUntil = elapsed + pace.remaining
+    }
 
     var current: Interval? { index < intervals.count ? intervals[index] : nil }
     var countdown: Int {
@@ -42,7 +54,7 @@ struct WorkoutTimer {
     mutating func skip() {
         guard state == .running || state == .paused else { return }
         if case let .work(round, exercise) = current?.phase {
-            skippedExercises.append(SkippedExercise(round: round, name: exercise.name))
+            skippedExercises.append(SkippedExercise(round: round, name: exercise.name, exerciseID: exercise.id))
         }
         skippedCount += 1
         next()
@@ -63,9 +75,11 @@ struct WorkoutTimer {
             if state == .finished { return }
         }
         remaining -= delta
+        if let restUntil, self.elapsed >= restUntil { self.restUntil = nil }
     }
 
     private mutating func next() {
+        restUntil = nil
         index += 1
         if let current {
             remaining = .seconds(current.seconds)
@@ -83,10 +97,11 @@ extension WorkoutTimer {
         var remaining: Duration
         var skippedCount: Int
         var skippedExercises: [SkippedExercise]
+        var restUntil: Int?
     }
 
     var snapshot: Snapshot {
-        Snapshot(index: index, remaining: remaining, skippedCount: skippedCount, skippedExercises: skippedExercises)
+        Snapshot(index: index, remaining: remaining, skippedCount: skippedCount, skippedExercises: skippedExercises, restUntil: restUntil)
     }
 
     /// Returns false and changes nothing if the snapshot does not fit this plan.
@@ -94,6 +109,14 @@ extension WorkoutTimer {
     mutating func restore(_ saved: Snapshot, as newState: State) -> Bool {
         guard intervals.indices.contains(saved.index), saved.remaining > .zero,
               saved.remaining <= .seconds(intervals[saved.index].seconds) else { return false }
+        if let end = saved.restUntil {
+            let interval = intervals[saved.index]
+            let second = interval.seconds - Int((saved.remaining / .seconds(1)).rounded(.up))
+            guard case let .work(_, exercise) = interval.phase,
+                  let pace = exercise.dose?.moment(at: second), pace.side != .switching,
+                  second + pace.remaining == end else { return false }
+        }
+        restUntil = saved.restUntil
         index = saved.index
         remaining = saved.remaining
         skippedCount = saved.skippedCount

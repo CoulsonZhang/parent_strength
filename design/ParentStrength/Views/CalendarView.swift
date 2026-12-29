@@ -13,13 +13,12 @@ struct CalendarView: View {
         Page(back: back) { _ in
             VStack(spacing: 8) {
                 HStack(spacing: 24) {
-                    legend(.father, log)
-                    legend(.mother, log)
+                    ForEach(Person.Role.allCases, id: \.self) { legend($0, log) }
                 }
                 .frame(maxWidth: .infinity, minHeight: 48)
                 monthBar(calendar)
                 HStack(spacing: 0) {
-                    ForEach(["一", "二", "三", "四", "五", "六", "日"], id: \.self) {
+                    ForEach(["\u{4e00}", "\u{4e8c}", "\u{4e09}", "\u{56db}", "\u{4e94}", "\u{516d}", "\u{65e5}"], id: \.self) {
                         Text($0).type(20, .medium, cap: 24).frame(maxWidth: .infinity)
                     }
                 }
@@ -31,12 +30,12 @@ struct CalendarView: View {
                         }
                     }
                 }
-                if !log.hasRecords(.father) && !log.hasRecords(.mother) {
-                    Note("练过的日子，会在这里做上记号。")
+                if log.days.isEmpty {
+                    Note("\u{7ec3}\u{8fc7}\u{7684}\u{65e5}\u{5b50}\u{ff0c}\u{4f1a}\u{5728}\u{8fd9}\u{91cc}\u{505a}\u{4e0a}\u{8bb0}\u{53f7}\u{3002}")
                 }
             }
         } footer: {
-            Button("看动作示范视频", action: openVideo).buttonStyle(.second(height: 60, size: 26))
+            Button("\u{770b}\u{52a8}\u{4f5c}\u{793a}\u{8303}\u{89c6}\u{9891}", action: openVideo).buttonStyle(.second(height: 60, size: 26))
         }
     }
 
@@ -44,7 +43,7 @@ struct CalendarView: View {
         HStack(spacing: 8) {
             RoleMark(role: role, size: 22)
             // No number when this phone has no history for that person: it may live on their own phone.
-            Text(log.hasRecords(role) ? "\(role.title) \(log.count(role, in: .month, of: month)) 次" : role.title)
+            Text(log.hasRecords(role) ? "\(role.title) \(log.count(role, in: .month, of: month)) \u{6b21}" : role.title)
                 .type(28, .semibold, cap: 36)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -57,14 +56,14 @@ struct CalendarView: View {
         let sameYear = calendar.isDate(month, equalTo: .now, toGranularity: .year)
         let parts = calendar.dateComponents([.year, .month], from: month)
         return HStack(spacing: 16) {
-            Button("‹ 上月") { move(-1, calendar) }
+            Button("\u{2039} \u{4e0a}\u{6708}") { move(-1, calendar) }
                 .buttonStyle(BigButton(kind: .outline, height: 60, size: 24, cap: 26)).frame(width: 100)
-            Text(sameYear ? "\(parts.month!)月" : "\(String(parts.year!))年\n\(parts.month!)月")
+            Text(sameYear ? "\(parts.month!)\u{6708}" : "\(String(parts.year!))\u{5e74}\n\(parts.month!)\u{6708}")
                 .type(sameYear ? 28 : 22, .bold, cap: 32)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .accessibilityAddTraits(.isHeader)
-            Button("下月 ›") { move(1, calendar) }
+            Button("\u{4e0b}\u{6708} \u{203a}") { move(1, calendar) }
                 .buttonStyle(BigButton(kind: isCurrent ? .inactive : .outline, height: 60, size: 24, cap: 26)).frame(width: 100)
                 .disabled(isCurrent)
         }
@@ -77,7 +76,7 @@ struct CalendarView: View {
     @ViewBuilder
     private func cell(_ day: Date?, _ log: TrainingLog) -> some View {
         if let day {
-            let trained = [Person.Role.father, .mother].filter { log.trained($0, on: day) }
+            let trained = Person.Role.allCases.filter { log.trained($0, on: day) }
             let parts = log.calendar.dateComponents([.month, .day], from: day)
             let today = log.calendar.isDateInToday(day)
             VStack(spacing: 2) {
@@ -97,7 +96,7 @@ struct CalendarView: View {
     }
 
     private static func spoken(month: Int, day: Int, trained: [Person.Role], today: Bool) -> String {
-        (["\(month) 月 \(day) 日" + (today ? "，今天" : "")] + trained.map { "\($0.title)练了" }).joined(separator: "，")
+        (["\(month) \u{6708} \(day) \u{65e5}" + (today ? "\u{ff0c}\u{4eca}\u{5929}" : "")] + trained.map { "\($0.title)\u{7ec3}\u{4e86}" }).joined(separator: "\u{ff0c}")
     }
 
     /// Monday-first weeks, padded with nil outside the month.

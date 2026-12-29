@@ -51,6 +51,26 @@ private enum RoundOne {
 
 final class MigrationTests: XCTestCase {
     @MainActor
+    func testProfilePreferences() throws {
+        let db = try ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self,
+                                    configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
+        let person = Person()
+        XCTAssertEqual(person.characterID, "default")
+        person.addressForm = "  "
+        XCTAssertEqual(person.addressPrefix, "")
+        person.addressForm = "Alex"
+        person.characterID = "oak"
+        db.mainContext.insert(person)
+        try db.mainContext.save()
+        let context = ModelContext(db)
+        let saved = try XCTUnwrap(context.fetch(FetchDescriptor<Person>()).first)
+        XCTAssertEqual(saved.characterID, "oak")
+        XCTAssertEqual(saved.addressForm, "Alex")
+        let key = CloudFamilyStore.characterRecordID(try XCTUnwrap(saved.profileID))
+        XCTAssertNil(CloudFamilyStore.profile(in: key.zoneID))
+    }
+
+    @MainActor
     func testUpgrade() throws {
         let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -67,8 +87,11 @@ final class MigrationTests: XCTestCase {
         let upgraded = try ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self, configurations: config)
         let person = try XCTUnwrap(upgraded.mainContext.fetch(FetchDescriptor<Person>()).first)
         XCTAssertEqual(person.roleKey, "father")
+        XCTAssertEqual(person.characterID, "default")
+        XCTAssertEqual(person.addressForm, "")
         XCTAssertTrue(person.showExerciseImages)
         let session = try XCTUnwrap(person.sessions?.first)
+        XCTAssertNil(session.program)
         XCTAssertTrue(session.skippedExercises.isEmpty)
         XCTAssertEqual(session.checkIn?.discomforts, [.knee])
         XCTAssertEqual(session.checkIn?.difficulty, .moderate)

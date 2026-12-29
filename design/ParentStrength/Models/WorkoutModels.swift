@@ -3,14 +3,26 @@ import SwiftData
 
 @Model
 final class Person {
-    enum Role: String, Codable { case father, mother }
+    enum Role: String, Codable, CaseIterable { case father, mother }
     private(set) var roleKey: String = ""
     var showExerciseImages: Bool = true
     var profileID: UUID? = UUID()
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSession.person)
     var sessions: [WorkoutSession]?
 
-    init(role: Role) { roleKey = role.rawValue }
+    // Local SwiftData only. Never included in the family record or program snapshot.
+    enum Screening: String, Codable { case under69, needsDoctor, doctorConfirmed }
+    var screening: Screening?
+    var hasAnsweredAgeQuestion: Bool { screening != nil }
+
+    var characterID: String = "default"
+    var addressForm: String = ""
+    var addressPrefix: String {
+        let name = addressForm.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? "" : name + "\u{ff0c}"
+    }
+
+    init(role: Role? = nil) { roleKey = role?.rawValue ?? "" }
 }
 
 @Model
@@ -19,6 +31,8 @@ final class WorkoutSession {
     var sessionID: UUID? = UUID()
     var startedAt: Date = Date()
     var endedAt: Date?
+    var activeSeconds: Int?
+    var startTimeZoneID: String?
     enum EndReason: String, Codable { case completed, stopped, left, discomfort, expired }
     var endReason: EndReason?
     private var skippedDetails: [SkippedExercise]?
@@ -27,12 +41,20 @@ final class WorkoutSession {
         set { skippedDetails = newValue }
     }
     var skippedCount: Int = 0
+    var restedEarly: Bool = false
     @Relationship(deleteRule: .cascade, inverse: \CheckIn.session)
     var checkIn: CheckIn?
 
-    init(person: Person, startedAt: Date = .now) {
+    private var programData: Data?
+    var program: SessionProgram? {
+        programData.flatMap { try? JSONDecoder().decode(SessionProgram.self, from: $0) }
+    }
+
+    init(person: Person, startedAt: Date = .now, program: SessionProgram? = nil) {
+        if let program { programData = try! JSONEncoder().encode(program) }
         self.person = person
         self.startedAt = startedAt
+        startTimeZoneID = TimeZone.current.identifier
     }
 }
 

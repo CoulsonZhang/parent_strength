@@ -75,7 +75,7 @@ struct SoftText: ViewModifier {
 // MARK: Buttons
 
 struct BigButton: ButtonStyle {
-    enum Kind { case filled(Color), outline, danger, inactive, selected(Person.Role) }
+    enum Kind { case filled(Color), outline, danger, inactive, selected(Person.Role?) }
     var kind: Kind
     var height: CGFloat = 80
     var size: CGFloat = 30
@@ -113,7 +113,7 @@ struct BigButton: ButtonStyle {
         case let .filled(color): color
         case .outline, .danger: .white
         case .inactive: Color(hex: 0xDEDCD8)
-        case let .selected(role): role.paleColor
+        case let .selected(role): role?.paleColor ?? .resting
         }
     }
     private var border: Color {
@@ -121,7 +121,7 @@ struct BigButton: ButtonStyle {
         case .filled, .inactive: .clear
         case .outline: contrast == .increased ? .ink : .line
         case .danger: .warning
-        case let .selected(role): role.color
+        case let .selected(role): role?.color ?? .neutral
         }
     }
     private var borderWidth: CGFloat {
@@ -158,7 +158,7 @@ struct Page<Content: View, Footer: View>: View {
                 HStack {
                     if let back {
                         Button(action: back) {
-                            Label("返回", systemImage: "chevron.left")
+                            Label("\u{8fd4}\u{56de}", systemImage: "chevron.left")
                                 .type(24, .semibold, cap: 36)
                                 .foregroundStyle(Color.ink)
                                 .frame(minWidth: 88, minHeight: 60, alignment: .leading)
@@ -169,7 +169,7 @@ struct Page<Content: View, Footer: View>: View {
                     if let trailing {
                         HStack(spacing: 8) {
                             RoleMark(role: trailing)
-                            Text("\(trailing.title)的训练").type(24, .semibold, cap: 32)
+                            Text("\(trailing.title)\u{7684}\u{8bad}\u{7ec3}").type(24, .semibold, cap: 32)
                         }
                         .foregroundStyle(trailing.color)
                         .accessibilityElement(children: .combine)

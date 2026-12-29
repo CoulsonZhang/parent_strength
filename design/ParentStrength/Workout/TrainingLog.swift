@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 extension Person.Role {
-    var title: String { self == .father ? "爸爸" : "妈妈" }
+    var title: String { self == .father ? "\u{7238}\u{7238}" : "\u{5988}\u{5988}" }
     var other: Person.Role { self == .father ? .mother : .father }
 }
 
@@ -60,6 +60,10 @@ struct WorkoutProgress: Codable {
     var sessionID: UUID?
     var startedAt: Date
     var savedAt: Date
+    var activeTime: Duration?
+    var startTimeZoneID: String?
+    var program: SessionProgram?
+    var profileID: UUID?
 
     static let key = "workoutProgress"
     static let limit: TimeInterval = 30 * 60
