@@ -1,11 +1,19 @@
 import CloudKit
 import Foundation
 
+// A new invitation gets a fresh zone even if the same account rejoins.
+struct Recipient: Codable, Equatable {
+    let owner: String
+    let viewer: String
+    let grant: UUID
+}
+
 struct Publication: Codable, Equatable {
     let profileID: UUID
     let sessionID: UUID
     // A nil payload withdraws an earlier approval.
     let summary: SessionSummary?
+    var recipient: Recipient? = nil // nil only for legacy deletions
 }
 
 extension Publication {
@@ -15,8 +23,9 @@ extension Publication {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         profileID = try values.decode(UUID.self, forKey: .profileID)
         sessionID = try values.decode(UUID.self, forKey: .sessionID)
+        recipient = try values.decodeIfPresent(Recipient.self, forKey: .recipient)
         let row = try? values.decode(SessionSummary.self, forKey: .summary)
-        summary = row?.isValid == true && row?.id == sessionID && row?.profileID == profileID ? row : nil
+        summary = recipient != nil && row?.isValid == true && row?.id == sessionID && row?.profileID == profileID ? row : nil
     }
 }
 
@@ -57,12 +66,18 @@ final class Outbox {
     }
 
     func enqueue(_ change: Publication, account: String) throws {
+        guard change.recipient?.owner == account || (change.recipient == nil && change.summary == nil)
+        else { throw FamilyError.invalidShare }
         var next = entries.filter {
-            $0.account != account || $0.change.profileID != change.profileID ||
+            $0.account != account || $0.change.recipient != change.recipient || $0.change.profileID != change.profileID ||
             $0.change.sessionID != change.sessionID
         }
         next.append(Entry(change: change, account: account, token: UUID()))
         try persist(next)
+    }
+
+    func cancel(_ recipient: Recipient) throws {
+        try persist(entries.filter { $0.change.recipient != recipient })
     }
 
     func flush(to store: FamilyStore, account: String, now: Date = .now) async throws {

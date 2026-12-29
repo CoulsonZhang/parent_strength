@@ -11,7 +11,7 @@ final class CloudFamilyStore: FamilyStore {
     static let identifier = "iCloud.com.coulsonz.ParentStrength"
     private lazy var container = CKContainer(identifier: Self.identifier)
     private var database: CKDatabase { container.privateCloudDatabase }
-    private static let prefix = "ParentStrength-"
+    private static let prefix = "ParentStrength-v3-"
     private static let type = "FamilySession"
 
     func account() async throws -> String {
@@ -19,13 +19,22 @@ final class CloudFamilyStore: FamilyStore {
         return try await container.userRecordID().recordName
     }
 
-    private func zone(_ profile: UUID) -> CKRecordZone.ID {
-        CKRecordZone.ID(zoneName: Self.prefix + profile.uuidString, ownerName: CKCurrentUserDefaultName)
+    static func zoneName(_ profile: UUID, grant: UUID) -> String {
+        prefix + profile.uuidString + "." + grant.uuidString
     }
 
     static func profile(in zone: CKRecordZone.ID) -> UUID? {
         guard zone.zoneName.hasPrefix(prefix) else { return nil }
-        return UUID(uuidString: String(zone.zoneName.dropFirst(prefix.count)))
+        let parts = zone.zoneName.dropFirst(prefix.count).components(separatedBy: ".")
+        guard parts.count == 2, UUID(uuidString: parts[1]) != nil else { return nil }
+        return UUID(uuidString: parts[0])
+    }
+
+    private static func matches(_ share: CKShare, viewer: String) -> Bool {
+        let guests = share.participants.filter { $0.role != .owner }
+        return validInvitation(container: identifier, share: share) && guests.count == 1 &&
+            guests[0].permission == .readOnly && guests[0].role == .privateUser &&
+            guests[0].userIdentity.userRecordID?.recordName == viewer
     }
 
     static func validInvitation(container: String, share: CKShare) -> Bool {
@@ -54,7 +63,9 @@ final class CloudFamilyStore: FamilyStore {
 
     func write(_ publication: Publication) async throws {
         guard publication.summary == nil || Self.uploadsAllowed else { throw FamilyError.unavailable }
-        let zoneID = zone(publication.profileID)
+        let name = publication.recipient.map { Self.zoneName(publication.profileID, grant: $0.grant) }
+            ?? "ParentStrength-" + publication.profileID.uuidString
+        let zoneID = CKRecordZone.ID(zoneName: name, ownerName: CKCurrentUserDefaultName)
         let id = CKRecord.ID(recordName: publication.sessionID.uuidString, zoneID: zoneID)
         guard let summary = publication.summary else {
             do { _ = try await database.deleteRecord(withID: id) }
@@ -63,7 +74,12 @@ final class CloudFamilyStore: FamilyStore {
             }
             return
         }
-        _ = try await database.save(CKRecordZone(zoneID: zoneID))
+        let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zoneID)
+        guard let target = publication.recipient, try await account() == target.owner,
+              let share = try await database.record(for: shareID) as? CKShare,
+              Self.matches(share, viewer: target.viewer),
+              share.participants.contains(where: { $0.role == .privateUser && $0.acceptanceStatus == .accepted })
+        else { throw FamilyError.invalidShare }
         let record = CKRecord(recordType: Self.type, recordID: id)
         record["summary"] = try JSONEncoder().encode(summary) as NSData
         let result = try await database.modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
@@ -71,27 +87,43 @@ final class CloudFamilyStore: FamilyStore {
         _ = try saved.get()
     }
 
-    func invitation(profile: UUID, delegate: UICloudSharingControllerDelegate) async throws -> UICloudSharingController {
+    // Never present a multi-participant editor for a populated zone.
+    func invitation(profile: UUID, email: String) async throws -> (Recipient, CKShare) {
         guard Self.uploadsAllowed else { throw FamilyError.unavailable }
-        let zoneID = zone(profile)
-        _ = try await database.save(CKRecordZone(zoneID: zoneID))
-        let id = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zoneID)
-        let record: CKRecord
-        do {
-            record = try await database.record(for: id)
-        } catch let error as CKError where error.code == .unknownItem {
-            let share = CKShare(recordZoneID: zoneID)
-            share.publicPermission = .none
-            share[CKShare.SystemFieldKey.title] = "\u{8bad}\u{7ec3}\u{8bb0}\u{5f55}" as NSString
-            record = try await database.save(share)
+        let owner = try await account()
+        let results = try await container.shareParticipants(forEmailAddresses: [email])
+        guard let participant = try results[email]?.get(),
+              let viewer = participant.userIdentity.userRecordID?.recordName,
+              viewer != owner else { throw FamilyError.invalidShare }
+        // Reopen this person's current invitation without changing its audience.
+        for zone in try await database.allRecordZones() where Self.profile(in: zone.zoneID) == profile {
+            let id = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zone.zoneID)
+            do {
+                guard let share = try await database.record(for: id) as? CKShare,
+                      Self.matches(share, viewer: viewer),
+                      let grant = UUID(uuidString: String(zone.zoneID.zoneName.suffix(36))) else { continue }
+                return (Recipient(owner: owner, viewer: viewer, grant: grant), share)
+            } catch let error as CKError where error.code == .unknownItem { continue }
         }
-        guard let share = record as? CKShare, share.publicPermission == .none else {
-            throw FamilyError.invalidShare
-        }
-        let controller = UICloudSharingController(share: share, container: container)
-        controller.availablePermissions = [.allowPrivate, .allowReadOnly]
-        controller.delegate = delegate
-        return controller
+        let target = Recipient(owner: owner, viewer: viewer, grant: UUID())
+        let zone = CKRecordZone(zoneName: Self.zoneName(profile, grant: target.grant))
+        _ = try await database.save(zone)
+        let share = CKShare(recordZoneID: zone.zoneID)
+        share.publicPermission = .none
+        participant.permission = .readOnly
+        share.addParticipant(participant)
+        share[CKShare.SystemFieldKey.title] = "训练记录" as NSString
+        guard try await account() == owner, let saved = try await database.save(share) as? CKShare,
+              Self.matches(saved, viewer: viewer) else { throw FamilyError.invalidShare }
+        return (target, saved)
+    }
+
+    func revoke(profile: UUID, recipient: Recipient) async throws {
+        guard try await account() == recipient.owner else { throw FamilyError.invalidShare }
+        let zone = CKRecordZone.ID(zoneName: Self.zoneName(profile, grant: recipient.grant),
+                                   ownerName: CKCurrentUserDefaultName)
+        do { _ = try await database.deleteRecordZone(withID: zone) }
+        catch let error as CKError where [.zoneNotFound, .userDeletedZone].contains(error.code) { return }
     }
 
     func accept(_ metadata: CKShare.Metadata) async throws {
@@ -102,11 +134,15 @@ final class CloudFamilyStore: FamilyStore {
     }
 
     func snapshot() async throws -> FamilyCache {
+        let viewer = try await account()
         let shared = container.sharedCloudDatabase
         var cache = FamilyCache()
         for zone in try await shared.allRecordZones() {
             let id = zone.zoneID
             guard let profile = Self.profile(in: id) else { continue }
+            let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: id)
+            guard let share = try await shared.record(for: shareID) as? CKShare,
+                  Self.matches(share, viewer: viewer) else { continue }
             var token: CKServerChangeToken?
             var rows = [String: SessionSummary]()
             while true {

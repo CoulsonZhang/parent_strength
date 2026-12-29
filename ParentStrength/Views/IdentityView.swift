@@ -81,7 +81,9 @@ struct IdentityView: View {
 struct ViewerHome: View {
     var person: Person? = nil
     var back: (() -> Void)? = nil
-    @State private var inviting = false
+    @State private var email = ""
+    @State private var recipient: Recipient?
+    @State private var token: PairingToken?
     @State private var message = ""
     @State private var busy = false
     @EnvironmentObject private var sharing: FamilySharing
@@ -119,21 +121,54 @@ struct ViewerHome: View {
                 }
                 if let person {
                     Section("我的打卡") {
-                        Button("邀请家人或管理权限") { inviting = true }
-                        Text("每条记录由您决定是否分享。所有受邀家人都能看已分享的日期、完成情况和时长。身体不适和感受始终保密。")
-                        ForEach((person.sessions ?? []).sorted { $0.startedAt > $1.startedAt }) { session in
-                            if circle.canPublish(session), let row = SessionSummary(session) {
-                                VStack(alignment: .leading) {
-                                    Text(row.label)
-                                    HStack {
-                                        Button("同意分享这次") {
-                                            update { try await sharing.approve(session) }
-                                        }
-                                        Spacer()
-                                        Button("撤回这次") {
-                                            update { try await sharing.withdraw(profileID: row.profileID, sessionID: row.id) }
-                                        }
-                                    }.buttonStyle(.borderless).disabled(busy)
+                        Text("邀请不会分享打卡。请逐人、逐次同意。只分享日期、完成情况和时长。身体不适和感受始终保密。")
+                        TextField("家人的 iCloud 邮箱", text: $email)
+                            .textInputAutocapitalization(.never).keyboardType(.emailAddress)
+                            .disabled(busy).onChange(of: email) { _, _ in
+                                recipient = nil
+                                token = nil
+                                message = ""
+                            }
+                        Button("邀请或选择这位家人") {
+                            guard let id = person.profileID else { return }
+                            recipient = nil
+                            token = nil
+                            update {
+                                let (target, share) = try await sharing.invitation(profile: id, email: email)
+                                token = PairingToken(share: share, elderID: id)
+                                recipient = target
+                            }
+                        }.disabled(email.isEmpty || busy)
+                        if let token {
+                            ShareLink(item: token.url) { Text("发送私人邀请") }
+                            if let image = token.qr {
+                                Image(uiImage: image).interpolation(.none).resizable().scaledToFit()
+                            }
+                        }
+                        if let recipient {
+                            Text("仅限：\(email) · 对方接受邀请后可同步")
+                            Button("停止向这位家人分享全部记录", role: .destructive) {
+                                guard let id = person.profileID else { return }
+                                update {
+                                    try await sharing.revoke(profile: id, recipient: recipient)
+                                    self.recipient = nil
+                                    token = nil
+                                }
+                            }.disabled(busy)
+                            ForEach((person.sessions ?? []).sorted { $0.startedAt > $1.startedAt }) { session in
+                                if circle.canPublish(session), let row = SessionSummary(session) {
+                                    VStack(alignment: .leading) {
+                                        Text(row.label)
+                                        HStack {
+                                            Button("同意分享这次") {
+                                                update { try await sharing.approve(session, for: recipient) }
+                                            }
+                                            Spacer()
+                                            Button("撤回这次") {
+                                                update { try await sharing.withdraw(profileID: row.profileID, sessionID: row.id, for: recipient) }
+                                            }
+                                        }.buttonStyle(.borderless).disabled(busy)
+                                    }
                                 }
                             }
                         }
@@ -160,9 +195,6 @@ struct ViewerHome: View {
                 if let back {
                     ToolbarItem(placement: .topBarLeading) { Button("返回", action: back) }
                 }
-            }
-            .sheet(isPresented: $inviting) {
-                if let person { InvitationView(person: person) { inviting = false } }
             }
         }
     }

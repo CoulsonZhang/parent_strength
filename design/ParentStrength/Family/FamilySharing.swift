@@ -77,7 +77,7 @@ final class FamilySharing: ObservableObject {
         catch { lastError = error }
     }
 
-    func approve(_ session: WorkoutSession) async throws {
+    func approve(_ session: WorkoutSession, for recipient: Recipient) async throws {
         guard let context = session.modelContext, let person = session.person else {
             throw FamilyError.invalidSession
         }
@@ -87,21 +87,23 @@ final class FamilySharing: ObservableObject {
             throw FamilyError.invalidSession
         }
         try context.save()
-        try await submit(Publication(profileID: row.profileID, sessionID: row.id, summary: row))
+        try await submit(Publication(profileID: row.profileID, sessionID: row.id, summary: row, recipient: recipient))
     }
 
-    func withdraw(profileID: UUID, sessionID: UUID) async throws {
-        try await submit(Publication(profileID: profileID, sessionID: sessionID, summary: nil))
+    func withdraw(profileID: UUID, sessionID: UUID, for recipient: Recipient) async throws {
+        try await submit(Publication(profileID: profileID, sessionID: sessionID, summary: nil, recipient: recipient))
     }
 
-    func invitation(for profile: Person, delegate: UICloudSharingControllerDelegate) async throws -> UICloudSharingController {
-        guard let cloud = store as? CloudFamilyStore, let context = profile.modelContext else {
-            throw FamilyError.unavailable
-        }
-        if profile.profileID == nil { profile.profileID = UUID() }
-        try context.save()
-        guard let id = profile.profileID else { throw FamilyError.invalidSession }
-        return try await cloud.invitation(profile: id, delegate: delegate)
+    func invitation(profile: UUID, email: String) async throws -> (Recipient, CKShare) {
+        guard let cloud = store as? CloudFamilyStore else { throw FamilyError.unavailable }
+        return try await cloud.invitation(profile: profile, email: email)
+    }
+
+    func revoke(profile: UUID, recipient: Recipient) async throws {
+        guard let cloud = store as? CloudFamilyStore else { throw FamilyError.unavailable }
+        // Never recreate a missing zone on retry. A new invitation gets a new grant.
+        try outbox().cancel(recipient)
+        try await cloud.revoke(profile: profile, recipient: recipient)
     }
 
     func accept(_ metadata: CKShare.Metadata) async {

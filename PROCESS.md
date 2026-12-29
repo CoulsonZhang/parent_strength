@@ -871,3 +871,34 @@ screens for [setup](validation/round16/setup.png), [elder home](validation/round
 The two sample feeds are synthetic. The simulator was shut down afterward.
 
 Pending Claude’s Round 16 implementation review before commit and push.
+
+## Round 17 · 2026-12-29 · Per-person family sharing
+
+Integrated the pending engineering Round 16 work and Claude's Round 16
+prototype under design/ in 66f6cf0. Preserved separate Xcode targets,
+identity migration and the family circle walkthroughs. The original
+screenshots predate this round's consent changes.
+
+This supersedes Round 16's profile-wide approval. The prototype starts
+every viewer switch off and allows joining without sharing. In the
+engineering device demo an owner selects a single iCloud account, invites
+it to an empty private zone and approves individual sessions. Withdraw one
+session or revoke that viewer's zone. A retry cannot recreate the zone.
+Old unaddressed approvals become deletions. See [mutual viewing](SHARING-DESIGN.md)
+for the grant model, migration checklist and relay option.
+
+Muted simulator tests passed in both projects. Engineering ran 51 tests
+and design ran 74, with zero failures. Coverage includes separate recipients
+for one session, queue persistence, scoped cancellation, account mismatch
+and legacy approvals. Both unsigned device Debug builds compiled, including
+the device-only lab. No audio playback or system volume changes.
+
+    ./tools/test.sh
+    APP=design ./tools/test.sh
+    CONFIGURATION=Debug DESTINATION='generic/platform=iOS' ./tools/build.sh
+    APP=design CONFIGURATION=Debug DESTINATION='generic/platform=iOS' ./tools/build.sh
+
+Release uploads and invitations remain disabled. No live iCloud accounts,
+signing or cross-device delivery were tested. Existing server shares still
+require owner cleanup. Prototype member IDs need verified account binding
+before the local consent choices can drive real publication.

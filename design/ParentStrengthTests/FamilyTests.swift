@@ -26,6 +26,7 @@ private final class MockFamilyStore: FamilyStore {
 }
 
 final class FamilyTests: XCTestCase {
+    private let recipient = Recipient(owner: "A", viewer: "B", grant: UUID())
     private let url = URL.temporaryDirectory.appending(path: UUID().uuidString)
     override func tearDownWithError() throws {
         if FileManager.default.fileExists(atPath: url.path) {
@@ -114,15 +115,15 @@ final class FamilyTests: XCTestCase {
         session.endReason = .completed
         let mock = MockFamilyStore()
         let service = FamilySharing(store: mock, queue: try Outbox(url: url))
-        try await service.approve(session)
+        try await service.approve(session, for: recipient)
         let id = try XCTUnwrap(session.sessionID)
         let profile = try XCTUnwrap(person.profileID)
         session.activeSeconds = 400
-        try await service.approve(session)
+        try await service.approve(session, for: recipient)
         XCTAssertEqual(mock.records.count, 1)
         XCTAssertEqual(mock.records[id]?.durationSeconds, 400)
         XCTAssertEqual(mock.writes.map(\.sessionID), [id, id])
-        try await service.withdraw(profileID: profile, sessionID: id)
+        try await service.withdraw(profileID: profile, sessionID: id, for: recipient)
         XCTAssertTrue(mock.records.isEmpty)
     }
 
@@ -165,9 +166,9 @@ final class FamilyTests: XCTestCase {
         session.activeSeconds = 320
         session.endReason = .completed
         let row = try XCTUnwrap(SessionSummary(session))
-        try box.enqueue(Publication(profileID: row.profileID, sessionID: row.id, summary: row), account: "A")
+        try box.enqueue(Publication(profileID: row.profileID, sessionID: row.id, summary: row, recipient: recipient), account: "A")
         mock.onWrite = {
-            try box.enqueue(Publication(profileID: row.profileID, sessionID: row.id, summary: nil), account: "A")
+            try box.enqueue(Publication(profileID: row.profileID, sessionID: row.id, summary: nil, recipient: self.recipient), account: "A")
         }
         try await box.flush(to: mock, account: "A")
         XCTAssertEqual(box.count, 1)
@@ -236,7 +237,8 @@ extension FamilyTests {
             return share
         }
         let id = CloudFamilyStore.identifier
-        let good = share("ParentStrength-" + UUID().uuidString)
+        XCTAssertFalse(CloudFamilyStore.validInvitation(container: id, share: share("ParentStrength-" + UUID().uuidString)))
+        let good = share(CloudFamilyStore.zoneName(UUID(), grant: UUID()))
         XCTAssertTrue(CloudFamilyStore.validInvitation(container: id, share: good))
         XCTAssertFalse(CloudFamilyStore.validInvitation(container: "other", share: good))
         XCTAssertFalse(CloudFamilyStore.validInvitation(container: id, share: share("ParentStrength-bad")))
@@ -257,7 +259,7 @@ extension FamilyTests {
         XCTAssertEqual(row.status, .partial)
         let data = try JSONEncoder().encode(row)
         func record(_ profile: UUID, _ name: UUID, _ type: String = "FamilySession") -> CKRecord {
-            let zone = CKRecordZone.ID(zoneName: "ParentStrength-" + profile.uuidString, ownerName: "A")
+            let zone = CKRecordZone.ID(zoneName: CloudFamilyStore.zoneName(profile, grant: recipient.grant), ownerName: "A")
             let record = CKRecord(recordType: type, recordID: .init(recordName: name.uuidString, zoneID: zone))
             record["summary"] = data as NSData
             return record
@@ -316,5 +318,47 @@ extension FamilyTests {
         XCTAssertEqual(timer.state, .finished)
         XCTAssertEqual(timer.remaining, .zero)
         print("Timer checked at \(ticks + 1) instants")
+    }
+}
+
+extension FamilyTests {
+    @MainActor
+    func testRecipientIsolationAcrossRetryAndWithdrawal() async throws {
+        let mock = MockFamilyStore()
+        let person = Person()
+        let session = WorkoutSession(person: person)
+        session.activeSeconds = 30
+        session.endedAt = .now
+        session.endReason = .completed
+        let row = try XCTUnwrap(SessionSummary(session))
+        let later = Recipient(owner: "A", viewer: "C", grant: UUID())
+        XCTAssertNotEqual(CloudFamilyStore.zoneName(row.profileID, grant: recipient.grant),
+                          CloudFamilyStore.zoneName(row.profileID, grant: later.grant))
+        let box = try Outbox(url: url)
+        var change = Publication(profileID: row.profileID, sessionID: row.id, summary: row)
+        XCTAssertThrowsError(try box.enqueue(change, account: "A"))
+        change.recipient = recipient
+        XCTAssertThrowsError(try box.enqueue(change, account: "other"))
+        try box.enqueue(change, account: "A")
+        try await box.flush(to: mock, account: "A")
+        XCTAssertEqual(mock.writes.map(\.recipient), [recipient])
+        change.recipient = later
+        try box.enqueue(change, account: "A")
+        try box.enqueue(Publication(profileID: row.profileID, sessionID: row.id, summary: nil,
+                                    recipient: recipient), account: "A")
+        try await Outbox(url: url).flush(to: mock, account: "A")
+        XCTAssertEqual(mock.writes.map(\.recipient), [recipient, later, recipient])
+        XCTAssertEqual(mock.writes.map(\.summary), [row, row, nil])
+        let pending = try Outbox(url: url)
+        try pending.enqueue(change, account: "A")
+        change.recipient = recipient
+        try pending.enqueue(change, account: "A")
+        try pending.cancel(recipient)
+        try await Outbox(url: url).flush(to: mock, account: "A")
+        XCTAssertEqual(mock.writes.count, 4)
+        XCTAssertEqual(mock.writes.last?.recipient, later)
+        change.recipient = nil
+        let migrated = try JSONDecoder().decode(Publication.self, from: JSONEncoder().encode(change))
+        XCTAssertNil(migrated.summary)
     }
 }

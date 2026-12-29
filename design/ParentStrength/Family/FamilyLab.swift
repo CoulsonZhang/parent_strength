@@ -8,10 +8,11 @@ import SwiftUI
 struct FamilyLab: View {
     let back: () -> Void
     @EnvironmentObject private var service: FamilySharing
-    @StateObject private var delegate = ShareDelegate()
+    @State private var email = ""
+    @State private var target: Recipient?
+    @State private var link: URL?
     @State private var message = ""
     @State private var busy = false
-    @State private var sheet = false
     private let profile = UUID(uuidString: "AAAA0001-0000-4000-8000-000000000001")!
     private let session = UUID(uuidString: "BBBB0001-0000-4000-8000-000000000001")!
 
@@ -19,34 +20,33 @@ struct FamilyLab: View {
         Form {
             Button("Back", action: back)
             Section("Development only - synthetic data for test accounts") {
-                Button("Publish") { run { try await publish(false) } }
-                Button("Replace with partial") { run { try await publish(true) } }
-                Button("Withdraw") { run { try await service.withdraw(profileID: profile, sessionID: session) } }
-                Button("Manage invite") {
+                TextField("Viewer iCloud email", text: $email)
+                    .textInputAutocapitalization(.never)
+                    .onChange(of: email) { _, _ in target = nil; link = nil }
+                Button("Invite or select viewer") {
                     run {
-                        let db = try fixture()
-                        defer { withExtendedLifetime(db.container) {} }
-                        delegate.controller = try await service.invitation(for: db.person, delegate: delegate)
-                        sheet = true
+                        let (recipient, share) = try await service.invitation(profile: profile, email: email)
+                        target = recipient
+                        link = share.url
                     }
-                }
-                Button("Check permission") {
-                    run {
-                        delegate.error = ""
-                        let db = CKContainer(identifier: CloudFamilyStore.identifier).sharedCloudDatabase
-                        let zones = try await db.allRecordZones().filter { CloudFamilyStore.profile(in: $0.zoneID) == profile }
-                        guard zones.count == 1, let zone = zones.first else { throw FamilyError.invalidShare }
-                        let id = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zone.zoneID)
-                        guard let share = try await db.record(for: id) as? CKShare,
-                              share.currentUserParticipant?.permission == .readOnly,
-                              share.publicPermission == .none else { throw FamilyError.invalidShare }
-                        delegate.error = "Verified private and read-only at last check"
+                }.disabled(email.isEmpty)
+                if let link { ShareLink(item: link) }
+                if let target {
+                    Text("Only for \(email)")
+                    Button("Revoke viewer", role: .destructive) {
+                        run {
+                            try await service.revoke(profile: profile, recipient: target)
+                            self.target = nil
+                            link = nil
+                        }
                     }
+                    Button("Publish") { run { try await publish(false, target) } }
+                    Button("Replace with partial") { run { try await publish(true, target) } }
+                    Button("Withdraw") { run { try await service.withdraw(profileID: profile, sessionID: session, for: target) } }
                 }
                 Button("Refresh") { run { await service.refresh() } }
             }.disabled(busy)
             Text(message)
-            Text(delegate.error)
             Text(service.lastError?.localizedDescription ?? "No service error")
             Text("Shared zones: \(service.cache.count)")
             ForEach(Array(service.cache.keys), id: \.self) { key in
@@ -56,8 +56,6 @@ struct FamilyLab: View {
                     Text("\(row.date) \(row.status.rawValue) \(row.durationSeconds)s")
                 }
             }
-        }.sheet(isPresented: $sheet, onDismiss: { delegate.controller = nil }) {
-            if let controller = delegate.controller { ShareSheet(controller: controller) }
         }
     }
 
@@ -80,7 +78,7 @@ struct FamilyLab: View {
         return (db, person)
     }
 
-    private func publish(_ partial: Bool) async throws {
+    private func publish(_ partial: Bool, _ target: Recipient) async throws {
         let db = try fixture()
         defer { withExtendedLifetime(db.container) {} }
         let row = WorkoutSession(person: db.person)
@@ -89,22 +87,8 @@ struct FamilyLab: View {
         row.endedAt = .now
         row.endReason = partial ? .stopped : .completed
         row.activeSeconds = partial ? 360 : 1080
-        try await service.approve(row)
+        try await service.approve(row, for: target)
     }
 }
 
-private final class ShareDelegate: NSObject, ObservableObject, UICloudSharingControllerDelegate {
-    @Published var error = ""
-    var controller: UICloudSharingController?
-    func itemTitle(for csc: UICloudSharingController) -> String? { "Synthetic exercise" }
-    func cloudSharingController(_ csc: UICloudSharingController, failedToSaveShareWithError error: Error) {
-        self.error = error.localizedDescription
-    }
-}
-
-private struct ShareSheet: UIViewControllerRepresentable {
-    let controller: UICloudSharingController
-    func makeUIViewController(context: Context) -> UICloudSharingController { controller }
-    func updateUIViewController(_ controller: UICloudSharingController, context: Context) {}
-}
 #endif

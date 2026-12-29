@@ -4,19 +4,23 @@ import SwiftUI
 struct ConsentView: View {
     let request: ShareRequest
     let board: MemberBoard
-    let decide: (Bool) -> Void
+    let decide: (Set<UUID>?) -> Void
+    @State private var selected = Set<UUID>()
 
     private var one: Bool { request.audience.count == 1 }
 
     var body: some View {
         Page(background: .porcelain) { height in
-            // iPhone SE: every promise must be readable before "同意", without scrolling.
             let small = height < 520
             VStack(alignment: .leading, spacing: 0) {
                 Text(one ? "\(request.names)想看您\n练习的情况" : "家里 \(request.audience.count) 个人\n想看您练习的情况").type(small ? 34 : 38, .semibold)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader).padding(.top, small ? 0 : 16)
-                Text("同意以后，\(request.names)能知道您\(ShareConsent.summary)。").type(25, .semibold, cap: 36)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, small ? 8 : 14)
+                Text("只让您勾选的人知道您\(ShareConsent.summary)。新加入的家人也要单独同意。").type(25, .semibold, cap: 36)
+                ForEach(request.audience, id: \.id) { contact in
+                    Toggle(contact.name, isOn: Binding(get: { selected.contains(contact.id) }, set: { on in
+                        if on { selected.insert(contact.id) } else { selected.remove(contact.id) }
+                    })).type(24, .semibold)
+                }
                 Text(one ? "\(request.names)的手机上会这样显示：" : "他们的手机上会这样显示：").type(23, cap: 34)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, small ? 10 : 20)
                 VStack(spacing: small ? 10 : 16) {
@@ -38,8 +42,8 @@ struct ConsentView: View {
             }
             .foregroundStyle(Color.enamelInk)
         } footer: {
-            Button("同意") { decide(true) }.buttonStyle(.enamel())
-            Button("先不用") { decide(false) }.buttonStyle(.enamelSecond())
+            Button(selected.isEmpty ? "加入但不分享" : "只同意选中的人") { decide(selected) }.buttonStyle(.enamel())
+            Button("先不用") { decide(nil) }.buttonStyle(.enamelSecond())
         }
     }
 

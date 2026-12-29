@@ -184,9 +184,9 @@ struct RootView: View {
         do { try context.save() } catch { person.addressForm = previous; throw error }
     }
 
-    private func decide(_ request: ShareRequest, _ agreed: Bool) {
+    private func decide(_ request: ShareRequest, _ selected: Set<UUID>?) {
         guard let id = person.profileID else { return }
-        if agreed {
+        if selected != nil {
             do { try directory.join(request) } catch {
                 screen = .message("这部手机已经在一个家里了", "先不用再接。要换的话，请家里人帮忙。")
                 return
@@ -194,7 +194,9 @@ struct RootView: View {
             // The inviter's suggestion never replaces a form of address already chosen here.
             if person.addressForm.isEmpty, !request.address.isEmpty { try? setAddress(request.address) }
         }
-        ConsentLog().record(agreed ? .granted : .declined, for: request.audience, profile: id)
+        for contact in request.audience {
+            ConsentLog().record(selected?.contains(contact.id) == true ? .granted : .declined, for: [contact], profile: id)
+        }
         screen = landing
     }
 

@@ -101,7 +101,7 @@ A changed plan must never reinterpret a saved interval index.
    Disabling sync neither downloads outstanding imports nor deletes old data.
 2. **Conditional transport.** Only after clearance for the exact fields,
    use container iCloud.com.coulsonz.ParentStrength, owner private custom zone
-   ParentStrength-<profileID>, one zone-wide private CKShare per elder with
+   `ParentStrength-v3-<profileID>.<grantID>`, one private zone per viewer with
    publicPermission none. Keep SwiftData-managed zones separate. Never put
    the raw graph, membership ledger or consent receipts in the shared zone.
    No public database. Recipients enumerate sharedCloudDatabase, then consume
@@ -126,13 +126,10 @@ A changed plan must never reinterpret a saved interval index.
    Never interpret a missing row as inactivity or infer a symptom.
 5. **Audience.** Invite named accounts, read-only. Reconcile accepted,
    pending and removed participants with the ledger before each publication.
-   Everyone admitted to a zone can read its entire retained history. Show
-   the existing history before adding anyone. Require approval for that
-   history or create a separate projection. Publish only the intersection
-   of current grants. A coach may share the family feed only under identical
-   scope and explicit approval from the elder. Otherwise leave coach access
-   off until a separate zone/share with reduced records and expiry or an
-   enforcing backend exists. No coach writes or plan edits via family share.
+   Each grant starts in an empty zone. Never add another viewer to it.
+   Approve each session for its specific recipient. See the
+   [sharing design](SHARING-DESIGN.md) for migration and mutual viewing.
+   Keep coach access off until a separate projection is reviewed.
    Client-side filtering cannot enforce different permissions inside a zone.
 
 Apple documents [zone-wide access and the 100-participant share limit](https://developer.apple.com/documentation/cloudkit/ckshare)
