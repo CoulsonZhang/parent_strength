@@ -29,3 +29,7 @@ APP=design CONFIGURATION=Debug ./tools/build.sh
 Set `APP=design` on any of the three commands for the prototype. Its default build directory is `DerivedData/design`. Use separate simulators to preserve each app's data.
 
 The default signing check validates project settings, entitlements and CloudKit identifiers offline. To also verify the signature and entitlements of an exported device app, run `./tools/sign-check.sh /path/to/ParentStrength.app development` or use `production` for a distribution export. See the [owner checklist](OWNER-CHECKLIST.md) for provisioning.
+
+## TestFlight
+
+Run `./tools/archive.sh` for an unsigned device archive. Follow the [release guide](docs/TestFlight.md) for versioning, owner setup, signed export and upload.

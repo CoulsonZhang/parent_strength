@@ -1,0 +1,44 @@
+opt_out_usage
+default_platform(:ios)
+
+platform :ios do
+  desc "Archive and export a signed App Store Connect IPA locally"
+  lane :package do
+    team = ENV.fetch("TEAM_ID")
+    build = ENV.fetch("BUILD_NUMBER")
+    UI.user_error!("Invalid TEAM_ID") unless team.match?(/\A[A-Z0-9]{10}\z/)
+    UI.user_error!("Invalid BUILD_NUMBER") unless build.match?(/\A[1-9][0-9]*\z/)
+    gym(
+      project: "ParentStrength.xcodeproj",
+      scheme: "ParentStrength",
+      configuration: "Release",
+      destination: "generic/platform=iOS",
+      archive_path: "build/ParentStrength-signed.xcarchive",
+      output_directory: "build/export",
+      output_name: "ParentStrength.ipa",
+      xcargs: "-allowProvisioningUpdates DEVELOPMENT_TEAM=#{team} CURRENT_PROJECT_VERSION=#{build}",
+      export_method: "app-store-connect",
+      export_options: "Config/ExportOptions.plist",
+      export_team_id: team,
+      export_xcargs: "-allowProvisioningUpdates"
+    )
+  end
+
+  desc "Verify the exported IPA and upload it to TestFlight"
+  lane :upload do
+    ipa = File.expand_path("../build/export/ParentStrength.ipa", __dir__)
+    notes_path = File.expand_path("../build/notes.txt", __dir__)
+    UI.user_error!("Create build/notes.txt from fastlane/notes-template.txt") unless File.file?(notes_path)
+    notes = File.read(notes_path).strip
+    UI.user_error!("Fill in build/notes.txt") if notes.empty? || notes.include?("[")
+    UI.user_error!("Package the IPA first") unless File.file?(ipa)
+    sh("../tools/check-ipa.sh", ipa, ENV.fetch("BUILD_NUMBER"))
+    pilot(
+      ipa: ipa,
+      app_identifier: "com.coulsonz.ParentStrength",
+      api_key_path: ENV.fetch("ASC_API_KEY_JSON"),
+      changelog: notes,
+      distribute_external: false
+    )
+  end
+end

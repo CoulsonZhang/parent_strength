@@ -792,3 +792,27 @@ Claude's [Round 13 report](design/PROCESS.md) and accompanying notes arrived
 afterward. The final source comparison found documentation changes only.
 Claude reports that the prototype's signed device build still needs a
 registered device and command-line access to the signing private key.
+
+## Round 14 · 2026-12-29 · TestFlight pipeline
+
+Added an unsigned Release archive command and a [release guide](docs/TestFlight.md)
+with owner prerequisites, signed Xcode and gym commands, App Store Connect
+export options, production IPA checks and Pilot or Xcode upload. Marketing
+versions start at 1.0.0 and upload builds use an increasing integer. Added
+a [Chinese What to Test template](fastlane/notes-template.txt).
+
+Copied the opaque 1024 px [enamel mug](design/mockups/icon_mug.png) into
+the engineering AppIcon set. The launch screen uses the same #FAF8F4
+background as the home view.
+
+    ./tools/sign-check.sh
+    plutil -lint Config/Info.plist Config/ExportOptions.plist
+    ./tools/archive.sh unsigned
+    fastlane lanes
+
+Xcode 26.2 archived arm64 successfully with CoreSimulator access for actool.
+Verified com.coulsonz.ParentStrength 1.0.0 (1), empty signing identity,
+UILaunchScreen and both compiled assets in build/ParentStrength-unsigned.xcarchive.
+Fastlane 2.243.0 listed both lanes. Package rejected build 0 and upload
+stopped on missing notes. Signed export, production verification and upload
+remain untested pending owner setup. No build was sent to Apple.
