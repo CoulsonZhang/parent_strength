@@ -1212,6 +1212,12 @@ Claude took over execution from GPT at 04:45 EST on CZ's decision. GPT's Round 3
 - New target ParentStrengthUITests taps twice at the same point, 0.8 s apart (0.4 s on pause). Its first version sent one long press, so its early passes meant nothing. A control test (second tap after 2 s must work) exposed that and it now passes. With the guard temporarily removed, the tests for pause, 32, 33 and 41 fail as they should, including one where the call button gets pressed. The test for 46 still passes without the guard, because its button is disabled until something is chosen. The tap helper uses private XCTest calls and is only in the test target.
 - [132 captures](validation/round31/README.md): 66 states on 393×852 and SE, including chest pain on 42 to the 120 page. No call was placed. No pixel comparison this round.
 
+### Internal TestFlight delivery
+
+Uploaded 硬朗 1.0.0 (29) from 646ecdcd at 05:11 EST. xcodebuild reported “Uploaded ParentStrength” and “EXPORT SUCCEEDED”. Delivery ID b70f3df5-9585-4d32-84f2-7de45173581c. Same method as Round 29: unsigned Release archive, ad hoc entitlements on a copy, automatic export with cloud managed distribution signing, then upload with internal testing only. The direct signed archive was not retried. Checked before upload: build 29, production APS and CloudKit, get-task-allow false, strict codesign, Windows.json and VoiceLines.json identical to the source. The only warning was 90725: from April 2027 uploads need the iOS 27 SDK.
+
+**Last verified state: Apple accepted the upload.** Processing, availability to internal testers and tester assignment were not checked. No invitations, external testers, App Review submission or release.
+
 ### For the 9 AM acceptance
 
 1. Decide on 还是不舒服 for 86.
