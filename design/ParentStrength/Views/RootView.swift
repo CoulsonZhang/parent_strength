@@ -33,6 +33,7 @@ struct RootView: View {
     @State private var screen: Screen
     @State private var launched = false
     @State private var workout: WorkoutController?
+    @State private var retryScreening: (() -> Void)?
     @State private var screeningSaveFailed = false
     /// The age answer given on the way into this workout, shown once more so a wrong tap can be fixed.
     @State private var ageAnswer: String?
@@ -56,9 +57,7 @@ struct RootView: View {
             .id(screen.key)
             .transition(.opacity)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: screen.key)
-            .alert("没能保存回答，请重试", isPresented: $screeningSaveFailed) {
-                Button("好的") {}
-            }
+            .saveRecovery($screeningSaveFailed, retry: { retryScreening?() }, home: { retryScreening = nil; screen = .home })
             .onAppear(perform: launch)
             .onChange(of: scenePhase) { _, phase in phaseChanged(phase) }
     }
@@ -77,7 +76,7 @@ struct RootView: View {
         case .settings:
             SettingsView(person: person, role: role, showsSharing: !directory.joined.isEmpty, watching: watching, back: { screen = .home },
                          pickCompanion: { screen = .pick }, editAddress: { screen = .address },
-                         openSharing: { screen = .sharing }, editAge: { screen = .age(fromSettings: true) }, editRole: { screen = .role })
+                         openSharing: { screen = .sharing }, openFamily: { screen = .family }, editAge: { screen = .age(fromSettings: true) }, editRole: { screen = .role })
         case .role:
             RoleView(current: role, back: { screen = .settings }) { changeRole($0) }
         case .address:
@@ -164,21 +163,31 @@ struct RootView: View {
         case let .unwell(duringWorkout):
             StopAndRestView(duringWorkout: duringWorkout, back: duringWorkout ? nil : showBody) { screen = .home }
         case .review:
-            MessagePage(title: "上次练习时不舒服", text: "还不舒服就先休息。练之前，请先问过医生。") {
-                Button("已经好了，医生说可以练") { symptomsResolved = true; showBody() }.buttonStyle(.second()).padding(.bottom, 8)
-                Button("今天休息") { screen = .home }.buttonStyle(.main(.enamel))
+            if MVP.healthScreening {
+                WindowPage(id:85,who:person.companion.rawValue) { key in
+                    if key == "医生说可以练" { symptomsResolved = true; showBody() }
+                    else { screen = .home }
+                }
+            } else {
+                // The mandatory post-red-flag safeguard survives the hidden screening flow.
+                WindowPage(id:65,who:person.companion.rawValue) { key in
+                    if key.hasPrefix("没有") { symptomsResolved = true; showBody() }
+                    else { screen = .home }
+                }
             }
         case .previousStop:
             WindowPage(id:65,who:person.companion.rawValue) { key in
-                if key.hasPrefix("胸口") { screen = .review }
+                if key.hasPrefix("胸口") { screen = MVP.healthScreening ? .review : .home }
                 else if key.hasPrefix("没有") { symptomsResolved = true; showBody() }
                 else { screen = .home }
             }
         case let .sore(place):
-            MessagePage(title: "上次\(place)不舒服，今天还疼吗？", text: "还疼就先歇一天。一直不好，再去看医生。", back: { screen = .home }) {
-                Button("还疼，今天休息") { screen = .home }.buttonStyle(.second(height: 88, size: 30))
-                Button("不疼了，可以练") { symptomsResolved = true; showBody() }.buttonStyle(.second(height: 88, size: 30))
-            }
+            if MVP.healthScreening {
+                WindowPage(id:84,who:person.companion.rawValue,words:[1:"上次"+place+"不舒服\n今天还疼吗？"]) { key in
+                    if key == "不疼了" { symptomsResolved = true; showBody() }
+                    else { screen = .home }
+                }
+            } else { Color.clear.onAppear { screen = .home } }
         case .workout:
             if let workout { WorkoutView(workout: workout, finished: finished) }
         case .continueWorkout:
@@ -189,7 +198,7 @@ struct RootView: View {
                 }
             }
         case let .checkIn(session):
-            CheckInView(session: session) {
+            CheckInView(session: session, returnHome: { screen = .home }) {
                 if let move = session.completedSupport, !gate.allows(move) { screen = .stable(session,move) }
                 else { screen = .completed(session) }
             }
@@ -250,6 +259,7 @@ struct RootView: View {
     private func answer(_ answer: Person.Screening, _ fromSettings: Bool) {
         person.screening = answer
         // At 69 the yearly date starts when the reminder is read, not when the button is pressed.
+        retryScreening = { self.answer(answer, fromSettings) }
         guard saveAge(answer == .under69 ? .now : nil) else { return }
         if fromSettings { screen = .settings } else if answer == .needsDoctor { ageAnswer = nil; screen = .doctor } else {
             ageAnswer = "还没满 69 岁"
@@ -257,11 +267,14 @@ struct RootView: View {
         }
     }
 
-    private func stampAge() -> Bool { saveAge(.now) }
+    private func stampAge() -> Bool {
+        retryScreening = { if stampAge() { proceed() } }
+        return saveAge(.now)
+    }
 
     private func saveAge(_ date: Date?) -> Bool {
         person.screenedAt = date
-        do { try context.save(); return true } catch {
+        do { try context.save(); retryScreening = nil; return true } catch {
             context.rollback()
             screeningSaveFailed = true
             return false
@@ -276,7 +289,7 @@ struct RootView: View {
     /// Asked before anyone moves a chair. Only red flags lead to the doctor page.
     private func checkLastTime() {
         switch symptomsResolved ? .fine : person.lastTime {
-        case .review: screen = .review
+        case .review: screen = MVP.healthScreening ? .review : .previousStop
         case .previousStop: screen = .previousStop
         case let .sore(place):
             if MVP.healthScreening { screen = .sore(place) } else { symptomsResolved = true; showBody() }
@@ -297,9 +310,7 @@ struct RootView: View {
 
     private func say(_ line: CoachScript.Line) {
         guard !WorkoutSpeech.muted else { return }
-        // Without a Chinese voice, a tone still marks each change.
-        if AVSpeechSynthesisVoice(language: "zh-CN") == nil { AudioServicesPlaySystemSound(1013) }
-        speech.speak(.line(line.text, line.priority))
+        speech.speak(.line(line.text, line.priority), id: line.id)
     }
 
     private func makeController() -> WorkoutController {
@@ -354,6 +365,7 @@ struct RootView: View {
             } else {
                 screen = .home
             }
+        case .unsaved: screen = landing
         case .nothingRecorded: screen = .message("没关系，下次再来", "")
         case .discomfort: screen = .unwell(duringWorkout: true)
         case let .expired(recorded):
@@ -402,23 +414,19 @@ struct RootView: View {
 struct VideoView: View {
     let back: () -> Void
     @Environment(\.openURL) private var openURL
-    @State private var offline = false
+    @State private var offline: Bool = {
+        #if DEBUG
+        if Demo.name == "offlineVideo" { return true }
+        #endif
+        return false
+    }()
 
     var body: some View {
-        if offline {
-            MessagePage(title: "现在没有网，看不了视频", text: "练的时候不用网，可以照常练。") {
-                Button("好的", action: back).buttonStyle(.main(.enamel))
-            }
-        } else {
-            MessagePage(title: "要打开哔哩哔哩看视频", text: "看完点屏幕左上角的“‹ 返回”，就能回到这里。") {
-                Button("不看了", action: back).buttonStyle(.second()).padding(.bottom, 8)
-                Button("打开视频") {
-                    Task {
-                        if await Self.isOffline() { offline = true; return }
-                        openURL(URL(string: "https://www.bilibili.com/video/BV1JigWzGEjA")!)
-                    }
-                }
-                .buttonStyle(.main(.enamel))
+        WindowPage(id:offline ? 88 : 89) { key in
+            guard key == "打开视频" else { return back() }
+            Task {
+                if await Self.isOffline() { offline = true; return }
+                openURL(URL(string: "https://www.bilibili.com/video/BV1JigWzGEjA")!)
             }
         }
     }

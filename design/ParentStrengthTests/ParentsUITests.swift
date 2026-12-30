@@ -48,6 +48,50 @@ final class ParentsUITests: XCTestCase {
         XCTAssertEqual(workout.stage,.paused)
     }
 
+    func testStopChoiceDuringPreviewAndLastStretchIsReversible() {
+        let workout = controller(at:291)
+        XCTAssertEqual(workout.timer.change,.watch)
+        workout.pause()
+        workout.askToEnd()
+        workout.stopChoice(skip:true)
+        XCTAssertEqual(workout.stage,.paused)
+        XCTAssertEqual(workout.timer.skippedExercises.last?.exerciseID,"wallPush")
+        workout.undoSkip()
+        XCTAssertEqual(workout.timer.change,.watch)
+        workout.resume()
+        workout.advance(by:.seconds(5))
+        workout.advance(by:.seconds(770))
+        XCTAssertEqual(workout.timer.smallMoveIndex,3)
+        workout.pause()
+        workout.askToEnd()
+        workout.stopChoice(skip:true)
+        XCTAssertNil(workout.outcome)
+        XCTAssertTrue(workout.canUndo)
+        workout.undoSkip()
+        XCTAssertEqual(workout.timer.visibleCountdown,30)
+        workout.askToEnd()
+        workout.stopChoice(skip:true)
+        workout.resume()
+        guard case .checkIn = workout.outcome else { return XCTFail("final skip did not finish") }
+    }
+
+    func testUnconfirmedTrialInterruptedDuringSecondBalance() throws {
+        for version in [4,5] {
+            let base = try WorkoutPlan.practice(.weekThree,alternate:false,version:version).compose(stage:.weekThree)
+            let trial = base.replacingBalance(.toeTaps)
+            let index = try XCTUnwrap(trial.balanceIndex)
+            var timer = WorkoutTimer(intervals:trial.intervals)
+            timer.start()
+            timer.advance(by:.seconds(trial.intervals.prefix(index).reduce(3){$0+$1.seconds}))
+            let progress = WorkoutProgress(timer:timer.snapshot,startedAt:.now,savedAt:.now,program:trial,profileID:person.profileID)
+            let workout = WorkoutController(person:person,context:store.mainContext,defaults:defaults,say:{ _ in },hush:{})
+            XCTAssertTrue(workout.restore(progress))
+            XCTAssertEqual(workout.program,base)
+            XCTAssertEqual(workout.timer.index,index+1)
+            XCTAssertEqual(workout.stage,.paused)
+        }
+    }
+
     func testMVPStartAndResumeWithoutAge() throws {
         XCTAssertFalse(MVP.healthScreening)
         let workout = WorkoutController(person: person, context: store.mainContext, defaults: defaults,
@@ -64,9 +108,9 @@ final class ParentsUITests: XCTestCase {
     func testWindowPoseAndMountain() throws {
         var timer = WorkoutTimer(intervals: try person.nextProgram().intervals)
         timer.start()
-        timer.advance(by: .seconds(224))
+        timer.advance(by: .seconds(189))
         XCTAssertEqual(timer.mountain, 0)
-        timer.advance(by: .seconds(62))
+        timer.advance(by: .seconds(57))
         XCTAssertEqual(timer.pose(reduced: false), "stand_4")
         XCTAssertEqual(timer.pose(reduced: true), "stand_8")
         timer.advance(by: .seconds(1))
@@ -78,13 +122,13 @@ final class ParentsUITests: XCTestCase {
         timer.skip()
         XCTAssertEqual(timer.mountain, height)
         let snapshot = timer.snapshot
-        timer.advance(by: .seconds(20))
+        timer.advance(by: .seconds(21))
         XCTAssertGreaterThan(timer.mountain, height)
         XCTAssertTrue(timer.restore(snapshot, as: .running))
         XCTAssertEqual(timer.mountain, height)
-        timer.advance(by: .seconds(15))
+        timer.advance(by: .seconds(20))
         timer.restEarly()
-        timer.advance(by: .seconds(45))
+        timer.advance(by: .seconds(35))
         XCTAssertEqual(timer.mountain, height, accuracy: 0.00001)
     }
 
@@ -97,7 +141,7 @@ final class ParentsUITests: XCTestCase {
             timer.advance(by: .milliseconds(100))
         }
         XCTAssertEqual(timer.mountain, 1, accuracy: 0.00001)
-        XCTAssertEqual(names.count, 163)
+        XCTAssertEqual(names.count, 164)
         for name in names.union(["room", "view", "today"]) {
             XCTAssertNotNil(UIImage(named: "window_" + name), name)
         }
@@ -139,7 +183,7 @@ final class ParentsUITests: XCTestCase {
     }
 
     func testRestAndRestoreAtRowSwitch() throws {
-        let workout = controller(at: 400)
+        let workout = controller(at: 370)
         XCTAssertEqual(workout.timer.visibleCountdown, 25)
         workout.restEarly()
         workout.pause()
@@ -158,7 +202,7 @@ final class ParentsUITests: XCTestCase {
         resumed.resume()
         resumed.advance(by: .seconds(5))
         resumed.advance(by: .seconds(5))
-        XCTAssertEqual(spoken.last, "1，拉")
+        XCTAssertEqual(spoken.last, "第一次")
         XCTAssertEqual(resumed.timer.visibleCountdown, 30)
         XCTAssertEqual(PlayerScene(resumed.timer).side, "左边")
         XCTAssertNil(resumed.timer.restUntil)
@@ -170,7 +214,7 @@ final class ParentsUITests: XCTestCase {
     func testCustomAddressAndActiveDuration() throws {
         person.addressForm = "  Alex "
         let workout = controller(at: 240)
-        XCTAssertTrue(spoken.first?.hasPrefix("Alex\u{ff0c}") == true)
+        XCTAssertEqual(spoken.first,VoiceScript.lines["ready.1"])
         workout.pause()
         workout.advance(by: .seconds(20))
         let resumed = WorkoutController(person: person, context: store.mainContext, defaults: defaults,
@@ -188,12 +232,13 @@ final class ParentsUITests: XCTestCase {
         let workout = controller(at: 1080)
         XCTAssertEqual(spoken.first?.hasPrefix("\u{54b1}\u{4eec}\u{5f00}\u{59cb}\u{4e86}\u{3002}"), true)
         XCTAssertEqual(spoken.last, CoachScript.finish.text)
-        XCTAssertEqual(spoken.filter { $0 == "1，起" }.count, 2)
-        XCTAssertEqual(spoken.filter { $0 == "5，拉" }.count, 4)
-        XCTAssertEqual(spoken.filter { $0 == "放稳哑铃，再换左边。" }.count, 2)
-        XCTAssertEqual(spoken.filter { $0 == "三、二、一。" }.count, 12)
-        XCTAssertTrue(spoken.contains("慢慢收好。下一个，推墙俯卧撑。面对墙，双手扶墙。"))
-        XCTAssertTrue(spoken.contains { $0.hasPrefix("热身做完了。第一个动作，前后脚站") })
+        XCTAssertEqual(spoken.filter { $0 == "第一次" }.count, 12)
+        XCTAssertEqual(spoken.filter { $0 == "最后一次" }.count, 12)
+        XCTAssertEqual(spoken.filter { $0 == VoiceScript.lines["row.switch"] }.count, 2)
+        XCTAssertEqual(spoken.filter { $0 == "一" }.count, 12)
+        XCTAssertEqual(spoken.filter { $0 == "先看，别跟。" }.count, 12)
+        XCTAssertTrue(spoken.contains("下一个，推墙。"))
+        XCTAssertTrue(spoken.contains("下一个，前后脚站。"))
         guard case .checkIn = workout.outcome else { return XCTFail("no check-in") }
         XCTAssertEqual(workout.session?.activeSeconds, 1080)
         XCTAssertEqual(workout.session?.endReason, .completed)
@@ -220,14 +265,14 @@ final class ParentsUITests: XCTestCase {
     }
 
     func testOnlyRoundOneCounts() {
-        let early = controller(at: 200)
+        let early = controller(at: 189)
         early.pause()
         early.askToEnd()
         early.endEarly()
         guard case .nothingRecorded = early.outcome else { return XCTFail("recorded too early") }
         XCTAssertTrue(sessions.isEmpty)
 
-        let counted = controller(at: 226)
+        let counted = controller(at: 191)
         counted.pause()
         counted.askIfUnwell()
         counted.reportDiscomfort()
@@ -237,7 +282,7 @@ final class ParentsUITests: XCTestCase {
     }
 
     func testSkipCanBeUndoneFromTheStart() {
-        let workout = controller(at: 300)
+        let workout = controller(at: 260)
         workout.skip()
         XCTAssertTrue(workout.canUndo)
         XCTAssertEqual(workout.session?.skippedExercises.count, 1)
@@ -252,7 +297,7 @@ final class ParentsUITests: XCTestCase {
     }
 
     func testSmallMoveSkipStaysInsideWarmup() {
-        let workout = controller(at: 70)
+        let workout = controller(at: 30)
         workout.skip()
         XCTAssertEqual(workout.timer.current?.phase, .warmup)
         XCTAssertEqual(workout.timer.placeName, "手指上移")
@@ -277,7 +322,7 @@ final class ParentsUITests: XCTestCase {
     }
 
     func testRelaunchContinuesSameSessionAndExpires() throws {
-        let first = controller(at: 240)
+        let first = controller(at: 200)
         first.pause(.left)
         let progress = try XCTUnwrap(WorkoutProgress.load(from: defaults))
         let second = WorkoutController(person: person, context: store.mainContext, defaults: defaults,
@@ -370,7 +415,7 @@ final class ParentsUITests: XCTestCase {
     }
 
     func testSkipOnThePauseScreenStaysPausedAndCanBeTakenBack() {
-        let workout = controller(at: 300)
+        let workout = controller(at: 260)
         workout.pause()
         workout.skip()
         XCTAssertEqual(workout.stage, .paused)
@@ -383,7 +428,7 @@ final class ParentsUITests: XCTestCase {
         XCTAssertEqual(workout.session?.skippedExercises.count, 0)
         workout.resume()
         workout.advance(by: .seconds(5))
-        XCTAssertEqual(spoken.last, "1，起", "the voice starts from one, like the screen")
+        XCTAssertEqual(spoken.last, "第一次", "the voice starts from one, like the screen")
         XCTAssertEqual(PlayerScene(workout.timer).rep, 1)
         workout.pause()
         workout.skip()
@@ -392,7 +437,7 @@ final class ParentsUITests: XCTestCase {
     }
 
     func testWarmupSkipWhilePaused() {
-        let workout = controller(at: 70)
+        let workout = controller(at: 30)
         workout.pause()
         workout.skip()
         XCTAssertEqual(workout.stage, .paused)
@@ -504,7 +549,7 @@ extension ParentsUITests {
     }
 
     func testEarlyRestWaitsForManualResume() throws {
-        let workout = controller(at: 225)
+        let workout = controller(at: 190)
         workout.pause()
         workout.restEarly()
         XCTAssertTrue(workout.session?.restedEarly == true)

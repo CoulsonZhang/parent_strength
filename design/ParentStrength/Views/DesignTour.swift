@@ -34,17 +34,45 @@ struct DesignTour: View {
         func train(_ file: String, _ cue: String, _ number: Int, _ pose: String? = nil, _ demo: String = "workout", _ taps: [String] = []) -> Step {
             Step(file: file, demo: demo, taps: taps, moment: (cue, number, pose))
         }
+        func at(_ file:String, _ seconds:Int, _ taps:[String] = [], demo:String = "workout") -> Step {
+            Step(file:file,demo:demo,options:["demoAt":String(seconds)],taps:taps)
+        }
         return [
+            Step(file:"94_live",demo:"familyExpired"),
+            Step(file:"95_live",demo:"familyOffline"),
+            Step(file:"91_live",demo:"wrongCode"),
+            Step(file:"88_live",demo:"offlineVideo"),
+            Step(file:"92_live",demo:"elderFamily",options:today),
+            Step(file:"93_live",demo:"home",taps:["设置","家里人"]),
+            Step(file:"87_second_failure",demo:"retry",taps:["再点一次"]),
+            Step(file:"86_live",demo:"checkin",taps:["正好","下一步","有","头晕","下一步"]),
+            Step(file:"89_live",demo:"video"),
+            Step(file:"31f_end",demo:"workout",options:["demoAt":"311"],taps:["暂停","不练了","今天都不练了"]),
+            at("18b_tandem_breaths",196),
+            at("18c_switch",207),
+            at("18d_left",216),
+            at("20b_first_watch",22),
+            at("21a_finish",281),
+            at("21b_breathe",285),
+            Step(file:"21c_watch",demo:"workout",options:["demoAt":"290"],moment:("下一个：推墙",10,"push_6")),
+            at("21d_ready",297),
+            at("21e_row_setup",344),
+            at("21f_putdown",431),
+            at("21g_cooldown",952),
+            at("31b_stop_choice",311,["暂停","不练了"]),
+            at("31d_undo",311,["暂停","不练了","只是这个动作","退回去，还是做吧"]),
+            at("31e_resume",311,["暂停","接着练"]),
+            at("37b_stretch_breaths",973),
             Step(file: "01_first_launch", demo: "setup"),
             Step(file: "02_volume", demo: "setup", taps: ["没听见"]),
             Step(file: "03_identity", demo: "setup", taps: ["听得见"]),
             Step(file: "04_character_pick", demo: "setup", taps: ["听得见", elder]),
             Step(file: "10_home", demo: "home"),
             Step(file: "11_prepare_things", demo: "home", taps: ["开始练"]),
-            train("12_get_ready", "坐好，马上开始", 48),
+            train("12_get_ready", "坐好，马上开始", 14),
             Step(file: "13_home_after", demo: "after"),
             train("20_warmup", "原地踏步", 23, "marchStep_left_8"),
-            train("21_change", "坐到椅子上", 12),
+            at("21_change",235),
             train("22_chair_stand", "慢慢坐下", 3, "stand_4"),
             train("23_wall_push", "慢慢靠近", 2, "push_6"),
             train("24_row", "右手往后拉", 4, "row_7"),
@@ -54,7 +82,7 @@ struct DesignTour: View {
             train("28_rest", "坐下歇一歇", 30),
             train("29_low_volume", "站起来", 4, "stand_7", "low"),
             train("30_pause", "慢慢靠近", 2, nil, "workout", ["暂停"]),
-            train("31_pause_skipped", "慢慢靠近", 2, nil, "workout", ["暂停", "这个不做了"]),
+            train("31_pause_skipped", "慢慢靠近", 2, nil, "workout", ["暂停", "不练了", "只是这个动作"]),
             train("32_unwell", "慢慢靠近", 2, nil, "workout", ["暂停", "身体不舒服"]),
             train("33_unwell_rest", "慢慢靠近", 2, nil, "workout", ["暂停", "身体不舒服", "不练了，歇着"]),
             Step(file: "40_checkin_1", demo: "checkin", taps: ["正好"]),
@@ -84,18 +112,24 @@ struct DesignTour: View {
             Step(file: "81_companion_after", demo: "stable"),
             Step(file: "82_table_length", demo: "gate2", taps: ["有人陪着"]),
             Step(file: "83_companion_settings", demo: "support", taps: ["要人陪的动作"])
-        ]
+        ] + (84...95).map { Step(file:"\($0)_window",demo:"window\($0)") }
     }()
 
     /// The mockups' family: 妈妈 trained today, 爸爸 on Sunday, 外婆 shares nothing.
     static func fill(_ directory: FamilyDirectory, _ person: Person) {
         directory.requester = "张敏"
         let elders = FamilyFixture.elders
-        if ["family", "familyDetail"].contains(Demo.name) {
+        if ["family", "familyDetail", "familyOffline"].contains(Demo.name) {
             directory.save(elders[0]); directory.save(elders[1])
             var silent = elders[2]
             (silent.owner, silent.profileID) = (nil, nil)
             directory.save(silent)
+        }
+        if Demo.name == "elderFamily" {
+            var partner = elders[1]
+            partner.relation = "老伴"
+            directory.save(partner)
+            directory.save(FamilyMember(name:"小敏",relation:"",role:.family,joined:true))
         }
         if Demo.name == "sharing" {
             directory.save(FamilyMember(name: "张敏", relation: "", role: .family, joined: true))
@@ -117,7 +151,13 @@ struct DesignTour: View {
     var body: some View {
         ZStack {
             Color.white
-            if index >= 0, let container = containers.last { PhoneView().modelContainer(container).id(index) }
+            if index >= 0, let container = containers.last {
+                if Demo.name == "retry" {
+                    RetryPage(retry:{},home:{}).id(index)
+                } else if let name = Demo.name, name.hasPrefix("window"), let id = Int(name.dropFirst(6)) {
+                    WindowPage(id:id,disabled:id == 91 ? ["接上"] : []) { _ in }.id(index)
+                } else { PhoneView().modelContainer(container).id(index) }
+            }
         }
         .ignoresSafeArea()
         .task { await run() }
@@ -130,7 +170,7 @@ struct DesignTour: View {
         let only = UserDefaults.standard.string(forKey: "only")?.split(separator: ",").map(String.init)
         let screen = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first }.first
         for (i, step) in Self.steps.enumerated() where only == nil || only!.contains(where: step.file.hasPrefix) {
-            guard let window = screen, !(window.bounds.height < 700 && (70...74).contains(Int(step.file.prefix(2))!)) else { continue }
+            guard let window = screen else { continue }
             Demo.step = step
             guard let container = Demo.container() else { continue }
             UserDefaults.standard.set(Int(step.options["demoReminder"] ?? "0"), forKey: "reminderHour")

@@ -1,0 +1,8348 @@
+{
+ "84_sore": {
+  "pro": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_84_sore_pro_0",
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 430,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 152.9,
+     "y": 123.59,
+     "w": 174.39,
+     "h": 290.39,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 332.88,
+     "y": 249.71,
+     "w": 157.26,
+     "h": 164.27,
+     "X": 520.0
+    },
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 77,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 437,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 64,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 6,
+     "x": 20,
+     "y": 616,
+     "w": 353,
+     "h": 92,
+     "fill": "#FFFEFA",
+     "radius": 28.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "还疼，今天歇着",
+     "style": "b2"
+    },
+    {
+     "z": 8,
+     "x": 20,
+     "y": 722,
+     "w": 353,
+     "h": 92,
+     "fill": "#FFFEFA",
+     "radius": 28.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "不疼了",
+     "style": "b2"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 74.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 64,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 74.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 98
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "上次膝盖不舒服\n今天还疼吗？",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 63.5,
+     "y": 448,
+     "w": 266.0,
+     "h": 101.0,
+     "lineHeight": "47.5",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 451,
+      "w": 353,
+      "h": 95
+     },
+     "lines": [
+      {
+       "text": "上次膝盖不舒服",
+       "x": 63.5,
+       "y": 448,
+       "w": 266,
+       "h": 53.5,
+       "baseline": 488.25
+      },
+      {
+       "text": "今天还疼吗？",
+       "x": 82.5,
+       "y": 495.5,
+       "w": 228,
+       "h": 53.5,
+       "baseline": 535.75
+      }
+     ]
+    },
+    {
+     "z": 7,
+     "text": "还疼，今天歇着",
+     "font": "PingFang SC",
+     "size": 33,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 81,
+     "y": 639,
+     "w": 231,
+     "h": 46,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 616,
+      "w": 353,
+      "h": 92
+     },
+     "lines": [
+      {
+       "text": "还疼，今天歇着",
+       "x": 81,
+       "y": 639,
+       "w": 231,
+       "h": 46,
+       "baseline": 674
+      }
+     ],
+     "inButton": "还疼，今天歇着"
+    },
+    {
+     "z": 9,
+     "text": "不疼了",
+     "font": "PingFang SC",
+     "size": 33,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 147,
+     "y": 745,
+     "w": 99,
+     "h": 46,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 722,
+      "w": 353,
+      "h": 92
+     },
+     "lines": [
+      {
+       "text": "不疼了",
+       "x": 147,
+       "y": 745,
+       "w": 99,
+       "h": 46,
+       "baseline": 780
+      }
+     ],
+     "inButton": "不疼了"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 430,
+     "what": "room",
+     "room": {
+      "s": 0.58,
+      "x0": -60,
+      "yF": 390,
+      "W": 393,
+      "H": 430
+     }
+    }
+   ]
+  },
+  "se": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_84_sore_se_0",
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 290,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 115.99,
+     "y": 56.9,
+     "w": 132.3,
+     "h": 220.3,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 252.53,
+     "y": 152.57,
+     "w": 119.3,
+     "h": 124.62,
+     "X": 520.0
+    },
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 39,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 297,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 26,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 6,
+     "x": 20,
+     "y": 491,
+     "w": 335,
+     "h": 76,
+     "fill": "#FFFEFA",
+     "radius": 28.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "还疼，今天歇着",
+     "style": "b2"
+    },
+    {
+     "z": 8,
+     "x": 20,
+     "y": 577,
+     "w": 335,
+     "h": 76,
+     "fill": "#FFFEFA",
+     "radius": 28.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "不疼了",
+     "style": "b2"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 36.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 26,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 36.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 60
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "上次膝盖不舒服\n今天还疼吗？",
+     "font": "PingFang SC",
+     "size": 32,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 75.5,
+     "y": 302.5,
+     "w": 224.0,
+     "h": 85.0,
+     "lineHeight": "40",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 305,
+      "w": 335,
+      "h": 80
+     },
+     "lines": [
+      {
+       "text": "上次膝盖不舒服",
+       "x": 75.5,
+       "y": 302.5,
+       "w": 224,
+       "h": 45,
+       "baseline": 336.5
+      },
+      {
+       "text": "今天还疼吗？",
+       "x": 91.5,
+       "y": 342.5,
+       "w": 192,
+       "h": 45,
+       "baseline": 376.5
+      }
+     ]
+    },
+    {
+     "z": 7,
+     "text": "还疼，今天歇着",
+     "font": "PingFang SC",
+     "size": 29,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 86,
+     "y": 508.75,
+     "w": 203,
+     "h": 40.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 491,
+      "w": 335,
+      "h": 76
+     },
+     "lines": [
+      {
+       "text": "还疼，今天歇着",
+       "x": 86,
+       "y": 508.75,
+       "w": 203,
+       "h": 40.5,
+       "baseline": 539.5
+      }
+     ],
+     "inButton": "还疼，今天歇着"
+    },
+    {
+     "z": 9,
+     "text": "不疼了",
+     "font": "PingFang SC",
+     "size": 29,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 144,
+     "y": 594.75,
+     "w": 87,
+     "h": 40.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 577,
+      "w": 335,
+      "h": 76
+     },
+     "lines": [
+      {
+       "text": "不疼了",
+       "x": 144,
+       "y": 594.75,
+       "w": 87,
+       "h": 40.5,
+       "baseline": 625.5
+      }
+     ],
+     "inButton": "不疼了"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 290,
+     "what": "room",
+     "room": {
+      "s": 0.44,
+      "x0": -60,
+      "yF": 259,
+      "W": 375,
+      "H": 290
+     }
+    }
+   ]
+  }
+ },
+ "85_ask_doctor": {
+  "pro": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_85_ask_doctor_pro_0",
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 430,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 152.9,
+     "y": 123.59,
+     "w": 174.39,
+     "h": 290.39,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 332.88,
+     "y": 249.71,
+     "w": 157.26,
+     "h": 164.27,
+     "X": 520.0
+    },
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 77,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 437,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 64,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 7,
+     "x": 20,
+     "y": 640,
+     "w": 353,
+     "h": 68,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "医生说可以练",
+     "style": "b2"
+    },
+    {
+     "z": 9,
+     "x": 20,
+     "y": 722,
+     "w": 353,
+     "h": 92,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "今天歇着",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 74.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 64,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 74.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 98
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "先问过医生，再接着练",
+     "font": "PingFang SC",
+     "size": 34,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 26.5,
+     "y": 448.5,
+     "w": 340.0,
+     "h": 47.5,
+     "lineHeight": "42.5",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 451,
+      "w": 353,
+      "h": 42.5
+     },
+     "lines": [
+      {
+       "text": "先问过医生，再接着练",
+       "x": 26.5,
+       "y": 448.5,
+       "w": 340,
+       "h": 47.5,
+       "baseline": 484.25
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "上次胸口痛，或者头晕过",
+     "font": "PingFang SC",
+     "size": 24,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 64.5,
+     "y": 497.5,
+     "w": 264.0,
+     "h": 33.5,
+     "lineHeight": "33.6",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 497.5,
+      "w": 353,
+      "h": 33.59
+     },
+     "lines": [
+      {
+       "text": "上次胸口痛，或者头晕过",
+       "x": 64.5,
+       "y": 497.5,
+       "w": 264,
+       "h": 33.5,
+       "baseline": 522.75
+      }
+     ]
+    },
+    {
+     "z": 8,
+     "text": "医生说可以练",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 118.5,
+     "y": 655.75,
+     "w": 156.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 640,
+      "w": 353,
+      "h": 68
+     },
+     "lines": [
+      {
+       "text": "医生说可以练",
+       "x": 118.5,
+       "y": 655.75,
+       "w": 156,
+       "h": 36.5,
+       "baseline": 683.5
+      }
+     ],
+     "inButton": "医生说可以练"
+    },
+    {
+     "z": 10,
+     "text": "今天歇着",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 120.5,
+     "y": 741.25,
+     "w": 152.0,
+     "h": 53.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 722,
+      "w": 353,
+      "h": 92
+     },
+     "lines": [
+      {
+       "text": "今天歇着",
+       "x": 120.5,
+       "y": 741.25,
+       "w": 152,
+       "h": 53.5,
+       "baseline": 781.5
+      }
+     ],
+     "inButton": "今天歇着"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 430,
+     "what": "room",
+     "room": {
+      "s": 0.58,
+      "x0": -60,
+      "yF": 390,
+      "W": 393,
+      "H": 430
+     }
+    }
+   ]
+  },
+  "se": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_85_ask_doctor_se_0",
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 290,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 115.99,
+     "y": 56.9,
+     "w": 132.3,
+     "h": 220.3,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 252.53,
+     "y": 152.57,
+     "w": 119.3,
+     "h": 124.62,
+     "X": 520.0
+    },
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 39,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 297,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 26,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 7,
+     "x": 20,
+     "y": 505,
+     "w": 335,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "医生说可以练",
+     "style": "b2"
+    },
+    {
+     "z": 9,
+     "x": 20,
+     "y": 575,
+     "w": 335,
+     "h": 78,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "今天歇着",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 36.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 26,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 36.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 60
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "先问过医生，再接着练",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 37.5,
+     "y": 302.5,
+     "w": 300.0,
+     "h": 42.0,
+     "lineHeight": "37.5",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 305,
+      "w": 335,
+      "h": 37.5
+     },
+     "lines": [
+      {
+       "text": "先问过医生，再接着练",
+       "x": 37.5,
+       "y": 302.5,
+       "w": 300,
+       "h": 42,
+       "baseline": 334.5
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "上次胸口痛，或者头晕过",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 66.5,
+     "y": 346,
+     "w": 242.0,
+     "h": 31,
+     "lineHeight": "30.8",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 346.5,
+      "w": 335,
+      "h": 30.8
+     },
+     "lines": [
+      {
+       "text": "上次胸口痛，或者头晕过",
+       "x": 66.5,
+       "y": 346,
+       "w": 242,
+       "h": 31,
+       "baseline": 369.5
+      }
+     ]
+    },
+    {
+     "z": 8,
+     "text": "医生说可以练",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 109.5,
+     "y": 516.75,
+     "w": 156.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 505,
+      "w": 335,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "医生说可以练",
+       "x": 109.5,
+       "y": 516.75,
+       "w": 156,
+       "h": 36.5,
+       "baseline": 544.5
+      }
+     ],
+     "inButton": "医生说可以练"
+    },
+    {
+     "z": 10,
+     "text": "今天歇着",
+     "font": "PingFang SC",
+     "size": 34,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 119.5,
+     "y": 590.25,
+     "w": 136.0,
+     "h": 47.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 575,
+      "w": 335,
+      "h": 78
+     },
+     "lines": [
+      {
+       "text": "今天歇着",
+       "x": 119.5,
+       "y": 590.25,
+       "w": 136,
+       "h": 47.5,
+       "baseline": 626
+      }
+     ],
+     "inButton": "今天歇着"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 290,
+     "what": "room",
+     "room": {
+      "s": 0.44,
+      "x0": -60,
+      "yF": 259,
+      "W": 375,
+      "H": 290
+     }
+    }
+   ]
+  }
+ },
+ "86_dizzy": {
+  "pro": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_86_dizzy_pro_0",
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 470,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 152.9,
+     "y": 163.59,
+     "w": 174.39,
+     "h": 290.39,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 332.88,
+     "y": 289.71,
+     "w": 157.26,
+     "h": 164.27,
+     "X": 520.0
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 477,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 4,
+     "x": 20,
+     "y": 714,
+     "w": 353,
+     "h": 100,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "知道了",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 2,
+     "text": "先坐着，别急着走",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 44.5,
+     "y": 488,
+     "w": 304.0,
+     "h": 53.5,
+     "lineHeight": "47.5",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 491,
+      "w": 353,
+      "h": 47.5
+     },
+     "lines": [
+      {
+       "text": "先坐着，别急着走",
+       "x": 44.5,
+       "y": 488,
+       "w": 304,
+       "h": 53.5,
+       "baseline": 528.25
+      }
+     ]
+    },
+    {
+     "z": 3,
+     "text": "一直晕，告诉家里人\n去看医生",
+     "font": "PingFang SC",
+     "size": 24,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 88.5,
+     "y": 542.5,
+     "w": 216.0,
+     "h": 67.09,
+     "lineHeight": "33.6",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 542.5,
+      "w": 353,
+      "h": 67.19
+     },
+     "lines": [
+      {
+       "text": "一直晕，告诉家里人",
+       "x": 88.5,
+       "y": 542.5,
+       "w": 216,
+       "h": 33.5,
+       "baseline": 567.75
+      },
+      {
+       "text": "去看医生",
+       "x": 148.5,
+       "y": 576.09,
+       "w": 96,
+       "h": 33.5,
+       "baseline": 601.34
+      }
+     ]
+    },
+    {
+     "z": 5,
+     "text": "知道了",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 139.5,
+     "y": 737.25,
+     "w": 114.0,
+     "h": 53.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 714,
+      "w": 353,
+      "h": 100
+     },
+     "lines": [
+      {
+       "text": "知道了",
+       "x": 139.5,
+       "y": 737.25,
+       "w": 114,
+       "h": 53.5,
+       "baseline": 777.5
+      }
+     ],
+     "inButton": "知道了"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 470,
+     "what": "room",
+     "room": {
+      "s": 0.58,
+      "x0": -60,
+      "yF": 430,
+      "W": 393,
+      "H": 470
+     }
+    }
+   ]
+  },
+  "se": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_86_dizzy_se_0",
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 330,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 115.99,
+     "y": 96.9,
+     "w": 132.3,
+     "h": 220.3,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 252.53,
+     "y": 192.57,
+     "w": 119.3,
+     "h": 124.62,
+     "X": 520.0
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 337,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 4,
+     "x": 20,
+     "y": 569,
+     "w": 335,
+     "h": 84,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "知道了",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 2,
+     "text": "先坐着，别急着走",
+     "font": "PingFang SC",
+     "size": 32,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 59.5,
+     "y": 342.5,
+     "w": 256.0,
+     "h": 45.0,
+     "lineHeight": "40",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 345,
+      "w": 335,
+      "h": 40
+     },
+     "lines": [
+      {
+       "text": "先坐着，别急着走",
+       "x": 59.5,
+       "y": 342.5,
+       "w": 256,
+       "h": 45,
+       "baseline": 376.5
+      }
+     ]
+    },
+    {
+     "z": 3,
+     "text": "一直晕，告诉家里人\n去看医生",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 88.5,
+     "y": 388.5,
+     "w": 198.0,
+     "h": 61.8,
+     "lineHeight": "30.8",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 389,
+      "w": 335,
+      "h": 61.59
+     },
+     "lines": [
+      {
+       "text": "一直晕，告诉家里人",
+       "x": 88.5,
+       "y": 388.5,
+       "w": 198,
+       "h": 31,
+       "baseline": 412
+      },
+      {
+       "text": "去看医生",
+       "x": 143.5,
+       "y": 419.3,
+       "w": 88,
+       "h": 31,
+       "baseline": 442.8
+      }
+     ]
+    },
+    {
+     "z": 5,
+     "text": "知道了",
+     "font": "PingFang SC",
+     "size": 34,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 136.5,
+     "y": 587.25,
+     "w": 102.0,
+     "h": 47.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 569,
+      "w": 335,
+      "h": 84
+     },
+     "lines": [
+      {
+       "text": "知道了",
+       "x": 136.5,
+       "y": 587.25,
+       "w": 102,
+       "h": 47.5,
+       "baseline": 623
+      }
+     ],
+     "inButton": "知道了"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 330,
+     "what": "room",
+     "room": {
+      "s": 0.44,
+      "x0": -60,
+      "yF": 299,
+      "W": 375,
+      "H": 330
+     }
+    }
+   ]
+  }
+ },
+ "87_save_failed": {
+  "pro": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_87_save_failed_pro_0",
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 470,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 152.9,
+     "y": 163.59,
+     "w": 174.39,
+     "h": 290.39,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 332.88,
+     "y": 289.71,
+     "w": 157.26,
+     "h": 164.27,
+     "X": 520.0
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 477,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 4,
+     "x": 20,
+     "y": 714,
+     "w": 353,
+     "h": 100,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "再点一次",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 2,
+     "text": "还没记好",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 120.5,
+     "y": 488,
+     "w": 152.0,
+     "h": 53.5,
+     "lineHeight": "47.5",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 491,
+      "w": 353,
+      "h": 47.5
+     },
+     "lines": [
+      {
+       "text": "还没记好",
+       "x": 120.5,
+       "y": 488,
+       "w": 152,
+       "h": 53.5,
+       "baseline": 528.25
+      }
+     ]
+    },
+    {
+     "z": 3,
+     "text": "先别关，再点一次就行",
+     "font": "PingFang SC",
+     "size": 24,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 76.5,
+     "y": 542.5,
+     "w": 240.0,
+     "h": 33.5,
+     "lineHeight": "33.6",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 542.5,
+      "w": 353,
+      "h": 33.59
+     },
+     "lines": [
+      {
+       "text": "先别关，再点一次就行",
+       "x": 76.5,
+       "y": 542.5,
+       "w": 240,
+       "h": 33.5,
+       "baseline": 567.75
+      }
+     ]
+    },
+    {
+     "z": 5,
+     "text": "再点一次",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 120.5,
+     "y": 737.25,
+     "w": 152.0,
+     "h": 53.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 714,
+      "w": 353,
+      "h": 100
+     },
+     "lines": [
+      {
+       "text": "再点一次",
+       "x": 120.5,
+       "y": 737.25,
+       "w": 152,
+       "h": 53.5,
+       "baseline": 777.5
+      }
+     ],
+     "inButton": "再点一次"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 470,
+     "what": "room",
+     "room": {
+      "s": 0.58,
+      "x0": -60,
+      "yF": 430,
+      "W": 393,
+      "H": 470
+     }
+    }
+   ]
+  },
+  "se": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_87_save_failed_se_0",
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 330,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 115.99,
+     "y": 96.9,
+     "w": 132.3,
+     "h": 220.3,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 252.53,
+     "y": 192.57,
+     "w": 119.3,
+     "h": 124.62,
+     "X": 520.0
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 337,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 4,
+     "x": 20,
+     "y": 569,
+     "w": 335,
+     "h": 84,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "再点一次",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 2,
+     "text": "还没记好",
+     "font": "PingFang SC",
+     "size": 32,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 123.5,
+     "y": 342.5,
+     "w": 128.0,
+     "h": 45.0,
+     "lineHeight": "40",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 345,
+      "w": 335,
+      "h": 40
+     },
+     "lines": [
+      {
+       "text": "还没记好",
+       "x": 123.5,
+       "y": 342.5,
+       "w": 128,
+       "h": 45,
+       "baseline": 376.5
+      }
+     ]
+    },
+    {
+     "z": 3,
+     "text": "先别关，再点一次就行",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 77.5,
+     "y": 388.5,
+     "w": 220.0,
+     "h": 31.0,
+     "lineHeight": "30.8",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 389,
+      "w": 335,
+      "h": 30.8
+     },
+     "lines": [
+      {
+       "text": "先别关，再点一次就行",
+       "x": 77.5,
+       "y": 388.5,
+       "w": 220,
+       "h": 31,
+       "baseline": 412
+      }
+     ]
+    },
+    {
+     "z": 5,
+     "text": "再点一次",
+     "font": "PingFang SC",
+     "size": 34,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 119.5,
+     "y": 587.25,
+     "w": 136.0,
+     "h": 47.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 569,
+      "w": 335,
+      "h": 84
+     },
+     "lines": [
+      {
+       "text": "再点一次",
+       "x": 119.5,
+       "y": 587.25,
+       "w": 136,
+       "h": 47.5,
+       "baseline": 623
+      }
+     ],
+     "inButton": "再点一次"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 330,
+     "what": "room",
+     "room": {
+      "s": 0.44,
+      "x0": -60,
+      "yF": 299,
+      "W": 375,
+      "H": 330
+     }
+    }
+   ]
+  }
+ },
+ "88_no_network": {
+  "pro": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_88_no_network_pro_0",
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 470,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 152.9,
+     "y": 163.59,
+     "w": 174.39,
+     "h": 290.39,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 332.88,
+     "y": 289.71,
+     "w": 157.26,
+     "h": 164.27,
+     "X": 520.0
+    },
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 77,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 477,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 64,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 7,
+     "x": 20,
+     "y": 714,
+     "w": 353,
+     "h": 100,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "好的",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 74.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 64,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 74.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 98
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "现在没有网",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 101.5,
+     "y": 488,
+     "w": 190.0,
+     "h": 53.5,
+     "lineHeight": "47.5",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 491,
+      "w": 353,
+      "h": 47.5
+     },
+     "lines": [
+      {
+       "text": "现在没有网",
+       "x": 101.5,
+       "y": 488,
+       "w": 190,
+       "h": 53.5,
+       "baseline": 528.25
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "练习不用网，照常练",
+     "font": "PingFang SC",
+     "size": 24,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 88.5,
+     "y": 542.5,
+     "w": 216.0,
+     "h": 33.5,
+     "lineHeight": "33.6",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 542.5,
+      "w": 353,
+      "h": 33.59
+     },
+     "lines": [
+      {
+       "text": "练习不用网，照常练",
+       "x": 88.5,
+       "y": 542.5,
+       "w": 216,
+       "h": 33.5,
+       "baseline": 567.75
+      }
+     ]
+    },
+    {
+     "z": 8,
+     "text": "好的",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 158.5,
+     "y": 737.25,
+     "w": 76.0,
+     "h": 53.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 714,
+      "w": 353,
+      "h": 100
+     },
+     "lines": [
+      {
+       "text": "好的",
+       "x": 158.5,
+       "y": 737.25,
+       "w": 76,
+       "h": 53.5,
+       "baseline": 777.5
+      }
+     ],
+     "inButton": "好的"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 470,
+     "what": "room",
+     "room": {
+      "s": 0.58,
+      "x0": -60,
+      "yF": 430,
+      "W": 393,
+      "H": 470
+     }
+    }
+   ]
+  },
+  "se": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_88_no_network_se_0",
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 330,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 115.99,
+     "y": 96.9,
+     "w": 132.3,
+     "h": 220.3,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 252.53,
+     "y": 192.57,
+     "w": 119.3,
+     "h": 124.62,
+     "X": 520.0
+    },
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 39,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 337,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 26,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 7,
+     "x": 20,
+     "y": 569,
+     "w": 335,
+     "h": 84,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "好的",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 36.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 26,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 36.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 60
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "现在没有网",
+     "font": "PingFang SC",
+     "size": 32,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 107.5,
+     "y": 342.5,
+     "w": 160.0,
+     "h": 45.0,
+     "lineHeight": "40",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 345,
+      "w": 335,
+      "h": 40
+     },
+     "lines": [
+      {
+       "text": "现在没有网",
+       "x": 107.5,
+       "y": 342.5,
+       "w": 160,
+       "h": 45,
+       "baseline": 376.5
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "练习不用网，照常练",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 88.5,
+     "y": 388.5,
+     "w": 198.0,
+     "h": 31.0,
+     "lineHeight": "30.8",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 389,
+      "w": 335,
+      "h": 30.8
+     },
+     "lines": [
+      {
+       "text": "练习不用网，照常练",
+       "x": 88.5,
+       "y": 388.5,
+       "w": 198,
+       "h": 31,
+       "baseline": 412
+      }
+     ]
+    },
+    {
+     "z": 8,
+     "text": "好的",
+     "font": "PingFang SC",
+     "size": 34,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 153.5,
+     "y": 587.25,
+     "w": 68.0,
+     "h": 47.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 569,
+      "w": 335,
+      "h": 84
+     },
+     "lines": [
+      {
+       "text": "好的",
+       "x": 153.5,
+       "y": 587.25,
+       "w": 68,
+       "h": 47.5,
+       "baseline": 623
+      }
+     ],
+     "inButton": "好的"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 330,
+     "what": "room",
+     "room": {
+      "s": 0.44,
+      "x0": -60,
+      "yF": 299,
+      "W": 375,
+      "H": 330
+     }
+    }
+   ]
+  }
+ },
+ "89_video": {
+  "pro": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_89_video_pro_0",
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 400,
+     "z": 1
+    },
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 77,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 407,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 64,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 7,
+     "x": 20,
+     "y": 640,
+     "w": 353,
+     "h": 68,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "不看了",
+     "style": "b2"
+    },
+    {
+     "z": 9,
+     "x": 20,
+     "y": 722,
+     "w": 353,
+     "h": 92,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "打开视频",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 74.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 64,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 74.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 98
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "去哔哩哔哩看视频",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 44.5,
+     "y": 418,
+     "w": 304.0,
+     "h": 53.5,
+     "lineHeight": "47.5",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 421,
+      "w": 353,
+      "h": 47.5
+     },
+     "lines": [
+      {
+       "text": "去哔哩哔哩看视频",
+       "x": 44.5,
+       "y": 418,
+       "w": 304,
+       "h": 53.5,
+       "baseline": 458.25
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "看完点左上角的“返回”\n就回到这里",
+     "font": "PingFang SC",
+     "size": 24,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 75.61,
+     "y": 472.5,
+     "w": 241.78,
+     "h": 67.09,
+     "lineHeight": "33.6",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 472.5,
+      "w": 353,
+      "h": 67.19
+     },
+     "lines": [
+      {
+       "text": "看完点左上角的“返回”",
+       "x": 75.61,
+       "y": 472.5,
+       "w": 241.78,
+       "h": 33.5,
+       "baseline": 497.75
+      },
+      {
+       "text": "就回到这里",
+       "x": 136.5,
+       "y": 506.09,
+       "w": 120,
+       "h": 33.5,
+       "baseline": 531.34
+      }
+     ]
+    },
+    {
+     "z": 8,
+     "text": "不看了",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 157.5,
+     "y": 655.75,
+     "w": 78.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 640,
+      "w": 353,
+      "h": 68
+     },
+     "lines": [
+      {
+       "text": "不看了",
+       "x": 157.5,
+       "y": 655.75,
+       "w": 78,
+       "h": 36.5,
+       "baseline": 683.5
+      }
+     ],
+     "inButton": "不看了"
+    },
+    {
+     "z": 10,
+     "text": "打开视频",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 120.5,
+     "y": 741.25,
+     "w": 152.0,
+     "h": 53.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 722,
+      "w": 353,
+      "h": 92
+     },
+     "lines": [
+      {
+       "text": "打开视频",
+       "x": 120.5,
+       "y": 741.25,
+       "w": 152,
+       "h": 53.5,
+       "baseline": 781.5
+      }
+     ],
+     "inButton": "打开视频"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 400,
+     "what": "scenery"
+    }
+   ]
+  },
+  "se": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_89_video_se_0",
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 270,
+     "z": 1
+    },
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 39,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 277,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 26,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 7,
+     "x": 20,
+     "y": 505,
+     "w": 335,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "不看了",
+     "style": "b2"
+    },
+    {
+     "z": 9,
+     "x": 20,
+     "y": 575,
+     "w": 335,
+     "h": 78,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "打开视频",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 36.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 26,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 36.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 60
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "去哔哩哔哩看视频",
+     "font": "PingFang SC",
+     "size": 32,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 59.5,
+     "y": 282.5,
+     "w": 256.0,
+     "h": 45.0,
+     "lineHeight": "40",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 285,
+      "w": 335,
+      "h": 40
+     },
+     "lines": [
+      {
+       "text": "去哔哩哔哩看视频",
+       "x": 59.5,
+       "y": 282.5,
+       "w": 256,
+       "h": 45,
+       "baseline": 316.5
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "看完点左上角的“返回”\n就回到这里",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 76.68,
+     "y": 328.5,
+     "w": 221.63,
+     "h": 61.8,
+     "lineHeight": "30.8",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 329,
+      "w": 335,
+      "h": 61.59
+     },
+     "lines": [
+      {
+       "text": "看完点左上角的“返回”",
+       "x": 76.68,
+       "y": 328.5,
+       "w": 221.63,
+       "h": 31,
+       "baseline": 352
+      },
+      {
+       "text": "就回到这里",
+       "x": 132.5,
+       "y": 359.3,
+       "w": 110,
+       "h": 31,
+       "baseline": 382.8
+      }
+     ]
+    },
+    {
+     "z": 8,
+     "text": "不看了",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 148.5,
+     "y": 516.75,
+     "w": 78.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 505,
+      "w": 335,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "不看了",
+       "x": 148.5,
+       "y": 516.75,
+       "w": 78,
+       "h": 36.5,
+       "baseline": 544.5
+      }
+     ],
+     "inButton": "不看了"
+    },
+    {
+     "z": 10,
+     "text": "打开视频",
+     "font": "PingFang SC",
+     "size": 34,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 119.5,
+     "y": 590.25,
+     "w": 136.0,
+     "h": 47.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 575,
+      "w": 335,
+      "h": 78
+     },
+     "lines": [
+      {
+       "text": "打开视频",
+       "x": 119.5,
+       "y": 590.25,
+       "w": 136,
+       "h": 47.5,
+       "baseline": 626
+      }
+     ],
+     "inButton": "打开视频"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 270,
+     "what": "scenery"
+    }
+   ]
+  }
+ },
+ "90_cannot_open": {
+  "pro": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_90_cannot_open_pro_0",
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 470,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_shadow_chair",
+     "x": 150.57,
+     "y": 443.86,
+     "w": 116.78,
+     "h": 10.12,
+     "X": 300.0
+    },
+    {
+     "z": 1,
+     "name": "prop_chair",
+     "x": 164.58,
+     "y": 224.32,
+     "w": 105.88,
+     "h": 222.66,
+     "X": 230.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 332.88,
+     "y": 289.71,
+     "w": 157.26,
+     "h": 164.27,
+     "X": 520.0
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 477,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 4,
+     "x": 20,
+     "y": 714,
+     "w": 353,
+     "h": 100,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "再试一次",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 2,
+     "text": "记录暂时打不开",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 63.5,
+     "y": 488,
+     "w": 266.0,
+     "h": 53.5,
+     "lineHeight": "47.5",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 491,
+      "w": 353,
+      "h": 47.5
+     },
+     "lines": [
+      {
+       "text": "记录暂时打不开",
+       "x": 63.5,
+       "y": 488,
+       "w": 266,
+       "h": 53.5,
+       "baseline": 528.25
+      }
+     ]
+    },
+    {
+     "z": 3,
+     "text": "再试一次\n还不行，请家里人看看",
+     "font": "PingFang SC",
+     "size": 24,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 76.5,
+     "y": 542.5,
+     "w": 240.0,
+     "h": 67.09,
+     "lineHeight": "33.6",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 542.5,
+      "w": 353,
+      "h": 67.19
+     },
+     "lines": [
+      {
+       "text": "再试一次",
+       "x": 148.5,
+       "y": 542.5,
+       "w": 96,
+       "h": 33.5,
+       "baseline": 567.75
+      },
+      {
+       "text": "还不行，请家里人看看",
+       "x": 76.5,
+       "y": 576.09,
+       "w": 240,
+       "h": 33.5,
+       "baseline": 601.34
+      }
+     ]
+    },
+    {
+     "z": 5,
+     "text": "再试一次",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 120.5,
+     "y": 737.25,
+     "w": 152.0,
+     "h": 53.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 714,
+      "w": 353,
+      "h": 100
+     },
+     "lines": [
+      {
+       "text": "再试一次",
+       "x": 120.5,
+       "y": 737.25,
+       "w": 152,
+       "h": 53.5,
+       "baseline": 777.5
+      }
+     ],
+     "inButton": "再试一次"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 470,
+     "what": "room",
+     "room": {
+      "s": 0.58,
+      "x0": -60,
+      "yF": 430,
+      "W": 393,
+      "H": 470
+     }
+    }
+   ]
+  },
+  "se": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_90_cannot_open_se_0",
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 330,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_shadow_chair",
+     "x": 114.22,
+     "y": 309.51,
+     "w": 88.59,
+     "h": 7.68,
+     "X": 300.0
+    },
+    {
+     "z": 1,
+     "name": "prop_chair",
+     "x": 124.85,
+     "y": 142.96,
+     "w": 80.32,
+     "h": 168.91,
+     "X": 230.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 252.53,
+     "y": 192.57,
+     "w": 119.3,
+     "h": 124.62,
+     "X": 520.0
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 337,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 4,
+     "x": 20,
+     "y": 569,
+     "w": 335,
+     "h": 84,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "再试一次",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 2,
+     "text": "记录暂时打不开",
+     "font": "PingFang SC",
+     "size": 32,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 75.5,
+     "y": 342.5,
+     "w": 224.0,
+     "h": 45.0,
+     "lineHeight": "40",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 345,
+      "w": 335,
+      "h": 40
+     },
+     "lines": [
+      {
+       "text": "记录暂时打不开",
+       "x": 75.5,
+       "y": 342.5,
+       "w": 224,
+       "h": 45,
+       "baseline": 376.5
+      }
+     ]
+    },
+    {
+     "z": 3,
+     "text": "再试一次\n还不行，请家里人看看",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 77.5,
+     "y": 388.5,
+     "w": 220.0,
+     "h": 61.8,
+     "lineHeight": "30.8",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 389,
+      "w": 335,
+      "h": 61.59
+     },
+     "lines": [
+      {
+       "text": "再试一次",
+       "x": 143.5,
+       "y": 388.5,
+       "w": 88,
+       "h": 31,
+       "baseline": 412
+      },
+      {
+       "text": "还不行，请家里人看看",
+       "x": 77.5,
+       "y": 419.3,
+       "w": 220,
+       "h": 31,
+       "baseline": 442.8
+      }
+     ]
+    },
+    {
+     "z": 5,
+     "text": "再试一次",
+     "font": "PingFang SC",
+     "size": 34,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 119.5,
+     "y": 587.25,
+     "w": 136.0,
+     "h": 47.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 569,
+      "w": 335,
+      "h": 84
+     },
+     "lines": [
+      {
+       "text": "再试一次",
+       "x": 119.5,
+       "y": 587.25,
+       "w": 136,
+       "h": 47.5,
+       "baseline": 623
+      }
+     ],
+     "inButton": "再试一次"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 330,
+     "what": "room",
+     "room": {
+      "s": 0.44,
+      "x0": -60,
+      "yF": 299,
+      "W": 375,
+      "H": 330
+     }
+    }
+   ]
+  }
+ },
+ "91_wrong_code": {
+  "pro": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 77,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 193,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 64,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 7,
+     "x": 20,
+     "y": 293.9,
+     "w": 50,
+     "h": 64,
+     "fill": "#FFFEFA",
+     "radius": 14.0,
+     "border": {
+      "width": 3,
+      "colour": "#76859A"
+     }
+    },
+    {
+     "z": 8,
+     "x": 80.6,
+     "y": 293.9,
+     "w": 50,
+     "h": 64,
+     "fill": "#FFFEFA",
+     "radius": 14.0,
+     "border": {
+      "width": 3,
+      "colour": "#76859A"
+     }
+    },
+    {
+     "z": 9,
+     "x": 141.2,
+     "y": 293.9,
+     "w": 50,
+     "h": 64,
+     "fill": "#FFFEFA",
+     "radius": 14.0,
+     "border": {
+      "width": 3,
+      "colour": "#76859A"
+     }
+    },
+    {
+     "z": 10,
+     "x": 201.8,
+     "y": 293.9,
+     "w": 50,
+     "h": 64,
+     "fill": "#FFFEFA",
+     "radius": 14.0,
+     "border": {
+      "width": 3,
+      "colour": "#76859A"
+     }
+    },
+    {
+     "z": 11,
+     "x": 262.4,
+     "y": 293.9,
+     "w": 50,
+     "h": 64,
+     "fill": "#FFFEFA",
+     "radius": 14.0,
+     "border": {
+      "width": 3,
+      "colour": "#76859A"
+     }
+    },
+    {
+     "z": 12,
+     "x": 323,
+     "y": 293.9,
+     "w": 50,
+     "h": 64,
+     "fill": "#FFFEFA",
+     "radius": 14.0,
+     "border": {
+      "width": 3,
+      "colour": "#76859A"
+     }
+    },
+    {
+     "z": 13,
+     "x": 20,
+     "y": 371.9,
+     "w": 111,
+     "h": 66,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "1",
+     "style": "own"
+    },
+    {
+     "z": 15,
+     "x": 141,
+     "y": 371.9,
+     "w": 111,
+     "h": 66,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "2",
+     "style": "own"
+    },
+    {
+     "z": 17,
+     "x": 262,
+     "y": 371.9,
+     "w": 111,
+     "h": 66,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "3",
+     "style": "own"
+    },
+    {
+     "z": 19,
+     "x": 20,
+     "y": 447.9,
+     "w": 111,
+     "h": 66,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "4",
+     "style": "own"
+    },
+    {
+     "z": 21,
+     "x": 141,
+     "y": 447.9,
+     "w": 111,
+     "h": 66,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "5",
+     "style": "own"
+    },
+    {
+     "z": 23,
+     "x": 262,
+     "y": 447.9,
+     "w": 111,
+     "h": 66,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "6",
+     "style": "own"
+    },
+    {
+     "z": 25,
+     "x": 20,
+     "y": 523.9,
+     "w": 111,
+     "h": 66,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "7",
+     "style": "own"
+    },
+    {
+     "z": 27,
+     "x": 141,
+     "y": 523.9,
+     "w": 111,
+     "h": 66,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "8",
+     "style": "own"
+    },
+    {
+     "z": 29,
+     "x": 262,
+     "y": 523.9,
+     "w": 111,
+     "h": 66,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "9",
+     "style": "own"
+    },
+    {
+     "z": 31,
+     "x": 141,
+     "y": 599.9,
+     "w": 111,
+     "h": 66,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "0",
+     "style": "own"
+    },
+    {
+     "z": 33,
+     "x": 262,
+     "y": 599.9,
+     "w": 111,
+     "h": 66,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "删除",
+     "style": "own"
+    },
+    {
+     "z": 35,
+     "x": 20,
+     "y": 730,
+     "w": 353,
+     "h": 84,
+     "fill": "#D9DDDC",
+     "radius": 26.0,
+     "button": "接上",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 74.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 64,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 74.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 98
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "数字不对，或者过期了",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#9B1C1C",
+     "x": 46.5,
+     "y": 204.5,
+     "w": 300.0,
+     "h": 42.0,
+     "lineHeight": "37.5",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 207,
+      "w": 353,
+      "h": 37.5
+     },
+     "lines": [
+      {
+       "text": "数字不对，或者过期了",
+       "x": 46.5,
+       "y": 204.5,
+       "w": 300,
+       "h": 42,
+       "baseline": 236.5
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "请家里人换一个新的，再输一次",
+     "font": "PingFang SC",
+     "size": 21,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 49.5,
+     "y": 250,
+     "w": 294.0,
+     "h": 29.5,
+     "lineHeight": "29.4",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 250.5,
+      "w": 353,
+      "h": 29.4
+     },
+     "lines": [
+      {
+       "text": "请家里人换一个新的，再输一次",
+       "x": 49.5,
+       "y": 250,
+       "w": 294,
+       "h": 29.5,
+       "baseline": 272.25
+      }
+     ]
+    },
+    {
+     "z": 14,
+     "text": "1",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 69.34,
+     "y": 383.9,
+     "w": 12.3,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 371.9,
+      "w": 111,
+      "h": 66
+     },
+     "lines": [
+      {
+       "text": "1",
+       "x": 69.34,
+       "y": 383.9,
+       "w": 12.3,
+       "h": 42,
+       "baseline": 415.9
+      }
+     ],
+     "inButton": "1"
+    },
+    {
+     "z": 16,
+     "text": "2",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 187.5,
+     "y": 383.9,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 141,
+      "y": 371.9,
+      "w": 111,
+      "h": 66
+     },
+     "lines": [
+      {
+       "text": "2",
+       "x": 187.5,
+       "y": 383.9,
+       "w": 18,
+       "h": 42,
+       "baseline": 415.9
+      }
+     ],
+     "inButton": "2"
+    },
+    {
+     "z": 18,
+     "text": "3",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 308.5,
+     "y": 383.9,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 262,
+      "y": 371.9,
+      "w": 111,
+      "h": 66
+     },
+     "lines": [
+      {
+       "text": "3",
+       "x": 308.5,
+       "y": 383.9,
+       "w": 18,
+       "h": 42,
+       "baseline": 415.9
+      }
+     ],
+     "inButton": "3"
+    },
+    {
+     "z": 20,
+     "text": "4",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 66.5,
+     "y": 459.9,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 447.9,
+      "w": 111,
+      "h": 66
+     },
+     "lines": [
+      {
+       "text": "4",
+       "x": 66.5,
+       "y": 459.9,
+       "w": 18,
+       "h": 42,
+       "baseline": 491.9
+      }
+     ],
+     "inButton": "4"
+    },
+    {
+     "z": 22,
+     "text": "5",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 187.5,
+     "y": 459.9,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 141,
+      "y": 447.9,
+      "w": 111,
+      "h": 66
+     },
+     "lines": [
+      {
+       "text": "5",
+       "x": 187.5,
+       "y": 459.9,
+       "w": 18,
+       "h": 42,
+       "baseline": 491.9
+      }
+     ],
+     "inButton": "5"
+    },
+    {
+     "z": 24,
+     "text": "6",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 308.5,
+     "y": 459.9,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 262,
+      "y": 447.9,
+      "w": 111,
+      "h": 66
+     },
+     "lines": [
+      {
+       "text": "6",
+       "x": 308.5,
+       "y": 459.9,
+       "w": 18,
+       "h": 42,
+       "baseline": 491.9
+      }
+     ],
+     "inButton": "6"
+    },
+    {
+     "z": 26,
+     "text": "7",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 67.2,
+     "y": 535.9,
+     "w": 16.59,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 523.9,
+      "w": 111,
+      "h": 66
+     },
+     "lines": [
+      {
+       "text": "7",
+       "x": 67.2,
+       "y": 535.9,
+       "w": 16.59,
+       "h": 42,
+       "baseline": 567.9
+      }
+     ],
+     "inButton": "7"
+    },
+    {
+     "z": 28,
+     "text": "8",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 187.5,
+     "y": 535.9,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 141,
+      "y": 523.9,
+      "w": 111,
+      "h": 66
+     },
+     "lines": [
+      {
+       "text": "8",
+       "x": 187.5,
+       "y": 535.9,
+       "w": 18,
+       "h": 42,
+       "baseline": 567.9
+      }
+     ],
+     "inButton": "8"
+    },
+    {
+     "z": 30,
+     "text": "9",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 308.5,
+     "y": 535.9,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 262,
+      "y": 523.9,
+      "w": 111,
+      "h": 66
+     },
+     "lines": [
+      {
+       "text": "9",
+       "x": 308.5,
+       "y": 535.9,
+       "w": 18,
+       "h": 42,
+       "baseline": 567.9
+      }
+     ],
+     "inButton": "9"
+    },
+    {
+     "z": 32,
+     "text": "0",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 187.5,
+     "y": 611.9,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 141,
+      "y": 599.9,
+      "w": 111,
+      "h": 66
+     },
+     "lines": [
+      {
+       "text": "0",
+       "x": 187.5,
+       "y": 611.9,
+       "w": 18,
+       "h": 42,
+       "baseline": 643.9
+      }
+     ],
+     "inButton": "0"
+    },
+    {
+     "z": 34,
+     "text": "删除",
+     "font": "PingFang SC",
+     "size": 23,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 294.5,
+     "y": 616.65,
+     "w": 46.0,
+     "h": 32.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 262,
+      "y": 599.9,
+      "w": 111,
+      "h": 66
+     },
+     "lines": [
+      {
+       "text": "删除",
+       "x": 294.5,
+       "y": 616.65,
+       "w": 46,
+       "h": 32.5,
+       "baseline": 640.9
+      }
+     ],
+     "inButton": "删除"
+    },
+    {
+     "z": 36,
+     "text": "接上",
+     "font": "PingFang SC",
+     "size": 34,
+     "weight": 600,
+     "colour": "#48566B",
+     "x": 162.5,
+     "y": 748.25,
+     "w": 68.0,
+     "h": 47.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 730,
+      "w": 353,
+      "h": 84
+     },
+     "lines": [
+      {
+       "text": "接上",
+       "x": 162.5,
+       "y": 748.25,
+       "w": 68,
+       "h": 47.5,
+       "baseline": 784
+      }
+     ],
+     "inButton": "接上"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 186,
+     "what": "scenery"
+    }
+   ]
+  },
+  "se": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 39,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 91,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 26,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 7,
+     "x": 20,
+     "y": 174.15,
+     "w": 46,
+     "h": 58,
+     "fill": "#FFFEFA",
+     "radius": 14.0,
+     "border": {
+      "width": 3,
+      "colour": "#76859A"
+     }
+    },
+    {
+     "z": 8,
+     "x": 77.8,
+     "y": 174.15,
+     "w": 46,
+     "h": 58,
+     "fill": "#FFFEFA",
+     "radius": 14.0,
+     "border": {
+      "width": 3,
+      "colour": "#76859A"
+     }
+    },
+    {
+     "z": 9,
+     "x": 135.6,
+     "y": 174.15,
+     "w": 46,
+     "h": 58,
+     "fill": "#FFFEFA",
+     "radius": 14.0,
+     "border": {
+      "width": 3,
+      "colour": "#76859A"
+     }
+    },
+    {
+     "z": 10,
+     "x": 193.4,
+     "y": 174.15,
+     "w": 46,
+     "h": 58,
+     "fill": "#FFFEFA",
+     "radius": 14.0,
+     "border": {
+      "width": 3,
+      "colour": "#76859A"
+     }
+    },
+    {
+     "z": 11,
+     "x": 251.2,
+     "y": 174.15,
+     "w": 46,
+     "h": 58,
+     "fill": "#FFFEFA",
+     "radius": 14.0,
+     "border": {
+      "width": 3,
+      "colour": "#76859A"
+     }
+    },
+    {
+     "z": 12,
+     "x": 309,
+     "y": 174.15,
+     "w": 46,
+     "h": 58,
+     "fill": "#FFFEFA",
+     "radius": 14.0,
+     "border": {
+      "width": 3,
+      "colour": "#76859A"
+     }
+    },
+    {
+     "z": 13,
+     "x": 20,
+     "y": 242.15,
+     "w": 106.33,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "1",
+     "style": "own"
+    },
+    {
+     "z": 15,
+     "x": 134.33,
+     "y": 242.15,
+     "w": 106.34,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "2",
+     "style": "own"
+    },
+    {
+     "z": 17,
+     "x": 248.66,
+     "y": 242.15,
+     "w": 106.34,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "3",
+     "style": "own"
+    },
+    {
+     "z": 19,
+     "x": 20,
+     "y": 310.15,
+     "w": 106.33,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "4",
+     "style": "own"
+    },
+    {
+     "z": 21,
+     "x": 134.33,
+     "y": 310.15,
+     "w": 106.34,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "5",
+     "style": "own"
+    },
+    {
+     "z": 23,
+     "x": 248.66,
+     "y": 310.15,
+     "w": 106.34,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "6",
+     "style": "own"
+    },
+    {
+     "z": 25,
+     "x": 20,
+     "y": 378.15,
+     "w": 106.33,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "7",
+     "style": "own"
+    },
+    {
+     "z": 27,
+     "x": 134.33,
+     "y": 378.15,
+     "w": 106.34,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "8",
+     "style": "own"
+    },
+    {
+     "z": 29,
+     "x": 248.66,
+     "y": 378.15,
+     "w": 106.34,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "9",
+     "style": "own"
+    },
+    {
+     "z": 31,
+     "x": 134.33,
+     "y": 446.15,
+     "w": 106.34,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "0",
+     "style": "own"
+    },
+    {
+     "z": 33,
+     "x": 248.66,
+     "y": 446.15,
+     "w": 106.34,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#76859A"
+     },
+     "button": "删除",
+     "style": "own"
+    },
+    {
+     "z": 35,
+     "x": 20,
+     "y": 577,
+     "w": 335,
+     "h": 76,
+     "fill": "#D9DDDC",
+     "radius": 26.0,
+     "button": "接上",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 36.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 26,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 36.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 60
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "数字不对，或者过期了",
+     "font": "PingFang SC",
+     "size": 27,
+     "weight": 600,
+     "colour": "#9B1C1C",
+     "x": 52.5,
+     "y": 97,
+     "w": 270.0,
+     "h": 37.5,
+     "lineHeight": "33.75",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 99,
+      "w": 335,
+      "h": 33.75
+     },
+     "lines": [
+      {
+       "text": "数字不对，或者过期了",
+       "x": 52.5,
+       "y": 97,
+       "w": 270,
+       "h": 37.5,
+       "baseline": 125.75
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "请家里人换一个新的，再输一次",
+     "font": "PingFang SC",
+     "size": 21,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 40.5,
+     "y": 134.25,
+     "w": 294.0,
+     "h": 29.5,
+     "lineHeight": "29.4",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 134.75,
+      "w": 335,
+      "h": 29.4
+     },
+     "lines": [
+      {
+       "text": "请家里人换一个新的，再输一次",
+       "x": 40.5,
+       "y": 134.25,
+       "w": 294,
+       "h": 29.5,
+       "baseline": 156.5
+      }
+     ]
+    },
+    {
+     "z": 14,
+     "text": "1",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 67.01,
+     "y": 251.15,
+     "w": 12.3,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 242.15,
+      "w": 106.33,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "1",
+       "x": 67.01,
+       "y": 251.15,
+       "w": 12.3,
+       "h": 42,
+       "baseline": 283.15
+      }
+     ],
+     "inButton": "1"
+    },
+    {
+     "z": 16,
+     "text": "2",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 178.49,
+     "y": 251.15,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 134.33,
+      "y": 242.15,
+      "w": 106.34,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "2",
+       "x": 178.49,
+       "y": 251.15,
+       "w": 18,
+       "h": 42,
+       "baseline": 283.15
+      }
+     ],
+     "inButton": "2"
+    },
+    {
+     "z": 18,
+     "text": "3",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 292.83,
+     "y": 251.15,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 248.66,
+      "y": 242.15,
+      "w": 106.34,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "3",
+       "x": 292.83,
+       "y": 251.15,
+       "w": 18,
+       "h": 42,
+       "baseline": 283.15
+      }
+     ],
+     "inButton": "3"
+    },
+    {
+     "z": 20,
+     "text": "4",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 64.16,
+     "y": 319.15,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 310.15,
+      "w": 106.33,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "4",
+       "x": 64.16,
+       "y": 319.15,
+       "w": 18,
+       "h": 42,
+       "baseline": 351.15
+      }
+     ],
+     "inButton": "4"
+    },
+    {
+     "z": 22,
+     "text": "5",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 178.49,
+     "y": 319.15,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 134.33,
+      "y": 310.15,
+      "w": 106.34,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "5",
+       "x": 178.49,
+       "y": 319.15,
+       "w": 18,
+       "h": 42,
+       "baseline": 351.15
+      }
+     ],
+     "inButton": "5"
+    },
+    {
+     "z": 24,
+     "text": "6",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 292.83,
+     "y": 319.15,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 248.66,
+      "y": 310.15,
+      "w": 106.34,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "6",
+       "x": 292.83,
+       "y": 319.15,
+       "w": 18,
+       "h": 42,
+       "baseline": 351.15
+      }
+     ],
+     "inButton": "6"
+    },
+    {
+     "z": 26,
+     "text": "7",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 64.87,
+     "y": 387.15,
+     "w": 16.59,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 378.15,
+      "w": 106.33,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "7",
+       "x": 64.87,
+       "y": 387.15,
+       "w": 16.59,
+       "h": 42,
+       "baseline": 419.15
+      }
+     ],
+     "inButton": "7"
+    },
+    {
+     "z": 28,
+     "text": "8",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 178.49,
+     "y": 387.15,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 134.33,
+      "y": 378.15,
+      "w": 106.34,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "8",
+       "x": 178.49,
+       "y": 387.15,
+       "w": 18,
+       "h": 42,
+       "baseline": 419.15
+      }
+     ],
+     "inButton": "8"
+    },
+    {
+     "z": 30,
+     "text": "9",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 292.83,
+     "y": 387.15,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 248.66,
+      "y": 378.15,
+      "w": 106.34,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "9",
+       "x": 292.83,
+       "y": 387.15,
+       "w": 18,
+       "h": 42,
+       "baseline": 419.15
+      }
+     ],
+     "inButton": "9"
+    },
+    {
+     "z": 32,
+     "text": "0",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 178.49,
+     "y": 455.15,
+     "w": 18.0,
+     "h": 42.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 134.33,
+      "y": 446.15,
+      "w": 106.34,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "0",
+       "x": 178.49,
+       "y": 455.15,
+       "w": 18,
+       "h": 42,
+       "baseline": 487.15
+      }
+     ],
+     "inButton": "0"
+    },
+    {
+     "z": 34,
+     "text": "删除",
+     "font": "PingFang SC",
+     "size": 23,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 278.83,
+     "y": 459.9,
+     "w": 46.0,
+     "h": 32.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 248.66,
+      "y": 446.15,
+      "w": 106.34,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "删除",
+       "x": 278.83,
+       "y": 459.9,
+       "w": 46,
+       "h": 32.5,
+       "baseline": 484.15
+      }
+     ],
+     "inButton": "删除"
+    },
+    {
+     "z": 36,
+     "text": "接上",
+     "font": "PingFang SC",
+     "size": 34,
+     "weight": 600,
+     "colour": "#48566B",
+     "x": 153.5,
+     "y": 591.25,
+     "w": 68.0,
+     "h": 47.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 577,
+      "w": 335,
+      "h": 76
+     },
+     "lines": [
+      {
+       "text": "接上",
+       "x": 153.5,
+       "y": 591.25,
+       "w": 68,
+       "h": 47.5,
+       "baseline": 627
+      }
+     ],
+     "inButton": "接上"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 84,
+     "what": "scenery"
+    }
+   ]
+  }
+ },
+ "92_elder_family": {
+  "pro": {
+   "background": "#E3ECED",
+   "pictures": [
+    {
+     "name": "scene_92_elder_family_pro_2",
+     "x": 20,
+     "y": 545,
+     "w": 345,
+     "h": 142,
+     "z": 11
+    },
+    {
+     "name": "scene_92_elder_family_pro_1",
+     "x": 20,
+     "y": 341,
+     "w": 345,
+     "h": 142,
+     "z": 8
+    },
+    {
+     "name": "scene_92_elder_family_pro_0",
+     "x": 20,
+     "y": 137,
+     "w": 345,
+     "h": 142,
+     "z": 4
+    },
+    {
+     "z": 2,
+     "x": 32.5,
+     "y": 80,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    },
+    {
+     "z": 5,
+     "name": "seal_term_23_32",
+     "x": 37.0,
+     "y": 152.0,
+     "w": 36,
+     "h": 58
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 20,
+     "y": 67,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 14,
+     "x": 20,
+     "y": 746,
+     "w": 353,
+     "h": 68,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "谁能看我练没练",
+     "style": "b2"
+    }
+   ],
+   "texts": [
+    {
+     "z": 1,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 60.5,
+     "y": 77.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 67,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 60.5,
+       "y": 77.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 101
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 3,
+     "text": "家里人",
+     "font": "PingFang SC",
+     "size": 32,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 277,
+     "y": 70.5,
+     "w": 96,
+     "h": 45.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 277,
+      "y": 70.5,
+      "w": 96,
+      "h": 45
+     },
+     "lines": [
+      {
+       "text": "家里人",
+       "x": 277,
+       "y": 70.5,
+       "w": 96,
+       "h": 45,
+       "baseline": 104.5
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "您自己",
+     "font": "PingFang SC",
+     "size": 28,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 20,
+     "y": 288.5,
+     "w": 84,
+     "h": 39.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 288.5,
+      "w": 84,
+      "h": 39
+     },
+     "lines": [
+      {
+       "text": "您自己",
+       "x": 20,
+       "y": 288.5,
+       "w": 84,
+       "h": 39,
+       "baseline": 318
+      }
+     ]
+    },
+    {
+     "z": 7,
+     "text": "今天练过了",
+     "font": "PingFang SC",
+     "size": 21,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 268,
+     "y": 293.25,
+     "w": 105,
+     "h": 29.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 268,
+      "y": 293.25,
+      "w": 105,
+      "h": 29.5
+     },
+     "lines": [
+      {
+       "text": "今天练过了",
+       "x": 268,
+       "y": 293.25,
+       "w": 105,
+       "h": 29.5,
+       "baseline": 315.5
+      }
+     ]
+    },
+    {
+     "z": 9,
+     "text": "老伴",
+     "font": "PingFang SC",
+     "size": 28,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 20,
+     "y": 492.5,
+     "w": 56,
+     "h": 39.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 492.5,
+      "w": 56,
+      "h": 39
+     },
+     "lines": [
+      {
+       "text": "老伴",
+       "x": 20,
+       "y": 492.5,
+       "w": 56,
+       "h": 39,
+       "baseline": 522
+      }
+     ]
+    },
+    {
+     "z": 10,
+     "text": "周日练过",
+     "font": "PingFang SC",
+     "size": 21,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 289,
+     "y": 497.25,
+     "w": 84,
+     "h": 29.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 289,
+      "y": 497.25,
+      "w": 84,
+      "h": 29.5
+     },
+     "lines": [
+      {
+       "text": "周日练过",
+       "x": 289,
+       "y": 497.25,
+       "w": 84,
+       "h": 29.5,
+       "baseline": 519.5
+      }
+     ]
+    },
+    {
+     "z": 12,
+     "text": "小敏",
+     "font": "PingFang SC",
+     "size": 28,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 20,
+     "y": 696.5,
+     "w": 56,
+     "h": 39.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 696.5,
+      "w": 56,
+      "h": 39
+     },
+     "lines": [
+      {
+       "text": "小敏",
+       "x": 20,
+       "y": 696.5,
+       "w": 56,
+       "h": 39,
+       "baseline": 726
+      }
+     ]
+    },
+    {
+     "z": 13,
+     "text": "没有共享练习",
+     "font": "PingFang SC",
+     "size": 21,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 247,
+     "y": 701.25,
+     "w": 126,
+     "h": 29.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 247,
+      "y": 701.25,
+      "w": 126,
+      "h": 29.5
+     },
+     "lines": [
+      {
+       "text": "没有共享练习",
+       "x": 247,
+       "y": 701.25,
+       "w": 126,
+       "h": 29.5,
+       "baseline": 723.5
+      }
+     ]
+    },
+    {
+     "z": 15,
+     "text": "谁能看我练没练",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 105.5,
+     "y": 761.75,
+     "w": 182.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 746,
+      "w": 353,
+      "h": 68
+     },
+     "lines": [
+      {
+       "text": "谁能看我练没练",
+       "x": 105.5,
+       "y": 761.75,
+       "w": 182,
+       "h": 36.5,
+       "baseline": 789.5
+      }
+     ],
+     "inButton": "谁能看我练没练"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 4,
+     "x": 20,
+     "y": 137,
+     "w": 345,
+     "h": 142,
+     "what": "window 345x138, 4 ridges, red mountain"
+    },
+    {
+     "z": 8,
+     "x": 20,
+     "y": 341,
+     "w": 345,
+     "h": 142,
+     "what": "window 345x138, 3 ridges"
+    },
+    {
+     "z": 11,
+     "x": 20,
+     "y": 545,
+     "w": 345,
+     "h": 142,
+     "what": "window 345x138, curtain closed"
+    }
+   ]
+  },
+  "se": {
+   "background": "#E3ECED",
+   "pictures": [
+    {
+     "name": "scene_92_elder_family_se_2",
+     "x": 20,
+     "y": 382,
+     "w": 327,
+     "h": 100,
+     "z": 11
+    },
+    {
+     "name": "scene_92_elder_family_se_1",
+     "x": 20,
+     "y": 234,
+     "w": 327,
+     "h": 100,
+     "z": 8
+    },
+    {
+     "name": "scene_92_elder_family_se_0",
+     "x": 20,
+     "y": 86,
+     "w": 327,
+     "h": 100,
+     "z": 4
+    },
+    {
+     "z": 2,
+     "x": 32.5,
+     "y": 37,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    },
+    {
+     "z": 5,
+     "name": "seal_term_23_32",
+     "x": 37.0,
+     "y": 101.0,
+     "w": 36,
+     "h": 58
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 20,
+     "y": 24,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 14,
+     "x": 20,
+     "y": 593,
+     "w": 335,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "谁能看我练没练",
+     "style": "b2"
+    }
+   ],
+   "texts": [
+    {
+     "z": 1,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 60.5,
+     "y": 34.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 24,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 60.5,
+       "y": 34.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 58
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 3,
+     "text": "家里人",
+     "font": "PingFang SC",
+     "size": 28,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 271,
+     "y": 30.5,
+     "w": 84,
+     "h": 39.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 271,
+      "y": 30.5,
+      "w": 84,
+      "h": 39
+     },
+     "lines": [
+      {
+       "text": "家里人",
+       "x": 271,
+       "y": 30.5,
+       "w": 84,
+       "h": 39,
+       "baseline": 60
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "您自己",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 20,
+     "y": 191.75,
+     "w": 78,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 191.75,
+      "w": 78,
+      "h": 36.5
+     },
+     "lines": [
+      {
+       "text": "您自己",
+       "x": 20,
+       "y": 191.75,
+       "w": 78,
+       "h": 36.5,
+       "baseline": 219.5
+      }
+     ]
+    },
+    {
+     "z": 7,
+     "text": "今天练过了",
+     "font": "PingFang SC",
+     "size": 21,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 250,
+     "y": 195.25,
+     "w": 105,
+     "h": 29.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 250,
+      "y": 195.25,
+      "w": 105,
+      "h": 29.5
+     },
+     "lines": [
+      {
+       "text": "今天练过了",
+       "x": 250,
+       "y": 195.25,
+       "w": 105,
+       "h": 29.5,
+       "baseline": 217.5
+      }
+     ]
+    },
+    {
+     "z": 9,
+     "text": "老伴",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 20,
+     "y": 339.75,
+     "w": 52,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 339.75,
+      "w": 52,
+      "h": 36.5
+     },
+     "lines": [
+      {
+       "text": "老伴",
+       "x": 20,
+       "y": 339.75,
+       "w": 52,
+       "h": 36.5,
+       "baseline": 367.5
+      }
+     ]
+    },
+    {
+     "z": 10,
+     "text": "周日练过",
+     "font": "PingFang SC",
+     "size": 21,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 271,
+     "y": 343.25,
+     "w": 84,
+     "h": 29.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 271,
+      "y": 343.25,
+      "w": 84,
+      "h": 29.5
+     },
+     "lines": [
+      {
+       "text": "周日练过",
+       "x": 271,
+       "y": 343.25,
+       "w": 84,
+       "h": 29.5,
+       "baseline": 365.5
+      }
+     ]
+    },
+    {
+     "z": 12,
+     "text": "小敏",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 20,
+     "y": 487.75,
+     "w": 52,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 487.75,
+      "w": 52,
+      "h": 36.5
+     },
+     "lines": [
+      {
+       "text": "小敏",
+       "x": 20,
+       "y": 487.75,
+       "w": 52,
+       "h": 36.5,
+       "baseline": 515.5
+      }
+     ]
+    },
+    {
+     "z": 13,
+     "text": "没有共享练习",
+     "font": "PingFang SC",
+     "size": 21,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 229,
+     "y": 491.25,
+     "w": 126,
+     "h": 29.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 229,
+      "y": 491.25,
+      "w": 126,
+      "h": 29.5
+     },
+     "lines": [
+      {
+       "text": "没有共享练习",
+       "x": 229,
+       "y": 491.25,
+       "w": 126,
+       "h": 29.5,
+       "baseline": 513.5
+      }
+     ]
+    },
+    {
+     "z": 15,
+     "text": "谁能看我练没练",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 96.5,
+     "y": 604.75,
+     "w": 182.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 593,
+      "w": 335,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "谁能看我练没练",
+       "x": 96.5,
+       "y": 604.75,
+       "w": 182,
+       "h": 36.5,
+       "baseline": 632.5
+      }
+     ],
+     "inButton": "谁能看我练没练"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 4,
+     "x": 20,
+     "y": 86,
+     "w": 327,
+     "h": 100,
+     "what": "window 327x96, 4 ridges, red mountain"
+    },
+    {
+     "z": 8,
+     "x": 20,
+     "y": 234,
+     "w": 327,
+     "h": 100,
+     "what": "window 327x96, 3 ridges"
+    },
+    {
+     "z": 11,
+     "x": 20,
+     "y": 382,
+     "w": 327,
+     "h": 100,
+     "what": "window 327x96, curtain closed"
+    }
+   ]
+  }
+ },
+ "93_elder_family_empty": {
+  "pro": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_93_elder_family_empty_pro_0",
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 470,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 152.9,
+     "y": 163.59,
+     "w": 174.39,
+     "h": 290.39,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 332.88,
+     "y": 289.71,
+     "w": 157.26,
+     "h": 164.27,
+     "X": 520.0
+    },
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 77,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 477,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 64,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 7,
+     "x": 20,
+     "y": 714,
+     "w": 353,
+     "h": 100,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "接上家里人",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 74.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 64,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 74.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 98
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "接上家里人",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 101.5,
+     "y": 488,
+     "w": 190.0,
+     "h": 53.5,
+     "lineHeight": "47.5",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 491,
+      "w": 353,
+      "h": 47.5
+     },
+     "lines": [
+      {
+       "text": "接上家里人",
+       "x": 101.5,
+       "y": 488,
+       "w": 190,
+       "h": 53.5,
+       "baseline": 528.25
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "谁练过了，这里能看到",
+     "font": "PingFang SC",
+     "size": 24,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 76.5,
+     "y": 542.5,
+     "w": 240.0,
+     "h": 33.5,
+     "lineHeight": "33.6",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 542.5,
+      "w": 353,
+      "h": 33.59
+     },
+     "lines": [
+      {
+       "text": "谁练过了，这里能看到",
+       "x": 76.5,
+       "y": 542.5,
+       "w": 240,
+       "h": 33.5,
+       "baseline": 567.75
+      }
+     ]
+    },
+    {
+     "z": 8,
+     "text": "接上家里人",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 101.5,
+     "y": 737.25,
+     "w": 190.0,
+     "h": 53.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 714,
+      "w": 353,
+      "h": 100
+     },
+     "lines": [
+      {
+       "text": "接上家里人",
+       "x": 101.5,
+       "y": 737.25,
+       "w": 190,
+       "h": 53.5,
+       "baseline": 777.5
+      }
+     ],
+     "inButton": "接上家里人"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 470,
+     "what": "room",
+     "room": {
+      "s": 0.58,
+      "x0": -60,
+      "yF": 430,
+      "W": 393,
+      "H": 470
+     }
+    }
+   ]
+  },
+  "se": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_93_elder_family_empty_se_0",
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 330,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 115.99,
+     "y": 96.9,
+     "w": 132.3,
+     "h": 220.3,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 252.53,
+     "y": 192.57,
+     "w": 119.3,
+     "h": 124.62,
+     "X": 520.0
+    },
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 39,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 337,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 26,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 7,
+     "x": 20,
+     "y": 569,
+     "w": 335,
+     "h": 84,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "接上家里人",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 36.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 26,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 36.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 60
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "接上家里人",
+     "font": "PingFang SC",
+     "size": 32,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 107.5,
+     "y": 342.5,
+     "w": 160.0,
+     "h": 45.0,
+     "lineHeight": "40",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 345,
+      "w": 335,
+      "h": 40
+     },
+     "lines": [
+      {
+       "text": "接上家里人",
+       "x": 107.5,
+       "y": 342.5,
+       "w": 160,
+       "h": 45,
+       "baseline": 376.5
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "谁练过了，这里能看到",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 77.5,
+     "y": 388.5,
+     "w": 220.0,
+     "h": 31.0,
+     "lineHeight": "30.8",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 389,
+      "w": 335,
+      "h": 30.8
+     },
+     "lines": [
+      {
+       "text": "谁练过了，这里能看到",
+       "x": 77.5,
+       "y": 388.5,
+       "w": 220,
+       "h": 31,
+       "baseline": 412
+      }
+     ]
+    },
+    {
+     "z": 8,
+     "text": "接上家里人",
+     "font": "PingFang SC",
+     "size": 34,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 102.5,
+     "y": 587.25,
+     "w": 170.0,
+     "h": 47.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 569,
+      "w": 335,
+      "h": 84
+     },
+     "lines": [
+      {
+       "text": "接上家里人",
+       "x": 102.5,
+       "y": 587.25,
+       "w": 170,
+       "h": 47.5,
+       "baseline": 623
+      }
+     ],
+     "inButton": "接上家里人"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 330,
+     "what": "room",
+     "room": {
+      "s": 0.44,
+      "x0": -60,
+      "yF": 299,
+      "W": 375,
+      "H": 330
+     }
+    }
+   ]
+  }
+ },
+ "94_invite_expired": {
+  "pro": {
+   "background": "#E3ECED",
+   "pictures": [
+    {
+     "name": "scene_94_invite_expired_pro_0",
+     "x": 20,
+     "y": 141,
+     "w": 345,
+     "h": 304,
+     "z": 2
+    },
+    {
+     "z": 1,
+     "x": 13,
+     "y": 71,
+     "w": 24,
+     "h": 24,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 5,
+     "x": 20,
+     "y": 750,
+     "w": 353,
+     "h": 64,
+     "fill": "#1D3F72",
+     "radius": 20.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "换一个新的",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 0,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 19,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 40,
+     "y": 69.75,
+     "w": 38,
+     "h": 26.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 13,
+      "y": 69.75,
+      "w": 65,
+      "h": 26.5
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 40,
+       "y": 69.75,
+       "w": 38,
+       "h": 26.5,
+       "baseline": 90
+      }
+     ]
+    },
+    {
+     "z": 3,
+     "text": "这个码过期了",
+     "font": "PingFang SC",
+     "size": 32,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 100.5,
+     "y": 476.5,
+     "w": 192.0,
+     "h": 45.0,
+     "lineHeight": "40.96",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 479,
+      "w": 353,
+      "h": 40.95
+     },
+     "lines": [
+      {
+       "text": "这个码过期了",
+       "x": 100.5,
+       "y": 476.5,
+       "w": 192,
+       "h": 45,
+       "baseline": 510.5
+      }
+     ]
+    },
+    {
+     "z": 4,
+     "text": "换一个新的，再请妈妈扫",
+     "font": "PingFang SC",
+     "size": 20,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 86.5,
+     "y": 525.95,
+     "w": 220.0,
+     "h": 28.0,
+     "lineHeight": "normal",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 525.95,
+      "w": 353,
+      "h": 28
+     },
+     "lines": [
+      {
+       "text": "换一个新的，再请妈妈扫",
+       "x": 86.5,
+       "y": 525.95,
+       "w": 220,
+       "h": 28,
+       "baseline": 546.95
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "换一个新的",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 141.5,
+     "y": 766.5,
+     "w": 110.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 750,
+      "w": 353,
+      "h": 64
+     },
+     "lines": [
+      {
+       "text": "换一个新的",
+       "x": 141.5,
+       "y": 766.5,
+       "w": 110,
+       "h": 31,
+       "baseline": 790
+      }
+     ],
+     "inButton": "换一个新的"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 2,
+     "x": 20,
+     "y": 141,
+     "w": 345,
+     "h": 304,
+     "what": "scenery"
+    }
+   ]
+  }
+ },
+ "95_family_no_network": {
+  "pro": {
+   "background": "#E3ECED",
+   "pictures": [
+    {
+     "name": "scene_95_family_no_network_pro_1",
+     "x": 20,
+     "y": 391.9,
+     "w": 345,
+     "h": 138,
+     "z": 7
+    },
+    {
+     "name": "scene_95_family_no_network_pro_0",
+     "x": 20,
+     "y": 189.9,
+     "w": 345,
+     "h": 138,
+     "z": 4
+    },
+    {
+     "z": 1,
+     "x": 13,
+     "y": 71,
+     "w": 24,
+     "h": 24,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 10,
+     "x": 20,
+     "y": 750,
+     "w": 353,
+     "h": 64,
+     "fill": "#1D3F72",
+     "radius": 20.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "再试一次",
+     "style": "b1"
+    }
+   ],
+   "texts": [
+    {
+     "z": 0,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 19,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 40,
+     "y": 69.75,
+     "w": 38,
+     "h": 26.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 13,
+      "y": 69.75,
+      "w": 65,
+      "h": 26.5
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 40,
+       "y": 69.75,
+       "w": 38,
+       "h": 26.5,
+       "baseline": 90
+      }
+     ]
+    },
+    {
+     "z": 2,
+     "text": "现在没有网",
+     "font": "PingFang SC",
+     "size": 30,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 20,
+     "y": 105,
+     "w": 150,
+     "h": 42,
+     "lineHeight": "38.4",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 107,
+      "w": 353,
+      "h": 38.4
+     },
+     "lines": [
+      {
+       "text": "现在没有网",
+       "x": 20,
+       "y": 105,
+       "w": 150,
+       "h": 42,
+       "baseline": 137
+      }
+     ]
+    },
+    {
+     "z": 3,
+     "text": "看不到新消息，连上网再看",
+     "font": "PingFang SC",
+     "size": 19,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 20,
+     "y": 149.4,
+     "w": 228,
+     "h": 26.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 149.4,
+      "w": 353,
+      "h": 26.5
+     },
+     "lines": [
+      {
+       "text": "看不到新消息，连上网再看",
+       "x": 20,
+       "y": 149.4,
+       "w": 228,
+       "h": 26.5,
+       "baseline": 169.65
+      }
+     ]
+    },
+    {
+     "z": 5,
+     "text": "妈妈",
+     "font": "PingFang SC",
+     "size": 24,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 20,
+     "y": 340.15,
+     "w": 48,
+     "h": 33.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 340.15,
+      "w": 48,
+      "h": 33.5
+     },
+     "lines": [
+      {
+       "text": "妈妈",
+       "x": 20,
+       "y": 340.15,
+       "w": 48,
+       "h": 33.5,
+       "baseline": 365.4
+      }
+     ]
+    },
+    {
+     "z": 6,
+     "text": "上次看到：周一练过",
+     "font": "PingFang SC",
+     "size": 18,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 211,
+     "y": 344.4,
+     "w": 162,
+     "h": 25.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 211,
+      "y": 344.4,
+      "w": 162,
+      "h": 25
+     },
+     "lines": [
+      {
+       "text": "上次看到：周一练过",
+       "x": 211,
+       "y": 344.4,
+       "w": 162,
+       "h": 25,
+       "baseline": 363.4
+      }
+     ]
+    },
+    {
+     "z": 8,
+     "text": "爸爸",
+     "font": "PingFang SC",
+     "size": 24,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 20,
+     "y": 542.15,
+     "w": 48,
+     "h": 33.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 542.15,
+      "w": 48,
+      "h": 33.5
+     },
+     "lines": [
+      {
+       "text": "爸爸",
+       "x": 20,
+       "y": 542.15,
+       "w": 48,
+       "h": 33.5,
+       "baseline": 567.4
+      }
+     ]
+    },
+    {
+     "z": 9,
+     "text": "上次看到：周日练过",
+     "font": "PingFang SC",
+     "size": 18,
+     "weight": 400,
+     "colour": "#17243A",
+     "x": 211,
+     "y": 546.4,
+     "w": 162,
+     "h": 25.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 211,
+      "y": 546.4,
+      "w": 162,
+      "h": 25
+     },
+     "lines": [
+      {
+       "text": "上次看到：周日练过",
+       "x": 211,
+       "y": 546.4,
+       "w": 162,
+       "h": 25,
+       "baseline": 565.4
+      }
+     ]
+    },
+    {
+     "z": 11,
+     "text": "再试一次",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 152.5,
+     "y": 766.5,
+     "w": 88.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 750,
+      "w": 353,
+      "h": 64
+     },
+     "lines": [
+      {
+       "text": "再试一次",
+       "x": 152.5,
+       "y": 766.5,
+       "w": 88,
+       "h": 31,
+       "baseline": 790
+      }
+     ],
+     "inButton": "再试一次"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 4,
+     "x": 20,
+     "y": 189.9,
+     "w": 345,
+     "h": 138,
+     "what": "scenery"
+    },
+    {
+     "z": 7,
+     "x": 20,
+     "y": 391.9,
+     "w": 345,
+     "h": 138,
+     "what": "scenery"
+    }
+   ]
+  }
+ },
+ "30b_pause_unwell": {
+  "pro": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_30b_pause_unwell_pro_0",
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 400,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 152.9,
+     "y": 93.59,
+     "w": 174.39,
+     "h": 290.39,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 332.88,
+     "y": 219.71,
+     "w": 157.26,
+     "h": 164.27,
+     "X": 520.0
+    },
+    {
+     "z": 5,
+     "x": 120.5,
+     "y": 586,
+     "w": 28,
+     "h": 28,
+     "name": "icon_play",
+     "colour": "#FFFFFF"
+    },
+    {
+     "z": 10,
+     "x": 112.5,
+     "y": 766,
+     "w": 28,
+     "h": 28,
+     "name": "icon_sad",
+     "colour": "#9B1C1C"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 407,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 3,
+     "x": 20,
+     "y": 550,
+     "w": 353,
+     "h": 100,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "接着练",
+     "style": "b1"
+    },
+    {
+     "z": 6,
+     "x": 20,
+     "y": 664,
+     "w": 353,
+     "h": 68,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "不练了",
+     "style": "b2"
+    },
+    {
+     "z": 8,
+     "x": 20,
+     "y": 746,
+     "w": 353,
+     "h": 68,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#9B1C1C"
+     },
+     "button": "身体不舒服",
+     "style": "b3"
+    }
+   ],
+   "texts": [
+    {
+     "z": 2,
+     "text": "先歇一歇",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 120.5,
+     "y": 418,
+     "w": 152.0,
+     "h": 53.5,
+     "lineHeight": "47.5",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 421,
+      "w": 353,
+      "h": 47.5
+     },
+     "lines": [
+      {
+       "text": "先歇一歇",
+       "x": 120.5,
+       "y": 418,
+       "w": 152,
+       "h": 53.5,
+       "baseline": 458.25
+      }
+     ]
+    },
+    {
+     "z": 4,
+     "text": "接着练",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 158.5,
+     "y": 573.25,
+     "w": 114.0,
+     "h": 53.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 550,
+      "w": 353,
+      "h": 100
+     },
+     "lines": [
+      {
+       "text": "接着练",
+       "x": 158.5,
+       "y": 573.25,
+       "w": 114,
+       "h": 53.5,
+       "baseline": 613.5
+      }
+     ],
+     "inButton": "接着练"
+    },
+    {
+     "z": 7,
+     "text": "不练了",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 157.5,
+     "y": 679.75,
+     "w": 78.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 664,
+      "w": 353,
+      "h": 68
+     },
+     "lines": [
+      {
+       "text": "不练了",
+       "x": 157.5,
+       "y": 679.75,
+       "w": 78,
+       "h": 36.5,
+       "baseline": 707.5
+      }
+     ],
+     "inButton": "不练了"
+    },
+    {
+     "z": 9,
+     "text": "身体不舒服",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#9B1C1C",
+     "x": 150.5,
+     "y": 761.75,
+     "w": 130.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 746,
+      "w": 353,
+      "h": 68
+     },
+     "lines": [
+      {
+       "text": "身体不舒服",
+       "x": 150.5,
+       "y": 761.75,
+       "w": 130,
+       "h": 36.5,
+       "baseline": 789.5
+      }
+     ],
+     "inButton": "身体不舒服"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 400,
+     "what": "room",
+     "room": {
+      "s": 0.58,
+      "x0": -60,
+      "yF": 360,
+      "W": 393,
+      "H": 400
+     }
+    }
+   ]
+  },
+  "se": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_30b_pause_unwell_se_0",
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 280,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 115.99,
+     "y": 46.9,
+     "w": 132.3,
+     "h": 220.3,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 252.53,
+     "y": 142.57,
+     "w": 119.3,
+     "h": 124.62,
+     "X": 520.0
+    },
+    {
+     "z": 5,
+     "x": 117.5,
+     "y": 457,
+     "w": 28,
+     "h": 28,
+     "name": "icon_play",
+     "colour": "#FFFFFF"
+    },
+    {
+     "z": 10,
+     "x": 103.5,
+     "y": 609,
+     "w": 28,
+     "h": 28,
+     "name": "icon_sad",
+     "colour": "#9B1C1C"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 287,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 3,
+     "x": 20,
+     "y": 429,
+     "w": 335,
+     "h": 84,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "接着练",
+     "style": "b1"
+    },
+    {
+     "z": 6,
+     "x": 20,
+     "y": 523,
+     "w": 335,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "不练了",
+     "style": "b2"
+    },
+    {
+     "z": 8,
+     "x": 20,
+     "y": 593,
+     "w": 335,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#9B1C1C"
+     },
+     "button": "身体不舒服",
+     "style": "b3"
+    }
+   ],
+   "texts": [
+    {
+     "z": 2,
+     "text": "先歇一歇",
+     "font": "PingFang SC",
+     "size": 32,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 123.5,
+     "y": 292.5,
+     "w": 128.0,
+     "h": 45.0,
+     "lineHeight": "40",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 295,
+      "w": 335,
+      "h": 40
+     },
+     "lines": [
+      {
+       "text": "先歇一歇",
+       "x": 123.5,
+       "y": 292.5,
+       "w": 128,
+       "h": 45,
+       "baseline": 326.5
+      }
+     ]
+    },
+    {
+     "z": 4,
+     "text": "接着练",
+     "font": "PingFang SC",
+     "size": 34,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 155.5,
+     "y": 447.25,
+     "w": 102.0,
+     "h": 47.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 429,
+      "w": 335,
+      "h": 84
+     },
+     "lines": [
+      {
+       "text": "接着练",
+       "x": 155.5,
+       "y": 447.25,
+       "w": 102,
+       "h": 47.5,
+       "baseline": 483
+      }
+     ],
+     "inButton": "接着练"
+    },
+    {
+     "z": 7,
+     "text": "不练了",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 148.5,
+     "y": 534.75,
+     "w": 78.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 523,
+      "w": 335,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "不练了",
+       "x": 148.5,
+       "y": 534.75,
+       "w": 78,
+       "h": 36.5,
+       "baseline": 562.5
+      }
+     ],
+     "inButton": "不练了"
+    },
+    {
+     "z": 9,
+     "text": "身体不舒服",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#9B1C1C",
+     "x": 141.5,
+     "y": 604.75,
+     "w": 130.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 593,
+      "w": 335,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "身体不舒服",
+       "x": 141.5,
+       "y": 604.75,
+       "w": 130,
+       "h": 36.5,
+       "baseline": 632.5
+      }
+     ],
+     "inButton": "身体不舒服"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 280,
+     "what": "room",
+     "room": {
+      "s": 0.44,
+      "x0": -60,
+      "yF": 249,
+      "W": 375,
+      "H": 280
+     }
+    }
+   ]
+  }
+ },
+ "31b_stop_choice": {
+  "pro": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_31b_stop_choice_pro_0",
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 430,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 152.9,
+     "y": 123.59,
+     "w": 174.39,
+     "h": 290.39,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 332.88,
+     "y": 249.71,
+     "w": 157.26,
+     "h": 164.27,
+     "X": 520.0
+    },
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 77,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 437,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 64,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 6,
+     "x": 20,
+     "y": 616,
+     "w": 353,
+     "h": 92,
+     "fill": "#FFFEFA",
+     "radius": 28.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "只是这个动作",
+     "style": "b2"
+    },
+    {
+     "z": 8,
+     "x": 20,
+     "y": 722,
+     "w": 353,
+     "h": 92,
+     "fill": "#FFFEFA",
+     "radius": 28.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "今天都不练了",
+     "style": "b2"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 74.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 64,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 74.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 98
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "不练哪个？",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 101.5,
+     "y": 448,
+     "w": 190.0,
+     "h": 53.5,
+     "lineHeight": "47.5",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 451,
+      "w": 353,
+      "h": 47.5
+     },
+     "lines": [
+      {
+       "text": "不练哪个？",
+       "x": 101.5,
+       "y": 448,
+       "w": 190,
+       "h": 53.5,
+       "baseline": 488.25
+      }
+     ]
+    },
+    {
+     "z": 7,
+     "text": "只是这个动作",
+     "font": "PingFang SC",
+     "size": 33,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 97.5,
+     "y": 639,
+     "w": 198.0,
+     "h": 46,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 616,
+      "w": 353,
+      "h": 92
+     },
+     "lines": [
+      {
+       "text": "只是这个动作",
+       "x": 97.5,
+       "y": 639,
+       "w": 198,
+       "h": 46,
+       "baseline": 674
+      }
+     ],
+     "inButton": "只是这个动作"
+    },
+    {
+     "z": 9,
+     "text": "今天都不练了",
+     "font": "PingFang SC",
+     "size": 33,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 97.5,
+     "y": 745,
+     "w": 198.0,
+     "h": 46,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 722,
+      "w": 353,
+      "h": 92
+     },
+     "lines": [
+      {
+       "text": "今天都不练了",
+       "x": 97.5,
+       "y": 745,
+       "w": 198,
+       "h": 46,
+       "baseline": 780
+      }
+     ],
+     "inButton": "今天都不练了"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 430,
+     "what": "room",
+     "room": {
+      "s": 0.58,
+      "x0": -60,
+      "yF": 390,
+      "W": 393,
+      "H": 430
+     }
+    }
+   ]
+  },
+  "se": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_31b_stop_choice_se_0",
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 290,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 115.99,
+     "y": 56.9,
+     "w": 132.3,
+     "h": 220.3,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 252.53,
+     "y": 152.57,
+     "w": 119.3,
+     "h": 124.62,
+     "X": 520.0
+    },
+    {
+     "z": 4,
+     "x": 28.5,
+     "y": 39,
+     "w": 26,
+     "h": 26,
+     "name": "icon_back",
+     "colour": "#1D3F72"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 297,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 2,
+     "x": 16,
+     "y": 26,
+     "w": 105,
+     "h": 52,
+     "fill": "#FFFEFA",
+     "radius": 18.0,
+     "border": {
+      "width": 2.5,
+      "colour": "#1D3F72"
+     },
+     "button": "返回",
+     "style": "own"
+    },
+    {
+     "z": 6,
+     "x": 20,
+     "y": 491,
+     "w": 335,
+     "h": 76,
+     "fill": "#FFFEFA",
+     "radius": 28.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "只是这个动作",
+     "style": "b2"
+    },
+    {
+     "z": 8,
+     "x": 20,
+     "y": 577,
+     "w": 335,
+     "h": 76,
+     "fill": "#FFFEFA",
+     "radius": 28.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "今天都不练了",
+     "style": "b2"
+    }
+   ],
+   "texts": [
+    {
+     "z": 3,
+     "text": "返回",
+     "font": "PingFang SC",
+     "size": 22,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 56.5,
+     "y": 36.5,
+     "w": 44.0,
+     "h": 31.0,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 16,
+      "y": 26,
+      "w": 105,
+      "h": 52
+     },
+     "lines": [
+      {
+       "text": "返回",
+       "x": 56.5,
+       "y": 36.5,
+       "w": 44,
+       "h": 31,
+       "baseline": 60
+      }
+     ],
+     "inButton": "返回"
+    },
+    {
+     "z": 5,
+     "text": "不练哪个？",
+     "font": "PingFang SC",
+     "size": 32,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 107.5,
+     "y": 302.5,
+     "w": 160.0,
+     "h": 45.0,
+     "lineHeight": "40",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 305,
+      "w": 335,
+      "h": 40
+     },
+     "lines": [
+      {
+       "text": "不练哪个？",
+       "x": 107.5,
+       "y": 302.5,
+       "w": 160,
+       "h": 45,
+       "baseline": 336.5
+      }
+     ]
+    },
+    {
+     "z": 7,
+     "text": "只是这个动作",
+     "font": "PingFang SC",
+     "size": 29,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 100.5,
+     "y": 508.75,
+     "w": 174.0,
+     "h": 40.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 491,
+      "w": 335,
+      "h": 76
+     },
+     "lines": [
+      {
+       "text": "只是这个动作",
+       "x": 100.5,
+       "y": 508.75,
+       "w": 174,
+       "h": 40.5,
+       "baseline": 539.5
+      }
+     ],
+     "inButton": "只是这个动作"
+    },
+    {
+     "z": 9,
+     "text": "今天都不练了",
+     "font": "PingFang SC",
+     "size": 29,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 100.5,
+     "y": 594.75,
+     "w": 174.0,
+     "h": 40.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 577,
+      "w": 335,
+      "h": 76
+     },
+     "lines": [
+      {
+       "text": "今天都不练了",
+       "x": 100.5,
+       "y": 594.75,
+       "w": 174,
+       "h": 40.5,
+       "baseline": 625.5
+      }
+     ],
+     "inButton": "今天都不练了"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 290,
+     "what": "room",
+     "room": {
+      "s": 0.44,
+      "x0": -60,
+      "yF": 259,
+      "W": 375,
+      "H": 290
+     }
+    }
+   ]
+  }
+ },
+ "31c_skipped": {
+  "pro": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_31c_skipped_pro_0",
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 400,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 152.9,
+     "y": 93.59,
+     "w": 174.39,
+     "h": 290.39,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 332.88,
+     "y": 219.71,
+     "w": 157.26,
+     "h": 164.27,
+     "X": 520.0
+    },
+    {
+     "z": 5,
+     "x": 120.5,
+     "y": 586,
+     "w": 28,
+     "h": 28,
+     "name": "icon_play",
+     "colour": "#FFFFFF"
+    },
+    {
+     "z": 10,
+     "x": 112.5,
+     "y": 766,
+     "w": 28,
+     "h": 28,
+     "name": "icon_sad",
+     "colour": "#9B1C1C"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 407,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 3,
+     "x": 20,
+     "y": 550,
+     "w": 353,
+     "h": 100,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "接着练",
+     "style": "b1"
+    },
+    {
+     "z": 6,
+     "x": 20,
+     "y": 664,
+     "w": 353,
+     "h": 68,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "退回去，还是做吧",
+     "style": "b2"
+    },
+    {
+     "z": 8,
+     "x": 20,
+     "y": 746,
+     "w": 353,
+     "h": 68,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#9B1C1C"
+     },
+     "button": "身体不舒服",
+     "style": "b3"
+    }
+   ],
+   "texts": [
+    {
+     "z": 2,
+     "text": "刚才那个不做了",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 63.5,
+     "y": 418,
+     "w": 266.0,
+     "h": 53.5,
+     "lineHeight": "47.5",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 421,
+      "w": 353,
+      "h": 47.5
+     },
+     "lines": [
+      {
+       "text": "刚才那个不做了",
+       "x": 63.5,
+       "y": 418,
+       "w": 266,
+       "h": 53.5,
+       "baseline": 458.25
+      }
+     ]
+    },
+    {
+     "z": 4,
+     "text": "接着练",
+     "font": "PingFang SC",
+     "size": 38,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 158.5,
+     "y": 573.25,
+     "w": 114.0,
+     "h": 53.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 550,
+      "w": 353,
+      "h": 100
+     },
+     "lines": [
+      {
+       "text": "接着练",
+       "x": 158.5,
+       "y": 573.25,
+       "w": 114,
+       "h": 53.5,
+       "baseline": 613.5
+      }
+     ],
+     "inButton": "接着练"
+    },
+    {
+     "z": 7,
+     "text": "退回去，还是做吧",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 92.5,
+     "y": 679.75,
+     "w": 208.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 664,
+      "w": 353,
+      "h": 68
+     },
+     "lines": [
+      {
+       "text": "退回去，还是做吧",
+       "x": 92.5,
+       "y": 679.75,
+       "w": 208,
+       "h": 36.5,
+       "baseline": 707.5
+      }
+     ],
+     "inButton": "退回去，还是做吧"
+    },
+    {
+     "z": 9,
+     "text": "身体不舒服",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#9B1C1C",
+     "x": 150.5,
+     "y": 761.75,
+     "w": 130.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 746,
+      "w": 353,
+      "h": 68
+     },
+     "lines": [
+      {
+       "text": "身体不舒服",
+       "x": 150.5,
+       "y": 761.75,
+       "w": 130,
+       "h": 36.5,
+       "baseline": 789.5
+      }
+     ],
+     "inButton": "身体不舒服"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 393,
+     "h": 400,
+     "what": "room",
+     "room": {
+      "s": 0.58,
+      "x0": -60,
+      "yF": 360,
+      "W": 393,
+      "H": 400
+     }
+    }
+   ]
+  },
+  "se": {
+   "background": "#F5F5EF",
+   "pictures": [
+    {
+     "name": "scene_31c_skipped_se_0",
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 280,
+     "z": 1
+    },
+    {
+     "z": 1,
+     "name": "prop_sit_min",
+     "x": 115.99,
+     "y": 46.9,
+     "w": 132.3,
+     "h": 220.3,
+     "X": 285.0
+    },
+    {
+     "z": 1,
+     "name": "prop_table_mug",
+     "x": 252.53,
+     "y": 142.57,
+     "w": 119.3,
+     "h": 124.62,
+     "X": 520.0
+    },
+    {
+     "z": 5,
+     "x": 117.5,
+     "y": 457,
+     "w": 28,
+     "h": 28,
+     "name": "icon_play",
+     "colour": "#FFFFFF"
+    },
+    {
+     "z": 10,
+     "x": 103.5,
+     "y": 609,
+     "w": 28,
+     "h": 28,
+     "name": "icon_sad",
+     "colour": "#9B1C1C"
+    }
+   ],
+   "boxes": [
+    {
+     "z": 0,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 287,
+     "fill": null,
+     "radius": 0.0,
+     "border": {
+      "bottom": {
+       "width": 7,
+       "colour": "#1D3F72"
+      }
+     },
+     "clips": true
+    },
+    {
+     "z": 3,
+     "x": 20,
+     "y": 429,
+     "w": 335,
+     "h": 84,
+     "fill": "#1D3F72",
+     "radius": 28.0,
+     "shadows": [
+      {
+       "colour": "#1D3F72",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 5.0,
+       "inset": true
+      },
+      {
+       "colour": "#FFFFFF at 0.5",
+       "x": 0.0,
+       "y": 0.0,
+       "blur": 0.0,
+       "spread": 6.5,
+       "inset": true
+      },
+      {
+       "colour": "#132C52",
+       "x": 0.0,
+       "y": 4.0,
+       "blur": 0.0,
+       "spread": 0.0,
+       "inset": false
+      }
+     ],
+     "button": "接着练",
+     "style": "b1"
+    },
+    {
+     "z": 6,
+     "x": 20,
+     "y": 523,
+     "w": 335,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#1D3F72"
+     },
+     "button": "退回去，还是做吧",
+     "style": "b2"
+    },
+    {
+     "z": 8,
+     "x": 20,
+     "y": 593,
+     "w": 335,
+     "h": 60,
+     "fill": "#FFFEFA",
+     "radius": 24.0,
+     "border": {
+      "width": 3,
+      "colour": "#9B1C1C"
+     },
+     "button": "身体不舒服",
+     "style": "b3"
+    }
+   ],
+   "texts": [
+    {
+     "z": 2,
+     "text": "刚才那个不做了",
+     "font": "PingFang SC",
+     "size": 32,
+     "weight": 600,
+     "colour": "#17243A",
+     "x": 75.5,
+     "y": 292.5,
+     "w": 224.0,
+     "h": 45.0,
+     "lineHeight": "40",
+     "align": "center",
+     "box": {
+      "x": 20,
+      "y": 295,
+      "w": 335,
+      "h": 40
+     },
+     "lines": [
+      {
+       "text": "刚才那个不做了",
+       "x": 75.5,
+       "y": 292.5,
+       "w": 224,
+       "h": 45,
+       "baseline": 326.5
+      }
+     ]
+    },
+    {
+     "z": 4,
+     "text": "接着练",
+     "font": "PingFang SC",
+     "size": 34,
+     "weight": 600,
+     "colour": "#FFFFFF",
+     "x": 155.5,
+     "y": 447.25,
+     "w": 102.0,
+     "h": 47.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 429,
+      "w": 335,
+      "h": 84
+     },
+     "lines": [
+      {
+       "text": "接着练",
+       "x": 155.5,
+       "y": 447.25,
+       "w": 102,
+       "h": 47.5,
+       "baseline": 483
+      }
+     ],
+     "inButton": "接着练"
+    },
+    {
+     "z": 7,
+     "text": "退回去，还是做吧",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#1D3F72",
+     "x": 83.5,
+     "y": 534.75,
+     "w": 208.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 523,
+      "w": 335,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "退回去，还是做吧",
+       "x": 83.5,
+       "y": 534.75,
+       "w": 208,
+       "h": 36.5,
+       "baseline": 562.5
+      }
+     ],
+     "inButton": "退回去，还是做吧"
+    },
+    {
+     "z": 9,
+     "text": "身体不舒服",
+     "font": "PingFang SC",
+     "size": 26,
+     "weight": 600,
+     "colour": "#9B1C1C",
+     "x": 141.5,
+     "y": 604.75,
+     "w": 130.0,
+     "h": 36.5,
+     "lineHeight": "normal",
+     "align": "start",
+     "box": {
+      "x": 20,
+      "y": 593,
+      "w": 335,
+      "h": 60
+     },
+     "lines": [
+      {
+       "text": "身体不舒服",
+       "x": 141.5,
+       "y": 604.75,
+       "w": 130,
+       "h": 36.5,
+       "baseline": 632.5
+      }
+     ],
+     "inButton": "身体不舒服"
+    }
+   ],
+   "scenery": [
+    {
+     "z": 1,
+     "x": 0,
+     "y": 0,
+     "w": 375,
+     "h": 280,
+     "what": "room",
+     "room": {
+      "s": 0.44,
+      "x0": -60,
+      "yF": 249,
+      "W": 375,
+      "H": 280
+     }
+    }
+   ]
+  }
+ }
+}

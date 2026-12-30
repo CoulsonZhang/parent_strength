@@ -12,6 +12,7 @@ struct SettingsView: View {
     let pickCompanion: () -> Void
     let editAddress: () -> Void
     let openSharing: () -> Void
+    let openFamily: () -> Void
     let editAge: () -> Void
     let editRole: () -> Void
 
@@ -67,6 +68,7 @@ struct SettingsView: View {
     private var extra: [SettingsPage.Row] {
         var rows: [SettingsPage.Row] = []
         if gate.taps != nil { rows.append(.init(title: "要人陪的动作", value: gate.steps == nil ? "1 个" : "2 个") { panel = 83 }) }
+        if role == .elder { rows.append(.init(title:"家里人",value:showsSharing ? "看看谁练过了" : "接上家里人",action:openFamily)) }
         if showsSharing { rows.append(.init(title: "谁能看我练没练", value: watching == 0 ? "没有人" : "\(watching) 位", action: openSharing)) }
         if MVP.healthScreening { rows.append(.init(title: "年龄", value: "", action: editAge)) }
         return rows
@@ -121,7 +123,7 @@ struct AddressView: View {
             TextField("最多六个字",text:$custom)
             Button("取消",role:.cancel) {}
             Button("好的") { choice = .custom }
-        }.alert("没能保存，请再点一次",isPresented:$saveFailed) { Button("好的") {} }
+        }.saveRecovery($saveFailed, retry: { do { try save(text) } catch { saveFailed = true } }, home: { back() })
     }
 
 }

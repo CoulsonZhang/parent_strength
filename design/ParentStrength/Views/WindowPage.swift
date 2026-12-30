@@ -121,6 +121,7 @@ struct WindowArt: View {
     var curtain: Int?
     var hides: (WindowItem) -> Bool = { _ in false }
     /// Only this band of the page, moved to the top.
+    var pulse: Double?
     var band: Range<CGFloat>?
     @Environment(\.accessibilityReduceMotion) private var reduce
 
@@ -128,7 +129,7 @@ struct WindowArt: View {
     private var height: CGFloat? {
         #if DEBUG
         // The mockups drew the mountain at a sample height. A comparison uses that height, never the live one.
-        if Demo.touring && (12...33).contains(id) && id != 13 { return nil }
+        if Demo.touring && (12...33).contains(id) && id != 13 && Demo.step?.options["demoAt"] == nil { return nil }
         #endif
         return growth
     }
@@ -141,6 +142,14 @@ struct WindowArt: View {
             Color.clear
             ForEach(layout.items.indices, id: \.self) { i in
                 let item = layout.items[i]
+                if item.name?.hasPrefix("today_train") == true, let pulse, !reduce {
+                    let amount = (1-cos(pulse * .pi * 2 / 5))/2
+                    ForEach([54,28],id:\.self) { extra in
+                        let diameter = 2 * ((se ? 52.0 : 62.0)+Double(extra)*amount)
+                        Circle().fill(Color(hex:0xFFF6E0).opacity(extra == 54 ? 0.4 : 0.6))
+                            .frame(width:diameter,height:diameter).position(x:302,y:se ? 92 : 152)
+                    }
+                }
                 if band?.contains(item.y + item.h / 2) ?? true, !hides(item) { draw(item, layout) }
             }
         }
@@ -174,7 +183,7 @@ struct WindowArt: View {
         return layout.on.contains(key) == on ? 0 : on ? -2.5 : 2.5
     }
     /// "接上" is drawn grey until all six digits are in.
-    private func ready(_ item: WindowItem) -> Bool { id == 75 && item.key == "接上" && !disabled.contains("接上") }
+    private func ready(_ item: WindowItem) -> Bool { (id == 75 || id == 91) && item.key == "接上" && !disabled.contains("接上") }
     /// The design shows the current month, where "下月" is grey.
     private func forward(_ item: WindowItem) -> Bool { [50, 51, 71].contains(id) && item.key == "下月" && !disabled.contains("下月") }
     private func faded(_ item: WindowItem) -> Double {
@@ -295,7 +304,7 @@ struct WindowArt: View {
             let amount = item.grow.map { grown in height ?? grown } ?? 1
             let on = chosen(item)
             let tint = forward(item) ? Tone.blue : on.map { $0 ? Tone.white : Tone.blue } ?? item.colour
-            let image = Image(asset(name)).resizable().foregroundStyle(paint(name.hasPrefix("icon_") ? tint : item.colour))
+            let image = WindowPicture.image(asset(name)).resizable().foregroundStyle(paint(name.hasPrefix("icon_") ? tint : item.colour))
                 .frame(width: item.w, height: item.h)
                 .rotationEffect(.degrees(item.rotate ?? 0))
                 .offset(x: nudge(item, layout) + slide(item, layout), y: item.grow == nil ? 0 : item.h * 0.52 * (1 - amount))
@@ -450,6 +459,7 @@ struct WindowPage: View {
     var lift: CGFloat = 0
     /// Live controls on top of the page, in the design's coordinates.
     var controls: AnyView?
+    var pulse: Double?
     var tap: (String) -> Void
 
     /// Nil where the picture does not depend on it.
@@ -471,7 +481,7 @@ struct WindowPage: View {
     @ViewBuilder private func contents(_ se: Bool) -> some View {
             let layout = WindowLayout.of(id, se)
             WindowArt(id: id, se: se, who: who, date: date, words: words, selected: selected, disabled: disabled, growth: growth,
-                      pose: pose, count: count, trained: trained, hides: hides)
+                      pose: pose, count: count, trained: trained, hides: hides, pulse:pulse)
                 .accessibilityElement(children: .contain)
             if let month = layout.cal {
                 if let log { MonthGrid(month: month, days: log.days, calendar: log.calendar, date: date) }
@@ -548,5 +558,14 @@ private struct MonthGrid: View {
                 }
             }
         }
+    }
+}
+
+enum WindowPicture {
+    static func image(_ name:String) -> Image {
+        if name.hasPrefix("scene_") || name.hasSuffix("_calm"), let path = Bundle.main.path(forResource:name,ofType:"png"), let picture = UIImage(contentsOfFile:path) {
+            return Image(uiImage:picture).renderingMode(.original)
+        }
+        return Image(name)
     }
 }

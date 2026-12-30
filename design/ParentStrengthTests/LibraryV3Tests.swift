@@ -36,7 +36,7 @@ final class LibraryV3Tests: XCTestCase {
             XCTAssertEqual(saved.intervals.last?.moves?.first?.motion, alternate ? "neckBackStretch" : "calfStretch.right")
             var timer = WorkoutTimer(intervals: saved.intervals)
             timer.start()
-            timer.advance(by: .seconds(225))
+            timer.advance(by: .seconds(192))
             for second in 0..<45 {
                 XCTAssertEqual(timer.pace?.side, second < 20 ? .right : second < 25 ? .switching : .left)
                 XCTAssertFalse(PlayerScene(timer).mirrored)

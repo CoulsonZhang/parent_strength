@@ -12,50 +12,55 @@ struct ElderFamilyView: View {
 
     var body: some View {
         let boards = source.boards(directory, sharing)
-        Page(background: .porcelain, back: back) { _ in
-            VStack(alignment: .leading, spacing: 14) {
-                Text("家里人").type(38, .semibold).accessibilityAddTraits(.isHeader)
-                if source.failed(sharing) { note("现在读不到消息，稍后再看。") }
-                card("您自己", .own(person, now: source.clock())) {
-                    Image(person.companion.selectedPortrait).resizable().scaledToFill()
-                        .frame(width: 56, height: 56).clipShape(Circle())
-                }
-                ForEach(boards) { board in
-                    card(board.member.label, board) { MarkBadge(mark: board.member.mark, text: board.member.surname, size: 56) }
-                }
-                if boards.isEmpty {
-                    note(source.invites.isAvailable ? "接上以后，家里人练没练，这里都能看到。" : "扫码接上家里人的功能还在做。您照常练就好。")
-                }
+        if boards.isEmpty && directory.joined.isEmpty {
+            WindowPage(id:93,who:person.companion.rawValue,
+                       words:source.invites.isAvailable ? [:] : [2:"现在还接不上，练习照常",3:"好的"]) { key in
+                if key == "返回" || !source.invites.isAvailable { back() } else { join() }
             }
-            .foregroundStyle(Color.enamelInk)
-        } footer: {
-            if directory.joined.isEmpty {
-                if source.invites.isAvailable { Button("接上家里人", action: join).buttonStyle(.enamel()) }
-            } else {
-                Button("谁能看我练没练", action: openSharing).buttonStyle(.enamelSecond())
+        } else {
+            ElderWindows(own:.own(person,now:source.clock()),boards:boards,back:back,openSharing:openSharing)
+        }
+    }
+}
+
+struct ElderWindows: View {
+    let own: MemberBoard
+    let boards: [MemberBoard]
+    let back: () -> Void
+    let openSharing: () -> Void
+
+    var body: some View {
+        WindowStage(id:92) { se in
+            let top: CGFloat = se ? 86 : 137
+            let bottom: CGFloat = se ? 580 : 741
+            WindowPage(id:92,hides:{ $0.y >= top-6 && $0.y < bottom }) { key in
+                if key == "返回" { back() } else { openSharing() }
             }
+            ScrollView {
+                VStack(spacing:se ? 4 : 8) {
+                    row(own, "您自己", se)
+                    ForEach(boards) { row($0, $0.member.label, se) }
+                }
+            }.frame(height:bottom-top).offset(y:top)
         }
     }
 
-    private func note(_ text: String) -> some View {
-        Text(text).type(24, cap: 36).foregroundStyle(Color.enamelSoft).fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func card(_ name: String, _ board: MemberBoard, @ViewBuilder badge: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 14) {
-                badge().accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name).type(28, .semibold, cap: 40)
-                    Text(board.status).type(22, cap: 32).foregroundStyle(Color.enamelSoft)
+    private func row(_ board:MemberBoard, _ title:String, _ se:Bool) -> some View {
+        let index = board.state == .notSharing ? 2 : board.day(board.now) == .trained ? 0 : 1
+        let name = "scene_92_elder_family_" + (se ? "se_" : "pro_") + String(index)
+        return VStack(spacing:4) {
+            WindowPicture.image(name).resizable().frame(width:se ? 327 : 345,height:se ? 100 : 142)
+                .overlay(alignment:.topLeading) {
+                    if index == 0 {
+                        Image(String(format:"seal_term_%02d_32",SolarTerm.index(on:board.now)))
+                            .resizable().frame(width:36,height:58).padding(.top,15).padding(.leading,17)
+                    }
                 }
-                Spacer(minLength: 0)
-            }
-            if board.state == .active { WeekStrip(days: board.week, mark: board.member.mark, size: 40) }
-        }
-        .padding(16)
-        .background(Color.paper, in: RoundedRectangle(cornerRadius: 24))
-        .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(Color.hairline, lineWidth: 2) }
-        .accessibilityElement(children: .combine)
+            HStack {
+                Text(title).windowText(se ? 26 : 28,bold:true)
+                Spacer()
+                Text(index == 0 ? "今天练过了" : board.status).windowText(21)
+            }.lineLimit(1).minimumScaleFactor(0.65).frame(height:se ? 40 : 50)
+        }.frame(width:se ? 335 : 353).padding(.horizontal,20).foregroundStyle(Color.enamelInk)
     }
 }

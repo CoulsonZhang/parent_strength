@@ -1,6 +1,6 @@
 # 硬朗 · Parent Strength
 
-Round 21 builds, tests and packages the [MVP](design/ParentStrength.xcodeproj). TestFlight is on hold pending owner approval. See the [validation report](PROCESS.md#round-21).
+Round 28 builds, tests and packages the [MVP](design/ParentStrength.xcodeproj). CZ will review the [simulator gallery](validation/round28/index.html) before authorizing a TestFlight upload. See the [validation report](PROCESS.md#round-28--2026-12-30).
 
 Open the root [Xcode project](ParentStrength.xcodeproj) for engineering. It includes the workout engine, local storage, family sharing prototype and tests. See [product decisions](PROJECT.md), [engineering history](PROCESS.md) and [device setup](OWNER-CHECKLIST.md).
 

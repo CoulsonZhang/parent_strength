@@ -186,12 +186,15 @@ struct FamilyOverview: View {
     let becomeElder: () -> Void
     let mine: MyCard
     let refresh: () async -> Void
+    @State private var dismissedOffline = false
     @State private var renaming = false
     @State private var draft = ""
 
     var body: some View {
         Group {
-            if boards.isEmpty && canInvite {
+            if failed && !dismissedOffline {
+                OfflineFamily(boards:boards, back:{ dismissedOffline = true }, refresh:refresh)
+            } else if boards.isEmpty && canInvite {
                 WindowPage(id:72) { key in
                     if key.hasPrefix("添加") { add() }
                     else if key.hasPrefix("家里人") { join() }
@@ -214,6 +217,7 @@ struct FamilyOverview: View {
                 }
             }
         }
+        .onChange(of:failed) { _,_ in dismissedOffline = false }
         .alert("我的名字", isPresented: $renaming) {
             TextField("名字", text: $draft)
             Button("取消", role: .cancel) {}
@@ -756,8 +760,7 @@ struct InviteView: View {
     let done: () -> Void
     @State private var status = InviteStatus.waiting
     @State private var renewFailed = false
-    @State private var spin = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var renewing = false
 
     var body: some View {
         GeometryReader { space in
@@ -769,7 +772,11 @@ struct InviteView: View {
                         WindowPage(id:74,words:[1:"用"+member.relation+"的手机扫一扫",2:invite.spacedCode,
                             3:"扫不了，就在"+member.relation+"手机上输入数字",4:"\(minutes) 分钟内有效",5:"不在身边，发给"+member.relation],
                             invitation:invite) { _ in back() }
-                    } else { waiting(minutes, code: space.size.height < 700 ? 164 : 226) }
+                    } else {
+                        WindowPage(id:94,words:[2:renewFailed ? "没有连上网，请再试一次" : "换一个新的，再请"+member.relation+"扫"]) { key in
+                            if key == "返回" { back() } else if !renewing { renew() }
+                        }
+                    }
                 case .accepted:
                     result("\(member.relation)接上了", "TA练过以后，这里就能看到是哪天。TA能不能看您的，由您定。", "好的")
                 case .declined:
@@ -778,69 +785,6 @@ struct InviteView: View {
             }
         }
         .task(id: invite) { await watch() }
-    }
-
-    private func waiting(_ minutes: Int, code size: CGFloat) -> some View {
-        FamilyPage(backTitle: "返回", back: back, trailing: "第 2 步，共 2 步") {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("接上\(member.relation)的手机").fam(32, .semibold).accessibilityAddTraits(.isHeader).padding(.top, 6)
-                Text("打开\(member.relation) iPhone 的相机，对准这个码。装好 App 以后，再扫一次。").fam(18).foregroundStyle(Color.enamelSoft)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 5)
-                plate(expired: minutes == 0, size: size).padding(.top, size < 226 ? 12 : 20)
-                if minutes > 0 {
-                    HStack(spacing: 14) {
-                        Circle().stroke(Color.skyDeep, lineWidth: 4)
-                            .overlay {
-                                Circle().trim(from: 0, to: 0.25).stroke(Color.enamel, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                                    .rotationEffect(.degrees(spin ? 270 : -90))
-                                    .animation(reduceMotion ? nil : .linear(duration: 1.6).repeatForever(autoreverses: false), value: spin)
-                            }
-                            .frame(width: 26, height: 26)
-                            .onAppear { spin = !reduceMotion }
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("正在等\(member.relation)接上").fam(17, .semibold)
-                            Text("这个码 \(minutes) 分钟内有效").fam(17).foregroundStyle(Color.enamelSoft)
-                        }
-                    }
-                    .padding(.top, size < 226 ? 12 : 22).padding(.horizontal, 4)
-                }
-                if renewFailed { Text("没能换新码，请再试一次").fam(16, .semibold).foregroundStyle(Color.warning).padding(.top, 12) }
-            }
-            .padding(.bottom, 12)
-        } footer: {
-            if minutes > 0 {
-                ShareLink(item: invite.url, message: Text("\(requester)请您加入家庭圈。同意后，家里人能知道您\(ShareConsent.summary)")) {
-                    Label("不在身边，发链接过去", systemImage: "square.and.arrow.up")
-                }
-                .buttonStyle(.familySecond())
-            } else {
-                Button("换一个新的码", action: renew).buttonStyle(.familyMain())
-            }
-        }
-    }
-
-    private func plate(expired: Bool, size: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            if expired {
-                Text("这个码过期了").fam(22, .semibold).frame(height: size)
-            } else {
-                if let code = Self.qr(invite.url.absoluteString) {
-                    Image(uiImage: code).interpolation(.none).resizable().scaledToFit().frame(width: size, height: size)
-                        .accessibilityLabel("邀请二维码")
-                }
-                Text("扫不了，就在\(member.relation)的 App 里输入").fam(16).foregroundStyle(Color.enamelSoft)
-                    .multilineTextAlignment(.center).padding(.top, 14).padding(.horizontal, 24)
-                Text(invite.spacedCode)
-                    .font(.custom("DINAlternate-Bold", fixedSize: 44)).kerning(3).lineLimit(1).foregroundStyle(Color.enamel)
-                    .accessibilityLabel(invite.code.map(String.init).joined(separator: " "))
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 28).padding(.bottom, 20)
-        .background(Color.paper, in: RoundedRectangle(cornerRadius: 38))
-        .overlay { RoundedRectangle(cornerRadius: 38).strokeBorder(Color.enamel, lineWidth: 9) }
-        .overlay { RoundedRectangle(cornerRadius: 38).inset(by: 14).stroke(Color.enamel, lineWidth: 1.5) }
     }
 
     private func result(_ title: String, _ text: String, _ button: String) -> some View {
@@ -872,7 +816,10 @@ struct InviteView: View {
     }
 
     private func renew() {
+        guard !renewing else { return }
+        renewing = true
         Task {
+            defer { renewing = false }
             do {
                 invite = try await invites.create(for: member, requester: requester)
                 renewFailed = false

@@ -8,7 +8,7 @@ import SwiftData
 final class WorkoutController {
     enum Stage: Equatable { case training, paused, confirmingEnd, confirmingUnwell, resuming }
     enum PauseReason { case tapped, left, audioLost }
-    enum Outcome { case checkIn, nothingRecorded, discomfort, expired(recorded: Bool) }
+    enum Outcome { case checkIn, unsaved, nothingRecorded, discomfort, expired(recorded: Bool) }
 
     let person: Person
     private(set) var timer = WorkoutTimer()
@@ -33,6 +33,7 @@ final class WorkoutController {
     @ObservationIgnored private var undoLeft = Duration.zero
     @ObservationIgnored private var quietUntil = 0
     @ObservationIgnored private var pendingOutcome: Outcome?
+    private var finishOnResume = false
     private var resumeLeft = Duration.zero
 
     init(person: Person, context: ModelContext, defaults: UserDefaults = .standard,
@@ -77,16 +78,17 @@ final class WorkoutController {
         var snapshot = progress.timer
         // Never resume an unconfirmed trial without the helper. Keep elapsed time and all other intervals.
         let fallback = selection.supported.map { !CompanionGate.read(person,defaults:defaults).allows($0) } ?? false
-        if fallback {
+        let balanceIndex = selection.balanceIndex
+        if fallback, let balanceIndex {
             var intervals = selection.intervals
-            intervals[14] = Interval(phase:.work(round:2,exercise:selection.exercises[0]),seconds:45)
+            intervals[balanceIndex] = Interval(phase:.work(round:2,exercise:selection.exercises[0]),seconds:45)
             selection = SessionProgram(format:selection.format,plan:selection.plan,intervals:intervals,states:selection.states,loads:selection.loads)
             guard selection.isPlayable else { return false }
-            if snapshot.index == 14 { snapshot.restUntil = nil }
+            if snapshot.index == balanceIndex { snapshot.restUntil = nil }
         }
         var restored = WorkoutTimer(intervals: selection.intervals)
         guard restored.restore(snapshot, as: .paused) else { return false }
-        if fallback && snapshot.index == 14 { restored.skip() }
+        if fallback && snapshot.index == balanceIndex { restored.skip() }
         if let id = progress.sessionID {
             guard let record = try? context.fetch(FetchDescriptor<WorkoutSession>()).first(where: { $0.sessionID == id }),
                   record.person == person, record.endedAt == nil,
@@ -175,6 +177,7 @@ final class WorkoutController {
 
     func pause(_ reason: PauseReason = .tapped) {
         guard outcome == nil, stage == .training || stage == .resuming, timer.state != .finished else { return }
+        hush()
         let wasTraining = stage == .training
         timer.pause()
         stage = .paused
@@ -183,13 +186,17 @@ final class WorkoutController {
         switch reason {
         case .tapped: say(CoachScript.pause)
         case .audioLost: say(CoachScript.audioLost)
-        case .left: hush()
+        case .left: break
         }
         store()
     }
 
     func resume() {
         guard person.mayTrain, stage == .paused || stage == .confirmingEnd, !expireIfNeeded() else { return }
+        if finishOnResume {
+            clearUndo()
+            return end(.completed)
+        }
         clearUndo()
         resumeLeft = .seconds(5)
         lastTick = .now
@@ -211,9 +218,14 @@ final class WorkoutController {
         store()
     }
 
+    var canSkipPaused: Bool {
+        timer.canSkip || timer.change == .watch || timer.change == .ready
+    }
+
     func skip() {
         let paused = stage == .paused
-        guard paused || stage == .training, timer.canSkip, let current = timer.current else { return }
+        guard paused || stage == .training, (paused ? canSkipPaused : timer.canSkip), let current = timer.current else { return }
+        hush()
         if paused { timer.resume() }
         defer { if paused { timer.pause() } }
         var point = timer.snapshot
@@ -221,9 +233,16 @@ final class WorkoutController {
         if let step = timer.smallMoveIndex {
             let end = current.seconds - (step + 1) * SmallMove.seconds
             point.remaining = .seconds(end + SmallMove.seconds)
-            timer.advance(by: timer.remaining - .seconds(end))
+            // Keep the last stretch reversible until the user explicitly continues.
+            if paused && end == 0 && timer.index == timer.intervals.count - 1 {
+                finishOnResume = true
+            } else {
+                timer.advance(by: timer.remaining - .seconds(end))
+            }
         } else {
-            point.remaining = .seconds(current.seconds)
+            if timer.change != nil {
+                timer.advance(by:timer.remaining)
+            } else { point.remaining = .seconds(current.seconds) }
             timer.skip()
         }
         quietUntil = 0
@@ -233,7 +252,11 @@ final class WorkoutController {
         canUndo = true
         if paused {
             timer.pause()
-            say(CoachScript.skippedWhilePaused(timer.placeName))
+            say(timer.modern ? .init(text: CoachScript.skipped) : CoachScript.skippedWhilePaused(timer.placeName))
+            return store()
+        }
+        if timer.modern {
+            say(.init(text:CoachScript.skipped))
             return store()
         }
         if let phase = timer.current?.phase,
@@ -265,7 +288,18 @@ final class WorkoutController {
         store()
     }
 
-    func askToEnd() { if stage == .paused { stage = .confirmingEnd } }
+    func askToEnd() {
+        guard stage == .paused else { return }
+        stage = .confirmingEnd
+        guard canSkipPaused else { return hush() }
+        say(.init(text: "只是这个动作不练，还是今天都不练了？"))
+    }
+
+    func stopChoice(skip: Bool) {
+        guard stage == .confirmingEnd else { return }
+        stage = .paused
+        if skip { self.skip() } else { hush() }
+    }
 
     func endEarly() {
         guard outcome == nil else { return }
@@ -310,12 +344,18 @@ final class WorkoutController {
     // MARK: Records
 
     private func clearUndo() {
+        finishOnResume = false
         undoPoint = nil
         canUndo = false
     }
 
     @discardableResult
     private func announce(second: Int) -> Bool {
+        if timer.modern {
+            guard let line = VoiceScript.line(timer, second) else { return false }
+            say(line)
+            return true
+        }
         guard let phase = timer.current?.phase,
               let line = CoachScript.line(for: phase, second: second, next: timer.upcoming, addressPrefix: person.addressPrefix, duration: timer.current?.seconds,
                                           putDown: timer.previousWasWeighted, moves: timer.current?.moves)
@@ -367,6 +407,12 @@ final class WorkoutController {
         default: .checkIn
         }
         retrySave()
+    }
+
+    func leaveUnsaved() {
+        guard saveFailed else { return }
+        context.rollback()
+        outcome = .unsaved
     }
 
     func retrySave() {

@@ -51,10 +51,11 @@ def snap(q, kind):
     k = 2 if kind == "se" else 3; at = lambda v: int(v*k+.5)/k
     x, y = at(q["x"]), at(q["y"]); q.update(w=round(at(q["x"]+q["w"])-x, 3), h=round(at(q["y"]+q["h"])-y, 3), x=round(x, 3), y=round(y, 3))
 out = {}
-for n, kinds in {**marks, **gate}.items():
-    id = int(n[:2])
+additional = json.load(open(os.path.join(ROOT, "tools", "v28", "pages.json")))
+for n, kinds in {**marks, **gate, **additional}.items():
+    id = 96 if n.startswith("31b") else int(n[:2])
     for kind, L in kinds.items():
-        items = scene(n, kind, L); boxes = []; faces = iter(WHO)
+        items = [] if n in additional else scene(n, kind, L); boxes = []; faces = iter(WHO)
         for b in L["boxes"]:
             bd = b.get("border") or {}; q = {k: b[k] for k in ("x", "y", "w", "h", "z", "radius") if k in b}
             if "bottom" in bd: items.append(dict(x=b["x"], y=b["y"]+b["h"]-bd["bottom"]["width"], w=b["w"], h=bd["bottom"]["width"], z=b["z"]+(.8 if b["w"] > 300 else 0), fill=bd["bottom"]["colour"], key="自己写" if id == 61 and b["w"] < 300 else None));
@@ -69,7 +70,7 @@ for n, kinds in {**marks, **gate}.items():
         if id == 73:
             fields = [b for b in boxes if b["w"] > 300 and "key" not in b]
             for b, k in zip(fields, ("我叫TA", "TA的名字")): b.update(key=k, button=True)
-        if id in (71, 73, 74): boxes.append(dict(x=10, y=56, w=112, h=58, z=99, key="返回", button=True))
+        if id in (71, 73, 74, 94, 95): boxes.append(dict(x=10, y=56, w=112, h=58, z=99, key="返回", button=True))
         if id == 71: boxes += [dict(x=12, y=426, w=70, h=56, z=99, key="上月", button=True), dict(x=311, y=426, w=70, h=56, z=99, key="下月", button=True)]
         buttons = [b for b in boxes if b.get("button")]
         def owner(x, y): return next((b["key"] for b in reversed(buttons) if inside(b, x, y)), None)
@@ -123,4 +124,8 @@ for n, kinds in {**marks, **gate}.items():
         out[f"{id}{kind}"] = dict(bg=L["background"], items=sorted(items, key=lambda i: i["z"]), on=sorted(on), **({"cal": cal} if cal else {}))
         if cal: print(n, kind, cal)
         if on: print(n, kind, "chosen in the design:", on)
+import sys
+sys.path.insert(0, os.path.join(ROOT, "tools", "v28"))
+from compile import customize
+customize(out)
 json.dump(out, open(os.path.join(ROOT, "design", "ParentStrength", "Resources", "Windows.json"), "w"), ensure_ascii=False, separators=(",", ":")); print(len(out), "layouts", os.path.getsize(os.path.join(ROOT, "design", "ParentStrength", "Resources", "Windows.json"))//1024, "KB")

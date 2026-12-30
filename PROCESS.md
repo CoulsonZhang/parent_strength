@@ -1128,3 +1128,24 @@ Recovered the uncommitted MVP work since ec3b647. Preserved the interrupted run'
 The active ParentStrength scheme passed 103 tests with zero failures on iPhone 17. XCTest and the Debug tour suppress speech. Run bash tools/v26/tour.sh with PS-Pro393 and PS-SE booted after a Debug build. The tour exercises live handlers with seeded records and captures the app window without system chrome.
 
 Compared all 93 [captures](validation/round26/app) with [references](validation/round26/ref). Fixed page 76 using wall time instead of the demo date, reran all 103 tests and recaptured both sizes. [Per-screen results](validation/round26/result.json) average 1.10% raw and 1.24% after blur at a channel threshold of 16/255. Exact parity remains open, especially the live QR on 74. No upload.
+
+## Round 28 · 2026-12-30
+
+Finished and pushed Round 26 in 6638239 before starting implementation. Reviewed DESIGN-V27.md, VOICE-SCRIPT.md and handoff/ROUND27-GPT.md against CZ’s 01:45 EST decisions.
+
+### Decisions and behavior
+
+- Reused the v22 window renderer and scene language for pages 84–95. The still-sore and doctor pages are Debug previews only while MVP.healthScreening remains false. The previous-stop and 120 routes remain available. Fog signals an offline connection and curtains signal unavailable sharing. A wrong code clears the digits. Added 家里人 in elder settings and a route home after repeated save failure.
+- Pause has continue, stop and red unwell. Unwell opens the 120 advice page in one tap without dialing. Stop leads to the choice screen. Skip stays paused with undo.
+- The review and Claude recommended seconds with a breathing prompt. CZ explicitly selected breath counts for balance and stretching. One displayed breath spans five seconds on the workout clock. This is a visual guide with no breath sensing. The side change gets five seconds.
+- v5 keeps format 2 and restores legacy plans with their original timing. Companion substitutions find the movement by content. Prep is 20 seconds, warmup 150 seconds and cooldown 120 seconds. All 12 changes include the first movement of each round. Finish, breathe, watch and set up take 3, 4, 8 and 5 seconds. Rowing gets ten extra seconds. Longer plans extend the breathing break. The preview asks the user to watch without following along. Push and heel tempos are 4/1/2 and 2/2/4. Unit tests assert 18:00 and 23:00.
+- Integrated 81 Mandarin line IDs. Safety prompts take priority. Pause and skip cancel speech and resume avoids replay. Counts restart on each side. Bundled recordings use the ID lookup in [asset notes](design/ASSETS.md#round-28). Fallback ranks installed zh-CN voices by quality and deprioritizes compact variants. No neural files were generated, no account was opened and no payment was made. File-only afinfo checks of system_now.m4a and system_new.m4a showed mono 22,050 Hz AAC, 55.66 and 60.66 seconds. No Mac audio playback or listening assessment.
+- Replaced the icon with the opaque 1024 px red mountain sunrise A. Xcode compiled the production icon catalog.
+
+### Validation and release gate
+
+The muted iPhone 17 simulator runs passed 109 MVP tests and 51 separate engineering tests. The library checker reported 1080, 1380, 1380 and 300 seconds. The [gallery](validation/round28/index.html) covers 86 states on each of 393×852 and SE 375×667, with [172 captures](validation/round28/app). The Debug tour uses seeded data, live handlers and targeted previews for hidden or exceptional states. It does not exercise a live invite service. Pages 91 and 94 use simulated responses. The default invite service is unavailable.
+
+Fixed blank PNG scenery, removed weights from resting scenes, adjusted clipped family content and corrected reference capture height and preview timing. Adapted 94 and 95 to compact dimensions without dedicated SE mockups. Across [42 reference pairs](validation/round28/pixels.json) the mean share of pixels differing by more than 16/255 in any RGB channel was 1.47%. Exact visual parity remains open. Largest differences include SE stretch 37b (3.96%, includes CZ’s breath display), watch 21c and breathe 21b. Other captures require visual review.
+
+Project signing settings passed. Built an unsigned generic iOS Release archive at build/Round28-final-unsigned.xcarchive with BUILD_NUMBER=28 via tools/archive.sh unsigned. Verified com.coulsonz.ParentStrength 1.0.0 (28), AppIcon output, eight calm backgrounds, 31 scene files and byte-identical Windows.json and VoiceLines.json in the product. Build 28 is a local candidate. App Store Connect number availability, distribution signing, device checks and listening review remain unverified. No export or TestFlight upload. CZ gates upload after screenshot review.

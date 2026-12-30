@@ -94,7 +94,12 @@ struct FamilySource {
                                  heard: heard, now: clock(), calendar: TrainingLog.mondayCalendar)
     }
 
-    func failed(_ sharing: FamilySharing) -> Bool { fixture == nil && sharing.lastError != nil && sharing.cache.isEmpty }
+    func failed(_ sharing: FamilySharing) -> Bool {
+        #if DEBUG
+        if Demo.name == "familyOffline" { return true }
+        #endif
+        return fixture == nil && sharing.lastError != nil
+    }
 }
 
 // MARK: Invitations

@@ -5,6 +5,7 @@ import SwiftUI
 struct CheckInView: View {
     let session: WorkoutSession
     let done: () -> Void
+    var returnHome: () -> Void = {}
     @Environment(\.modelContext) private var context
     @State private var step = 1
     @State private var difficulty: CheckIn.Difficulty?
@@ -14,7 +15,8 @@ struct CheckInView: View {
     @State private var showEmergency = false
     @State private var saveFailed = false
 
-    init(session: WorkoutSession, done: @escaping () -> Void) {
+    init(session: WorkoutSession, returnHome: @escaping () -> Void = {}, done: @escaping () -> Void) {
+        self.returnHome = returnHome
         self.session = session
         self.done = done
         #if DEBUG
@@ -41,9 +43,7 @@ struct CheckInView: View {
             if showEmergency {
                 StopAndRestView(duringWorkout: true, doneTitle: "知道了") { showEmergency = false; step = 3 }
             } else if showDizzyAdvice {
-                MessagePage(title: "先坐下歇着，别急着走动", text: "一直晕就告诉家人，去看医生。") {
-                    Button("知道了") { showDizzyAdvice = false; step = 3 }.buttonStyle(.main(.enamel))
-                }
+                WindowPage(id:86) { _ in showDizzyAdvice = false; step = 3 }
             } else {
                 question
             }
@@ -71,7 +71,7 @@ struct CheckInView: View {
                 if step == 2 && locations { locations = false } else { step -= 1 }
             } else { next() }
         }.id(id).modifier(TapGuard())
-        .alert("还没记好，请再点一次",isPresented:$saveFailed) { Button("好的") {} }
+        .saveRecovery($saveFailed, retry: next, home: { context.rollback(); returnHome() })
     }
 
     private var answered: Bool {

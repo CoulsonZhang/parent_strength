@@ -37,7 +37,7 @@ final class WindowTests: XCTestCase {
     }
 
     func testEveryPageIsCompleteAndItsButtonsFitTheScreen() {
-        let ranges: [ClosedRange<Int>] = [1...4, 10...13, 20...33, 40...46, 50...51, 60...65, 70...77, 80...83]
+        let ranges: [ClosedRange<Int>] = [1...4, 10...13, 20...33, 40...46, 50...51, 60...65, 70...77, 80...97]
         let pages: [Int] = ranges.flatMap { Array($0) }
         for id in pages {
             for se in [false, true] where !se || WindowLayout.hasSmall(id) {

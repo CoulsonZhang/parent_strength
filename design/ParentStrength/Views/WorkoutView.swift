@@ -101,22 +101,19 @@ struct WorkoutView: View {
     @ViewBuilder
     private var content: some View {
         if workout.saveFailed && workout.outcome == nil {
-            MessagePage(title: "还没记好，请再点一次") {
-                Button("再试一次") { workout.retrySave() }.buttonStyle(.main(.enamel))
-            }
+            RetryPage(retry:workout.retrySave,home:{ workout.leaveUnsaved() })
         } else {
             switch workout.stage {
             case .training: PlayerView(workout: workout)
             case .resuming: countIn
             case .paused:
-                WindowPage(id:workout.canUndo ? 31 : 30,who:workout.person.companion.rawValue,words:pausedTitle,growth:workout.timer.mountain,
-                           hides:{ $0.key == "这个不做了" && !workout.timer.canSkip }) { key in
+                WindowPage(id:workout.canUndo ? 31 : 30,who:workout.person.companion.rawValue,words:workout.canUndo ? [:] : pausedTitle) { key in
                     switch key {
-                    case "接着练":workout.resume()
-                    case "这个不做了":workout.skip()
-                    case "退回去，还是做吧":workout.undoSkip()
-                    case "今天就练到这":workout.askToEnd()
-                    default:workout.askIfUnwell()
+                    case "接着练": workout.resume()
+                    case "不练了": workout.askToEnd()
+                    case "退回去，还是做吧": workout.undoSkip()
+                    case "身体不舒服": workout.askIfUnwell()
+                    default: break
                     }
                 }
                 .id(workout.canUndo).modifier(TapGuard())
@@ -164,8 +161,9 @@ struct WorkoutView: View {
     }
 
     private var confirmEnd: some View {
-        WindowPage(id:64,who:workout.person.companion.rawValue,words:[0:"今天就练到这里吗？"],growth:workout.timer.mountain) { key in
-            if key == "不练了" { workout.endEarly() } else { workout.resume() }
+        WindowPage(id:96,who:workout.person.companion.rawValue, disabled:workout.canSkipPaused ? [] : ["只是这个动作"]) { key in
+            if key == "今天都不练了" { workout.endEarly() }
+            else { workout.stopChoice(skip:key == "只是这个动作") }
         }
     }
 }
@@ -178,11 +176,17 @@ struct PlayerView: View {
         let scene = PlayerScene(workout.timer)
         let window = TrainingWindow(timer:workout.timer,scene:scene,showCoach:true,volumeLow:volumeLow)
         let id = layout(scene)
-        let number = scene.rep ?? workout.timer.visibleCountdown
+        let timer = workout.timer
+        let number = scene.rep ?? timer.breathTime.map { Int($0 / 5)+1 } ?? timer.visibleCountdown
+        let hidden = (timer.change != nil && timer.countdown > 3) || timer.guidance == "先看，别跟"
         let index = id == 29 ? 4 : scene.rep != nil ? 3 : 2
         WindowPage(id:id,who:workout.person.companion.rawValue,
-                   words:[0:window.cue,index:String(number)],growth:workout.timer.mountain,
-                   pose:window.pose ?? resting) { _ in workout.pause() }
+                   words:timer.breathTime == nil ? [0:window.cue,index:String(number)] : [0:window.cue,2:String(number),3:"息"],
+                   growth:timer.displayMountain,
+                   pose:window.pose ?? resting,
+                   hides:{ hidden && ($0.index ?? 0) >= 2 },
+                   controls:AnyView(TrainingGuide(timer:timer).allowsHitTesting(false)),
+                   pulse:timer.breathTime ?? (timer.change == .breathe ? timer.preciseTime-3 : nil)) { _ in workout.pause() }
         .foregroundStyle(Color.ink)
         .background(Color.page.ignoresSafeArea())
         .sensoryFeedback(.impact(weight: .heavy), trigger: scene.name)

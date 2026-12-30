@@ -84,9 +84,9 @@ struct WorkoutPlan: Codable, Equatable {
     static let a = practice(.introduction, alternate: false)
     static let b = practice(.introduction, alternate: true)
 
-    static func practice(_ stage: PracticeStage, alternate: Bool) -> WorkoutPlan {
+    static func practice(_ stage: PracticeStage, alternate: Bool, version: Int = 5) -> WorkoutPlan {
         let row = Slot(.pull, "row"), hinge = Slot(.hinge, stage.hinge)
-        return WorkoutPlan(id: alternate ? "B" : "A", version: 4, slots: [
+        return WorkoutPlan(id: alternate ? "B" : "A", version: version, slots: [
             Slot(.balance, "tandem"),
             Slot(.squat, "chairStand"), Slot(.push, "wallPush"),
             alternate ? hinge : row, alternate ? row : hinge,
@@ -106,7 +106,21 @@ struct WorkoutPlan: Codable, Equatable {
                  equipment: Set<Equipment> = Set(Equipment.allCases),
                  pain: Set<CheckIn.Discomfort> = [],
                  states: [String: Progression] = [:]) throws -> SessionProgram {
-        let library = supplied ?? ExerciseLibrary.practice(stage)
+        let modern = version == 5
+        var library = supplied ?? ExerciseLibrary.practice(stage)
+        if modern {
+            for i in library.indices {
+                guard let dose = library[i].dose else { continue }
+                guard dose == Dose(dose.movement,stage:stage) || dose == Dose(dose.movement,stage:stage,modern:true) else { throw Failure.invalidLibrary }
+                let updated = Dose(dose.movement, stage: stage, modern: true)
+                library[i].dose = updated
+                library[i].target = updated.target
+                library[i].guide.amount = updated.target
+                if dose.movement == .tandem && stage == .introduction {
+                    library[i].guide.spokenAmount = "每边最多十五秒。"
+                }
+            }
+        }
         let legacy = version == 1 && id == "A" && library == ExerciseLibrary.original
         guard slots.count == 6, Set(library.map(\.id)).count == library.count,
               library.allSatisfy({ !$0.id.isEmpty && $0.version > 0 }) else { throw Failure.invalidLibrary }
@@ -121,7 +135,7 @@ struct WorkoutPlan: Codable, Equatable {
                     && $0.contraindications.isDisjoint(with: pain) && loads[$0.id] == nil
             }) else { throw Failure.unavailable(slot.pattern) }
             if !legacy {
-                guard let dose = exercise.dose, dose == Dose(dose.movement, stage: stage),
+                guard let dose = exercise.dose, dose == Dose(dose.movement, stage: stage, modern: modern),
                       exercise.guide.bothSides == (dose.switchSeconds > 0),
                       slot.pattern != .hinge || exercise.id == stage.hinge else { throw Failure.invalidLibrary }
             }
@@ -130,18 +144,22 @@ struct WorkoutPlan: Codable, Equatable {
             starting[exercise.id] = state
             loads[exercise.id] = state.load(for: exercise)
         }
-        let revised = version == 4
+        let revised = version >= 4
         var intervals = [
-            Interval(phase: .preparation, seconds: 60),
-            Interval(phase: .warmup, seconds: 165, moves: revised ? SmallMove.warmupV3 : nil)
+            Interval(phase: .preparation, seconds: modern ? 20 : 60),
+            Interval(phase: .warmup, seconds: modern ? 150 : 165, moves: revised ? SmallMove.warmupV3 : nil)
         ]
         for round in 1...2 {
-            if round == 2 { intervals.append(Interval(phase: .rest, seconds: 45)) }
+            if round == 2 { intervals.append(Interval(phase: .rest, seconds: modern && stage == .introduction ? 35 : 45)) }
             for (index, exercise) in selected.enumerated() {
-                if index > 0 { intervals.append(Interval(phase: .transition(round: round), seconds: stage.transition)) }
+                if modern {
+                    let buffer = (stage == .introduction ? 20 : 22) + (exercise.id == "row" ? 10 : 0)
+                    intervals.append(Interval(phase: .transition(round: round), seconds: buffer))
+                } else if index > 0 { intervals.append(Interval(phase: .transition(round: round), seconds: stage.transition)) }
                 intervals.append(Interval(phase: .work(round: round, exercise: exercise), seconds: exercise.dose?.seconds ?? 45))
             }
         }
+        if modern { intervals.append(Interval(phase: .transition(round: 2), seconds: 15)) }
         let cooldown = revised ? SmallMove.cooldownV3(alternate: id == "B") : nil
         intervals.append(Interval(phase: .cooldown, seconds: 120, moves: cooldown))
         guard intervals.reduce(0, { $0 + $1.seconds }) == stage.minutes * 60 else { throw Failure.invalidLibrary }
@@ -220,7 +238,7 @@ extension Person {
 
 extension SessionProgram {
     var isPlayable: Bool {
-        guard intervals.count == 26, intervals.allSatisfy({ (1...3600).contains($0.seconds) }),
+        guard (1...5).contains(plan.version), intervals.count == (plan.version == 5 ? 29 : 26), intervals.allSatisfy({ (1...3600).contains($0.seconds) }),
               exercises.count == 6 else { return false }
         guard !intervals.contains(where: {
             if case let .work(_,e) = $0.phase { return e.id == "seatedTurn" || (format == 1 && SupportedMove(rawValue:e.id) != nil) }
@@ -237,8 +255,8 @@ extension SessionProgram {
         let stage: PracticeStage
         if exercises.compactMap({ $0.dose?.reps }).first == 5 { stage = .introduction }
         else { stage = exercises.contains { $0.id == "wallHinge" } ? .weekThree : .ongoing }
-        if plan.version == 4 {
-            guard plan == WorkoutPlan.practice(stage, alternate: plan.id == "B"),
+        if plan.version >= 4 {
+            guard plan == WorkoutPlan.practice(stage, alternate: plan.id == "B", version: plan.version),
                   exercises.first?.dose?.movement == .tandem else { return false }
         }
         guard let expected = try? plan.compose(stage: stage, library: exercises, states: states) else { return false }

@@ -29,7 +29,19 @@ struct Dose: Codable, Equatable {
     let reps: Int?
     let switchSeconds: Int
 
-    init(_ movement: Movement, stage: PracticeStage) {
+    // Missing on stored v1–4 doses. Keep their original beat map and hold length.
+    let cadence: Int?
+    var beats: [(word: String, seconds: Int)] {
+        guard cadence != nil else { return movement.beats }
+        switch movement {
+        case .push: return [("靠近",4), ("停",1), ("推开",2)]
+        case .raise: return [("踮起",2), ("停住",2), ("慢落",4)]
+        default: return movement.beats
+        }
+    }
+
+    init(_ movement: Movement, stage: PracticeStage, modern: Bool = false) {
+        cadence = modern ? (stage == .introduction ? 15 : 20) : nil
         self.movement = movement
         reps = movement.beats.isEmpty ? nil : stage == .introduction ? 5 : 8
         switch movement {
@@ -39,8 +51,8 @@ struct Dose: Codable, Equatable {
         }
     }
 
-    var secondsPerRep: Int { movement.beats.reduce(0) { $0 + $1.seconds } }
-    var sideSeconds: Int { reps.map { $0 * secondsPerRep } ?? 20 }
+    var secondsPerRep: Int { beats.reduce(0) { $0 + $1.seconds } }
+    var sideSeconds: Int { reps.map { $0 * secondsPerRep } ?? cadence ?? 20 }
     var seconds: Int { switchSeconds == 0 ? sideSeconds : 2 * sideSeconds + switchSeconds }
     var target: String {
         let prefix = switchSeconds == 0 ? "" : "每边"
@@ -93,7 +105,7 @@ struct Dose: Codable, Equatable {
         }
         let rep = elapsed / secondsPerRep + 1
         var offset = elapsed % secondsPerRep
-        for (index, beat) in movement.beats.enumerated() {
+        for (index, beat) in beats.enumerated() {
             if offset < beat.seconds {
                 let count = index == 0 ? "\(rep)，" : ""
                 return Moment(side: side, hint: "\(rep) / \(reps) · \(beat.word)",

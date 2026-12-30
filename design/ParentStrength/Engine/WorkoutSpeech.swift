@@ -2,13 +2,23 @@ import AVFoundation
 import Combine
 
 @MainActor
-final class WorkoutSpeech: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
+final class WorkoutSpeech: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     static var muted: Bool {
         let process = ProcessInfo.processInfo
         return UserDefaults.standard.bool(forKey:"silentCoach") || process.environment["XCTestConfigurationFilePath"] != nil ||
             NSClassFromString("XCTestCase") != nil || process.arguments.contains("-mute") ||
             process.arguments.contains("-demo")
     }
+
+    private var player: AVAudioPlayer?
+    private lazy var mandarin = AVSpeechSynthesisVoice.speechVoices()
+        .filter { $0.language == "zh-CN" && !$0.voiceTraits.contains(.isPersonalVoice) }
+        .max { lhs, rhs in
+            func rank(_ v: AVSpeechSynthesisVoice) -> Int {
+                Int(v.quality.rawValue) * 10 - (v.identifier.contains("super-compact") ? 2 : v.identifier.contains("compact") ? 1 : 0)
+            }
+            return rank(lhs) < rank(rhs)
+        } ?? AVSpeechSynthesisVoice(language:"zh-CN")
 
     private let synth = AVSpeechSynthesizer()
     private let audio = AVAudioSession.sharedInstance()
@@ -23,12 +33,12 @@ final class WorkoutSpeech: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         synth.delegate = self
     }
 
-    func speak(_ event: CuePlanner.Event, second: Int = 0, prefix: String = "") {
+    func speak(_ event: CuePlanner.Event, second: Int = 0, prefix: String = "", id: String? = nil) {
         guard !Self.muted, let text = CuePlanner.cue(event, second: second) else { return }
         let incoming = CuePlanner.priority(event, second: second)
-        if latest != nil && incoming < priority {
+        if (latest != nil || player != nil) && incoming < priority {
             // Keep only the latest control or phase entry during a safety warning.
-            if priority == .safety && second == 0 {
+            if priority == .safety && second == 0 && id == nil {
                 pending = event
                 pendingPrefix = prefix
             }
@@ -37,9 +47,11 @@ final class WorkoutSpeech: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         pending = nil
         priority = incoming
         let utterance = AVSpeechUtterance(string: prefix + text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "zh-CN")
+        utterance.voice = mandarin
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.84
         // Replace stale instructions immediately, including for safety and stop.
+        player?.stop()
+        player = nil
         latest = utterance
         synth.stopSpeaking(at: .immediate)
         do {
@@ -48,6 +60,15 @@ final class WorkoutSpeech: NSObject, ObservableObject, AVSpeechSynthesizerDelega
                 try audio.setActive(true)
                 active = true
             }
+            let key = id ?? VoiceScript.lines.first(where: { $0.value == text })?.key
+            if prefix.isEmpty, let key, VoiceScript.lines[key] == text {
+                for ext in ["m4a","wav","mp3"] {
+                    guard let url = Bundle.main.url(forResource:key, withExtension:ext),
+                          let recording = try? AVAudioPlayer(contentsOf:url) else { continue }
+                    recording.delegate = self
+                    if recording.play() { player = recording; return }
+                }
+            }
             synth.speak(utterance)
         } catch {
             latest = nil
@@ -55,7 +76,25 @@ final class WorkoutSpeech: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         }
     }
 
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        recordingEnded(ObjectIdentifier(player), failed: !flag)
+    }
+
+    nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        recordingEnded(ObjectIdentifier(player), failed: true)
+    }
+
+    private nonisolated func recordingEnded(_ id: ObjectIdentifier, failed: Bool) {
+        Task { @MainActor in
+            guard let player, ObjectIdentifier(player) == id, let latest else { return }
+            self.player = nil
+            if failed && !Self.muted { synth.speak(latest) } else { ended(latest) }
+        }
+    }
+
     func silence() {
+        player?.stop()
+        player = nil
         pending = nil
         latest = nil
         synth.stopSpeaking(at: .immediate)

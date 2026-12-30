@@ -15,6 +15,8 @@ extension WorkoutTimer {
     func pose(reduced: Bool) -> String? {
         guard let current else { return nil }
         if restUntil != nil { return nil }
+        if let pose = changePose(reduced:reduced) { return pose }
+        if modern && (current.phase == .rest || (current.seconds == 15 && upcoming == nil)) { return "sit" }
         let time = Double(current.seconds) - remaining / .seconds(1)
         if let step = smallMoveIndex, let moves = current.moves,
            let key = moves[step].motion ?? (current.phase == .warmup ? [0:"marchStep",3:"tableHinge",4:"stand.slow"][step] : nil) {
@@ -38,14 +40,15 @@ extension WorkoutTimer {
             return dose.movement == .stationary ? "hold" : dose.movement.artStem + "_0"
         case let .work(_, exercise):
             if (exercise.id == "tandem" || SupportedMove(rawValue:exercise.id) != nil), restUntil == nil {
-                return WindowMotion.pose(exercise.id, at: time, reduced: reduced)
+                let shift = exercise.id == "tandem" && current.seconds == 35 && time >= 15 ? 5.0 : 0
+                return WindowMotion.pose(exercise.id, at: time + shift, reduced: reduced)
             }
             guard restUntil == nil, let dose = exercise.dose, let pace, pace.side != .switching else { return nil }
             if dose.movement == .stationary { return pace.side == .left ? "hold_left" : "hold" }
             let stem = exercise.id == "hinge" ? "freeHinge" : (exercise.id == "row" && pace.side == .left ? "row_left" : dose.movement.artStem)
             let sideStart = pace.side == .left ? dose.sideSeconds + dose.switchSeconds : 0
             var offset = time - Double(sideStart + ((pace.rep ?? 1) - 1) * dose.secondsPerRep)
-            for (index, beat) in dose.movement.beats.enumerated() {
+            for (index, beat) in dose.beats.enumerated() {
                 if offset < Double(beat.seconds) {
                     let t = max(0, offset / Double(beat.seconds))
                     let motion = reduced ? 1 : t * t * (3 - 2 * t)
@@ -99,6 +102,7 @@ struct TrainingWindow: View {
             }
         }
         #endif
+        if let title = timer.changeTitle { return title }
         if scene.isPreparation { return "坐好，马上开始" }
         if timer.restUntil != nil || timer.pace?.side == .switching { return scene.hint }
         if timer.pace?.rep == nil, let action = scene.action { return action }
@@ -173,5 +177,117 @@ struct TrainingWindow: View {
 
     private func layer(_ name: String) -> some View {
         Image("window_" + name).resizable().frame(width: 393, height: 612)
+    }
+}
+
+extension WorkoutTimer {
+    // Reserve the final part of each completed set's rise for the three-second finish.
+    var displayMountain: Double {
+        guard modern else { return mountain }
+        if case .work = current?.phase, let current, index+1 < intervals.count,
+           case .transition = intervals[index+1].phase, index+2 < intervals.count,
+           case .work = intervals[index+2].phase {
+            return max(0,mountain - 0.03 * preciseTime / Double(current.seconds))
+        }
+        if change == .finish, case let .work(round,e) = intervals[index-1].phase,
+           !skippedExercises.contains(where: { $0.round == round && $0.exerciseID == e.id }) {
+            return max(0,mountain - 0.03 * (1 - min(1,preciseTime / 2)))
+        }
+        return mountain
+    }
+
+    var preciseTime: Double { Double(current?.seconds ?? 0) - remaining / .seconds(1) }
+
+    var breathTime: Double? {
+        guard modern, restUntil == nil else { return nil }
+        if case let .work(_, e) = current?.phase, e.id == "tandem", pace?.side != .switching {
+            return preciseTime - (pace?.side == .left ? Double((e.dose?.sideSeconds ?? 20)+5) : 0)
+        }
+        if current?.phase == .cooldown, (5..<25).contains(elapsed % 30) {
+            return preciseTime.truncatingRemainder(dividingBy:30) - 5
+        }
+        return nil
+    }
+
+    var guidance: String? {
+        guard modern else { return nil }
+        if change == .watch || (smallMoveIndex != nil && elapsed % 30 < 5) { return "先看，别跟" }
+        guard breathTime != nil else { return nil }
+        if let i = smallMoveIndex, let move = current?.moves?[i] {
+            switch move.motion {
+            case "calfStretch.right": return "右脚跟踩实"
+            case "calfStretch.left": return "左脚跟踩实"
+            case "seatedHamstring.right": return "右腿伸直"
+            case "seatedHamstring.left": return "左腿伸直"
+            default: return move.name
+            }
+        }
+        return pace?.hint
+    }
+
+    var changeTitle: String? {
+        guard modern else { return nil }
+        if breathTime != nil { return "慢慢呼吸" }
+        if current?.phase == .rest { return "坐下歇一歇" }
+        guard case .transition = current?.phase else { return nil }
+        guard let upcoming else { return "准备放松" }
+        switch change {
+        case .finish:
+            if previousWasWeighted { return "先放稳哑铃" }
+            if case let .work(_,e) = intervals[index-1].phase {
+                return (["chairStand":"起立","wallPush":"推墙","heelRaise":"踮脚","row":"划船"][e.id] ?? e.name) + "做完了"
+            }
+            return intervals[index-1].phase == .rest ? "准备第二轮" : "热身做完了"
+        case .breathe: return upcoming.id == "row" && elapsed >= 7 ? "拿一只哑铃" : "喘口气"
+        case .watch: return "下一个：" + (["wallPush":"推墙","row":"单手划船","heelRaise":"扶稳踮脚"][upcoming.id] ?? upcoming.guide.name)
+        case .ready: return upcoming.id == "chairStand" ? "坐稳，准备" : "站好，准备"
+        case nil: return nil
+        }
+    }
+
+    func changePose(reduced:Bool) -> String? {
+        guard let change, let upcoming else { return nil }
+        switch change {
+        case .finish:
+            let previous = intervals[index-1]
+            if previous.phase == .rest { return "sit" }
+            var last = WorkoutTimer(intervals:[previous])
+            last.start()
+            last.advance(by:.milliseconds(previous.seconds*1000-1))
+            return last.pose(reduced:reduced) ?? "march"
+        case .breathe: return "calm"
+        case .watch, .ready:
+            let t = change == .ready ? 0 : max(0,13 - remaining / .seconds(1))
+            if let move = SupportedMove(rawValue:upcoming.id) { return WindowMotion.pose(move.rawValue,at:t,reduced:reduced) }
+            guard let dose = upcoming.dose else { return nil }
+            if dose.movement == .tandem {
+                let frame = reduced ? 8 : Int(min(8,(change == .ready ? max(0,5 - remaining / .seconds(1)) : t)*4))
+                return "tandem_right_\(frame)"
+            }
+            var demo = WorkoutTimer(intervals:[Interval(phase:.work(round:1,exercise:upcoming),seconds:dose.seconds)])
+            demo.start()
+            demo.advance(by:.seconds(reduced ? 0 : max(0,t - Double(8-dose.secondsPerRep)/2).clampedBelow(Double(dose.secondsPerRep))))
+            return demo.pose(reduced:false)
+        }
+    }
+}
+
+private extension Double {
+    func clampedBelow(_ end: Double) -> Double { min(self,end-0.001) }
+}
+
+struct TrainingGuide: View {
+    let timer: WorkoutTimer
+    var body: some View {
+        let small = UIScreen.main.bounds.height / UIScreen.main.bounds.width < 1.95
+        if let tag = timer.guidance {
+            HStack(spacing:7) {
+                Image(tag == "先看，别跟" ? "icon_play" : "icon_yes").resizable().frame(width:26,height:26)
+                Text(tag).windowText(small ? 23 : 25,bold:true)
+            }
+            .padding(.horizontal,14).frame(height:small ? 48 : 54).foregroundStyle(.white)
+            .background(Color(hex:0x1D3F72),in:Capsule())
+            .offset(x:16,y:small ? 26 : 64)
+        }
     }
 }

@@ -7,3 +7,11 @@ The active target compiles [HardyAssets.xcassets](ParentStrength/Resources/Hardy
 Paths in the original handoff refer to the exporting workspace. In this checkout run `python3 tools/v26/windows.py` from the repository root to regenerate Windows.json. The app draws the layers, text, live controls and current state at runtime. Reference screenshots stay outside the target.
 
 The eight character keys are lan, guo, min, qiang, yue, song, zhen and bo. Left-hand tracks have their own artwork. The catalog contains seatedTurn artwork for isolated review. It has no playable slot.
+
+## Round 28
+
+From the repository root run `python3 tools/v26/windows.py` to rebuild Windows.json. It uses the checked-in measurements in tools/v28/pages.json and adjustments in tools/v28/compile.py. The local Claude design workspace is needed only for re-exporting the v27 source art and references with tools/v28/export.py, calm.py and training_refs.py. Use /usr/bin/python3 with Pillow on the validation Mac. The calm window artwork removes the weights from the original eight scenes. AppIcon.appiconset uses the opaque 1024 px red mountain sunrise A.
+
+After a Debug simulator build, boot PS-Pro393 and PS-SE and run `OUT=validation/round28/app bash tools/v26/tour.sh` followed by `/usr/bin/python3 tools/v28/report.py`. Keep OUT set to protect the Round 26 captures.
+
+For a recorded cue, add the line ID from ParentStrength/Resources/VoiceLines.json as a file in ParentStrength/Resources, for example `ready.1.m4a`. Keep the ID including dots. Check the built app bundle root for the file. Lookup order is m4a, wav, mp3, then system speech. Check timing against the cue interval before approving a recording.

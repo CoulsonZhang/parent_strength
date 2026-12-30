@@ -6,7 +6,8 @@ import SwiftUI
 struct ParentStrengthApp: App {
     @UIApplicationDelegateAdaptor(SharingAppDelegate.self) private var delegate
     @Environment(\.scenePhase) private var phase
-    private let container: ModelContainer? = {
+    @State private var container = Self.openStore()
+    private static func openStore() -> ModelContainer? {
         #if DEBUG
         if Demo.isActive { return Demo.container() }
         #endif
@@ -22,7 +23,7 @@ struct ParentStrengthApp: App {
             print("Store initialization failed: \(error)")
             return nil
         }
-    }()
+    }
 
     @ViewBuilder private var root: some View {
         #if DEBUG
@@ -52,7 +53,7 @@ struct ParentStrengthApp: App {
                         #endif
                     }
             } else {
-                Text("无法打开训练记录，请稍后重新打开应用。")
+                WindowPage(id:90) { _ in container = Self.openStore() }
             }
         }
     }

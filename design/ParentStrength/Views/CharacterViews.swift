@@ -45,7 +45,7 @@ struct CharacterPickView: View {
             if let option = Companion(rawValue:key) { selected = option }
             else if key == "返回" { back?() }
             else { do { try save(current) } catch { saveFailed = true } }
-        }.alert("没能保存，请再点一次",isPresented:$saveFailed) { Button("好的") {} }
+        }.saveRecovery($saveFailed, retry: { do { try save(current) } catch { saveFailed = true } }, home: { back?() })
     }
 
 }

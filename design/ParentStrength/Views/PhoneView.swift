@@ -8,6 +8,7 @@ struct PhoneView: View {
     @StateObject private var directory = FamilyDirectory()
     @State private var destination: DeviceIdentity.Destination?
     @State private var source = FamilySource()
+    @State private var retryWrite: (() -> Void)?
     @State private var failed = false
     @State private var saveFailed = false
     @State private var startingToTrain = false
@@ -48,15 +49,13 @@ struct PhoneView: View {
                 }
             case nil:
                 if failed {
-                    MessagePage(title: "暂时打不开练习记录", text: "记录还在，没有丢。请再试一次，还不行就请家里人看看。") {
-                        Button("再试一次", action: load).buttonStyle(.main(.enamel))
-                    }
+                    WindowPage(id:90) { _ in load() }
                 } else { Color.porcelain.ignoresSafeArea() }
             }
         }
         .environmentObject(directory)
         .preferredColorScheme(.light)
-        .alert("没能保存，请再试一次", isPresented: $saveFailed) { Button("好的") {} }
+        .saveRecovery($saveFailed, retry: { retryWrite?() }, home: { retryWrite = nil; load() })
         .onAppear { if destination == nil { load() } }
     }
 
@@ -93,14 +92,15 @@ struct PhoneView: View {
         save(isNew: false) { try DeviceIdentity.change(to: role, in: context) }
     }
 
-    private func save(isNew new: Bool = true, _ write: () throws -> DeviceIdentity.Destination) {
+    private func save(isNew new: Bool = true, _ write: @escaping () throws -> DeviceIdentity.Destination) {
         do {
             let next = try write()
+            retryWrite = nil
             isNew = new
             startingToTrain = false
             becomingElder = false
             destination = next
-        } catch { saveFailed = true }
+        } catch { retryWrite = { save(isNew: new, write) }; saveFailed = true }
     }
 }
 
@@ -180,7 +180,12 @@ struct JoinView: View {
     let skip: () -> Void
     let joined: (ShareRequest) -> Void
     @State private var code = Self.firstCode
-    @State private var message = ""
+    @State private var message: String = {
+        #if DEBUG
+        if Demo.name == "wrongCode" { return "invalid" }
+        #endif
+        return ""
+    }()
     @State private var working = false
 
     private static var firstCode: String {
@@ -200,13 +205,14 @@ struct JoinView: View {
     var body: some View {
         var digits = [Int:String]()
         for i in 0..<6 { digits[2+i] = i < code.count ? String(Array(code)[i]) : "" }
-        return WindowPage(id:75,date:date,words:digits,disabled:code.count == 6 ? [] : ["接上"]) { key in
-            if key == "返回" { skip() }
+        return WindowPage(id:message.isEmpty ? 75 : message == "invalid" ? 91 : 88,date:date,words:digits,disabled:code.count == 6 ? [] : ["接上"]) { key in
+            if key == "好的" { message = "" }
+            else if key == "返回" { skip() }
             else if key == "删除" { if !code.isEmpty { code.removeLast() } }
             else if key == "接上" { if code.count == 6 { redeem() } }
-            else if code.count < 6 { code += key }
+            else if code.count < 6 { message = ""; code += key }
         }.disabled(working)
-        .alert(message,isPresented:Binding(get:{ !message.isEmpty },set:{ _ in message = "" })) { Button("好的") {} }
+
     }
 
     private func redeem() {
@@ -214,7 +220,7 @@ struct JoinView: View {
         Task {
             defer { working = false }
             do { joined(try await invites.redeem(code: code)) } catch FamilyError.invalidShare {
-                message = "这个数字不对，或者过期了"
+                code = ""; message = "invalid"
             } catch { message = "没接上，请检查网络再试" }
         }
     }

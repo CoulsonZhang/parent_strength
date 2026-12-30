@@ -29,18 +29,25 @@ enum SupportedMove: String, Codable {
 }
 
 extension SessionProgram {
+    var balanceIndex: Int? {
+        intervals.firstIndex {
+            if case let .work(2, e) = $0.phase { return e.pattern == .balance }
+            return false
+        }
+    }
+
     var supported: SupportedMove? {
-        guard intervals.indices.contains(14), case let .work(2,e) = intervals[14].phase else { return nil }
+        guard let index = balanceIndex, case let .work(2,e) = intervals[index].phase else { return nil }
         return SupportedMove(rawValue:e.id)
     }
 
     func replacingBalance(_ move: SupportedMove?) -> Self {
-        guard let move, plan.version == 4, intervals.count == 26,
-              case let .work(2,e) = intervals[14].phase, e.id == "tandem",
+        guard let move, plan.version >= 4, let index = balanceIndex,
+              case let .work(2,e) = intervals[index].phase, e.id == "tandem",
               intervals.reduce(0, { $0+$1.seconds }) == 1380,
               move != .sideSteps || plan.id == "B" else { return self }
         var copy = intervals
-        copy[14] = Interval(phase:.work(round:2,exercise:move.exercise),seconds:45)
+        copy[index] = Interval(phase:.work(round:2,exercise:move.exercise),seconds:45)
         return SessionProgram(format:format,plan:plan,intervals:copy,states:states,loads:loads)
     }
 }
@@ -79,7 +86,7 @@ struct CompanionGate: Codable, Equatable {
     }
 
     func candidate(for person: Person, program: SessionProgram, now: Date = .now) -> SupportedMove? {
-        guard person.profileID != nil, program.plan.version == 4,
+        guard person.profileID != nil, program.plan.version >= 4,
               program.intervals.reduce(0, { $0+$1.seconds }) == 1380 else { return nil }
         let waiting = (retry ?? .distantPast) > now
         guard let taps else { return waiting ? nil : .toeTaps }

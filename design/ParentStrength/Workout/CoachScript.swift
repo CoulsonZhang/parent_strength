@@ -3,16 +3,17 @@ enum CoachScript {
     struct Line: Equatable {
         let text: String
         var priority = CuePlanner.Priority.normal
+        var id: String?
     }
 
-    static let pause = Line(text: "停下了，歇一会儿。不舒服，就按红框的按钮。")
+    static let pause = Line(text: "停下了，歇一会儿。")
     static let backFromUnwell = Line(text: "好，先歇着，不着急。")
-    static let undone = Line(text: "好，这个还做。")
+    static let undone = Line(text: "好，退回来，还做刚才那个。")
     static let audioLost = Line(text: "声音断开了，先停一下。")
     static let resume = Line(text: "站好，马上继续。")
     static let stopEarly = Line(text: "好，今天就到这。能来练就很好。")
     static let discomfort = Line(text: "马上停下，坐稳。胸口痛、喘不上气，马上打一二零。", priority: .stop)
-    static let finish = Line(text: "今天练习到这里，辛苦了。歇一歇，喝口水。")
+    static let finish = Line(text: "今天练完了，辛苦了。歇一歇，喝口水。")
     /// Most exercises were skipped, so it thanks without saying the workout is finished.
     static let finishShort = Line(text: "今天辛苦了。歇一歇，喝口水。")
     static let skipped = "好，这个不做了。"

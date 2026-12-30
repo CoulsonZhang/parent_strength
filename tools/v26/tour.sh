@@ -11,7 +11,7 @@ walk() {
   xcrun simctl terminate "$1" $ID 2>/dev/null
   local only=(); [ -n "$2" ] && only=(-only "$2")
   local pid; pid=$(xcrun simctl launch "$1" $ID -demo tour -mute YES "${only[@]}" | awk '{print $2}')
-  for _ in $(seq 120); do [ -f "$data/Documents/tour/done" ] && break; kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+  for _ in $(seq 200); do [ -f "$data/Documents/tour/done" ] && break; kill -0 "$pid" 2>/dev/null || break; sleep 1; done
   [ -f "$data/Documents/tour/done" ] || echo "tour did not finish on $1"
   cp "$data"/Documents/tour/*.png "$OUT/"; [ -s "$data/Documents/tour/done" ] && echo "$1 never reached the designed moment: $(cat "$data/Documents/tour/done")"
 }
