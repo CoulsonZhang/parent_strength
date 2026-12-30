@@ -1279,3 +1279,16 @@ Uploaded 硬朗 1.0.0 (30) at 07:22 EST, same method as Round 31, internal testi
 2. Voice C: decided against. Those lines keep 0.33 s.
 3. Voice timing, sound and real motion on a physical iPhone: not possible here.
 4. Largest text size and a trial with an elder: not done.
+
+## Round 32 · 2026-12-30 · Independent verification after Round 34
+
+Started clean at 1c376c32, matching GitHub main. Only PROCESS.md differs from the uploaded source at 832ca6c7. Reviewed BRIEF34, DESIGN33 and the REVIEW30 phone checklist. The owner pack is at `~/cz-parent-strength-gpt/SUMMARY-OVERNIGHT.md`.
+
+- Traced 42 through CheckInView to UnwellCheckView (32). Opening requests CoachScript.discomfort once. The one-second guard applies. Back preserves the selected answers. On 86 only 还是不舒服 opens 32, back restores 86 and 知道了 advances. With screening hidden the chest/dizziness option on 65 reaches 33. The other rest option goes home.
+- PlayerView reads Reduce Motion directly, passes it to the pose calculation and quantizes the mountain into sixteenths. WindowPage suppresses the pulse and fades poses over 0.25 s. Checked the tests for two preview poses, held beats and identical voice, counts and timing.
+- Compared the distribution archive and local signed IPA with source. Build 1.0.0 (30) has byte-identical Windows.json and VoiceLines.json. No draft stroke phrases found in the app source, decoded resources or executable. Clinician review remains open.
+- Checked all [146 screenshots](validation/round34/README.md) visually in pairs and against the local tour output. Both sizes show the watch cue at 541 s and an empty-handed hinge at 565 s. The changes to the emergency routes, 86, chair rise, rowing props, checklist, early-stop mountain and compact layouts are present. No replacement captures needed.
+- The internal-only export and build/upload34.log show successful upload and Processing at 07:22 EST. Apple's 07:25 EST build 30 email confirms delivery. No proof of processing completion, assignment or internal installation. No TestFlight changes, phone calls or Mac audio playback this round.
+- Independent muted runs via tools/test.sh passed 134 app unit and 13 UI tests on iPhone 17, plus 51 engineering tests on iPhone 17 Pro. Zero failures across 198 tests. Local logs are build/verify32-design.log and build/verify32-eng.log. Library totals 1080, 1380, 1380 and 300 seconds. Signing settings passed.
+- The 96-entry voice file includes A and the six shorter cues. B advances the final count. C remains excluded. testSilentVoiceBudgets passed all 18 plan variants with no estimated overlap. Minimum slack rounded to 0.33 s for rep.1, rep.2, stand.up, row.pull and heel.up. hinge.next had 0.88 s and rep.last 1.31 s. Device timing and listening remain open.
+- No new P0 or P1, red test or capture gap found. Documentation only. No build 31.
