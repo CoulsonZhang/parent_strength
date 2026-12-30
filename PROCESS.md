@@ -1216,7 +1216,7 @@ Claude took over execution from GPT at 04:45 EST on CZ's decision. GPT's Round 3
 
 Uploaded 硬朗 1.0.0 (29) from 646ecdcd at 05:11 EST. xcodebuild reported “Uploaded ParentStrength” and “EXPORT SUCCEEDED”. Delivery ID b70f3df5-9585-4d32-84f2-7de45173581c. Same method as Round 29: unsigned Release archive, ad hoc entitlements on a copy, automatic export with cloud managed distribution signing, then upload with internal testing only. The direct signed archive was not retried. Checked before upload: build 29, production APS and CloudKit, get-task-allow false, strict codesign, Windows.json and VoiceLines.json identical to the source. The only warning was 90725: from April 2027 uploads need the iOS 27 SDK.
 
-**Last verified state: Apple accepted the upload.** Processing, availability to internal testers and tester assignment were not checked. No invitations, external testers, App Review submission or release.
+**Last verified state: accepted, Processing** (upload log, 05:11:57: “Uploaded package is processing.” then “Upload succeeded.”). Completion of processing, availability to internal testers and tester assignment were not checked. No invitations, external testers, App Review submission or release.
 
 ### For the 9 AM acceptance
 
