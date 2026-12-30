@@ -1487,7 +1487,7 @@ Brief: ROUND 47, 16:19 EST. **Not signed, not exported, not uploaded.**
 - testAnswersDoNotMove and four others also passed in the 375×667 window on iPad mini.
 - Library 1080, 1380, 1380, 300. Signing settings and git diff --check passed.
 - [Captures](validation/round47/README.md) were looked at. The Mac was muted and nothing was played.
-- Disk: 15 GiB free before, 13 GiB at the lowest reading.
+- Disk: 15 GiB free before, 13 GiB at the lowest reading, 13 GiB after deleting test bundles, DerivedData and the Round 46 archive.
 
 ### 375×667
 
