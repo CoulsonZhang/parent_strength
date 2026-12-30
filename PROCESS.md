@@ -1539,3 +1539,55 @@ Brief: BRIEF48B. The first attempt had no access to this repo and changed nothin
 - 删除这条反馈 is below the edge on SE and needs scrolling.
 - Text sizes between normal and largest, and an SE with Display Zoom (320 points wide), were not checked. Scrolling may be needed there.
 - Not on a real SE or any real iPhone, not tried with VoiceOver, not tried by an elder.
+
+## Round 49 · 2026-12-30 · Build 32 uploaded to internal TestFlight
+
+Uploaded 硬朗 1.0.0 (32) once, at 17:55 EST. The code is that of 5e30b3be; no code changed this round. **Delivery UUID 43527650-b5b0-493c-8aa1-ea564009237c**, as named in Xcode's ContentDelivery.log.
+
+### Method
+
+Same as Rounds 29, 31 and 34, from `build/Round48-32-unsigned.xcarchive`. The direct signed archive was not retried.
+
+1. Copied the archive and gave the copy an ad hoc signature with the project's entitlements and the team and app IDs (`build/29.entitlements`).
+2. Exported locally with automatic signing (`build/Local29.plist`), which signed it with Apple Distribution. Put that app in `build/Round49-distribution.xcarchive` and checked it there.
+3. Uploaded that archive with `build/Round29.plist`: app-store-connect, upload, automatic, testFlightInternalTestingOnly true, manageAppVersionAndBuildNumber false.
+
+### Checked before upload
+
+Log: `build/verify49.log`.
+
+| Check | Result |
+| --- | --- |
+| Bundle | com.coulsonz.ParentStrength |
+| Version | 1.0.0 (32) |
+| aps-environment | production |
+| CloudKit | Production, iCloud.com.coulsonz.ParentStrength |
+| get-task-allow | false |
+| codesign --verify --deep --strict | passed, Apple Distribution, team 2S88CT9GG2 |
+| Windows.json, VoiceLines.json | byte-identical to the source |
+| Voice | 103 cue keys, no recording files in the bundle or the source; system TTS, as designed |
+| Compared with the unsigned archive | only the signature, the profile and Info.plist's TFInternalTestingOnly marker differ |
+| Source files newer than the archived binary | none |
+
+### Upload log
+
+`build/upload32.log`:
+
+```
+2026-12-30 17:55:37.630 Progress 99%: Uploaded package is processing.
+2026-12-30 17:55:37.839 Progress 99%: Upload succeeded.
+Uploaded ParentStrength
+** EXPORT SUCCEEDED **
+```
+
+The process and thread IDs are left out of the first two lines. Only warning: 90725, uploads need the iOS 27 SDK from April 2027.
+
+**Last verified state: accepted, Processing.**
+
+### Not verified
+
+- That processing finished, that build 32 is available to internal testers, and who is assigned to it. The upload log does not show any of these.
+- Installing and using it on the owner's phone.
+- The open points of Round 48 still apply.
+
+No invitations, tester changes, external testing, App Review, release, or account, agreement or payment changes. No simulator, TTS or audio. No tests were run this round; the results in Round 48 stand. Disk: 13 GiB free before, 12Gi after.
