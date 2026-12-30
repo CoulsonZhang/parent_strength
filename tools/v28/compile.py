@@ -57,3 +57,4 @@ def customize(data):
     from pathlib import Path
     runpy.run_path(str(Path(__file__).resolve().parent.parent/'v31'/'layouts.py'))['customize'](data)
     runpy.run_path(str(Path(__file__).resolve().parent.parent/'v34'/'layouts.py'))['customize'](data)
+    runpy.run_path(str(Path(__file__).resolve().parent.parent/'v38'/'layouts.py'))['customize'](data)

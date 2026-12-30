@@ -30,7 +30,7 @@ struct DesignTour: View {
     }
 
     static let steps: [Step] = {
-        let today = ["demoToday": "1"], elder = "我是长辈\n我自己练"
+        let today = ["demoToday": "1"]
         func train(_ file: String, _ cue: String, _ number: Int, _ pose: String? = nil, _ demo: String = "workout", _ taps: [String] = []) -> Step {
             Step(file: file, demo: demo, taps: taps, moment: (cue, number, pose))
         }
@@ -73,6 +73,11 @@ struct DesignTour: View {
             at("18c_switch",207),
             at("18d_left",216),
             at("20b_first_watch",22),
+            at("20c_first_go",25),
+            at("20d_finger_watch",52),
+            at("20e_shift_watch",82),
+            at("20f_hinge_watch",112),
+            at("20g_stand_watch",142),
             at("21a_finish",281),
             at("21b_breathe",285),
             Step(file:"21c_watch",demo:"workout",options:["demoAt":"290"],moment:("先看，别跟",10,"push_6")),
@@ -96,10 +101,13 @@ struct DesignTour: View {
             Step(file:"42_chest_selected",demo:"checkin",taps:["正好","下一步","有","胸口痛\n喘不上气"]),
             Step(file:"42_chest_to_120",demo:"checkin",taps:["正好","下一步","有","胸口痛\n喘不上气","下一步"]),
             Step(file:"60_settings_no_service",demo:"home",options:["demoNoInvites":"1"],taps:["设置"]),
-            Step(file: "01_first_launch", demo: "setup"),
-            Step(file: "02_volume", demo: "setup", taps: ["没听见"]),
-            Step(file: "03_identity", demo: "setup", taps: ["听得见"]),
-            Step(file: "04_character_pick", demo: "setup", taps: ["听得见", elder]),
+            Step(file: "01_welcome", demo: "setup"),
+            Step(file: "04_character_pick", demo: "setup", taps: ["开始"]),
+            Step(file: "05_voice_offer", demo: "setup", taps: ["开始", "就选这位"]),
+            Step(file: "05b_other_companion", demo: "setup", taps: ["开始", "bo", "就选这位"]),
+            Step(file: "06_voice_heard", demo: "setup", taps: ["开始", "就选这位", "听一听"]),
+            Step(file: "02_volume", demo: "setup", taps: ["开始", "就选这位", "听一听", "声音太小"]),
+            Step(file: "03_identity", demo: "identity"),
             Step(file: "10_home", demo: "home"),
             Step(file: "11_prepare_things", demo: "home", taps: ["开始练"]),
             train("12_get_ready", "坐好，马上开始", 14),
@@ -129,7 +137,7 @@ struct DesignTour: View {
             Step(file: "51_calendar_empty", demo: "calendarEmpty"),
             Step(file: "60_settings", demo: "home", options: ["demoReminder": "9"], taps: ["设置"]),
             Step(file: "61_address", demo: "home", taps: ["设置", "怎么叫您\n只说“您”"]),
-            Step(file: "62_role", demo: "home", taps: ["设置", "这部手机给谁用"]),
+            Step(file: "62_role", demo: "role"),
             Step(file: "63_again_today", demo: "home", options: today, taps: ["还想练"]),
             train("64_resume", "慢慢靠近", 2, nil, "resume"),
             Step(file: "65_last_time", demo: "previousStop"),

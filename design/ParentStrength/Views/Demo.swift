@@ -37,7 +37,7 @@ enum Demo {
                             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
     }
 
-    static var setupStep: SetupView.Step { name == "volume" ? .volume : name == "pick" ? .pick : name == "address" ? .address : name == "identity" ? .who : .listen }
+    static var setupStep: SetupView.Step { name == "volume" ? .volume : name == "pick" ? .pick : name == "address" ? .address : name == "identity" ? .who : .welcome }
 
     /// Binds the sample phone through the same path as a real one.
     static func phone(context: ModelContext, directory: FamilyDirectory) -> DeviceIdentity.Destination {

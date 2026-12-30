@@ -28,7 +28,7 @@ extension WindowLayout {
 struct SettingsPage: View {
     struct Row { let title: String; let value: String; let action: () -> Void }
     let who: String
-    /// The five designed rows, in the designed order.
+    /// The designed rows, in the designed order. The last one, whose phone this is, may be missing.
     let rows: [Row]
     /// Rows that appear only when they have something to do.
     let extra: [Row]
@@ -55,8 +55,10 @@ struct SettingsPage: View {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(rows.indices, id: \.self) { i in
-                        slice(layout, drawn[i], se, rows[i], words: [2 + 2 * i: rows[i].title, 3 + 2 * i: rows[i].value])
-                            .overlay(alignment: .bottom) { if i == rows.count - 1, !extra.isEmpty { line } }
+                        slice(layout, drawn[i], se, rows[i], words: [2 + 2 * i: rows[i].title, 3 + 2 * i: rows[i].value],
+                              last: i == rows.count - 1 && extra.isEmpty)
+                            // The fifth row was drawn as the last one, without a line.
+                            .overlay(alignment: .bottom) { if i == drawn.count - 1, !extra.isEmpty { line } }
                     }
                     ForEach(extra.indices, id: \.self) { i in
                         slice(layout, drawn[3], se, extra[i], words: [8: extra[i].title, 9: extra[i].value], last: i == extra.count - 1)

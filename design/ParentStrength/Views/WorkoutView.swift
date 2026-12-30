@@ -180,7 +180,7 @@ struct PlayerView: View {
         let window = TrainingWindow(timer:workout.timer,scene:scene,showCoach:true,volumeLow:volumeLow)
         let id = layout(scene)
         let timer = workout.timer
-        let hidden = (timer.change != nil && timer.countdown > 3) || timer.guidance == "先看，别跟"
+        let hidden = (timer.change != nil && timer.countdown > 3) || timer.previewsSmallMove
         WindowPage(id:id,who:workout.person.companion.rawValue,
                    words:Self.words(timer,scene,cue:window.cue,layout:id),
                    growth:reduce ? floor(timer.displayMountain * 16) / 16 : timer.displayMountain,

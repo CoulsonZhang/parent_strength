@@ -38,7 +38,7 @@ struct SettingsView: View {
                 WindowPage(id:2) { key in
                     if key == "返回" { panel = 60 }
                     else if key.hasPrefix("不用") { silent = true; panel = 60 }
-                    else { silent = false; speech.speak(.line("听得见我说话吗？",.normal)) }
+                    else { silent = false; speech.speak(.line(VoiceScript.hello,.normal),id:"hello") }
                 }.onDisappear { speech.silence() }
             case 83:
                 WindowPage(id:83,who:person.companion.rawValue,
@@ -55,9 +55,8 @@ struct SettingsView: View {
                     .init(title: "陪您练的人", value: String(person.companion.look.split(separator: "，")[0]), action: pickCompanion),
                     .init(title: "声音", value: silent ? "不用声音" : "听一听，调大小") { panel = 2 },
                     .init(title: "提醒", value: hour == 0 ? "不用提醒" : hour < 12 ? "周二、周五 \(hour) 点" : "周二、周五下午 \(hour - 12) 点") { panel = 46 },
-                    .init(title: "怎么叫您", value: person.addressForm.isEmpty ? "只说“您”" : person.addressForm, action: editAddress),
-                    .init(title: "这部手机给谁用", value: role == .elder ? "长辈自己练" : "我是家人", action: editRole)
-                ], extra: extra, back: back)
+                    .init(title: "怎么叫您", value: person.addressForm.isEmpty ? "只说“您”" : person.addressForm, action: editAddress)
+                ] + (MVP.asksRole ? [.init(title: "这部手机给谁用", value: role == .elder ? "长辈自己练" : "我是家人", action: editRole)] : []), extra: extra, back: back)
             }
         }.id(panel).modifier(TapGuard()).onAppear { gate = .read(person,defaults:defaults)
             #if DEBUG

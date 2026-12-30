@@ -14,6 +14,9 @@ enum VoiceScript {
     static let lines = try! JSONDecoder().decode([String:String].self,
         from: Data(contentsOf: Bundle.main.url(forResource: "VoiceLines", withExtension: "json")!))
 
+    /// The voice sample, in setup and in settings. A greeting, never a question out of nowhere.
+    static let hello = lines["hello"]!
+
     // Bucket the early final count at -2 s, then deliver at +800 ms within that
     // bucket. Use workout time so pausing freezes it and skipping cancels it.
     static func offset(_ line: CoachScript.Line, in timer: WorkoutTimer) -> Double {

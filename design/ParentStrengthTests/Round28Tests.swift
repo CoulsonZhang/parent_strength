@@ -43,7 +43,7 @@ final class Round28Tests:XCTestCase {
             timer.advance(by:.seconds(1))
         }
         XCTAssertEqual(timer.pace?.rep,1)
-        XCTAssertEqual(VoiceScript.lines.count,96) // Round 34: change.watch joined the names, two set-ups got their own line
+        XCTAssertEqual(VoiceScript.lines.count,97) // Round 38: the greeting. Round 34: change.watch joined the names, two set-ups got their own line
         XCTAssertFalse(MVP.healthScreening)
     }
 

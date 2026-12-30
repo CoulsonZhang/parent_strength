@@ -116,6 +116,7 @@ struct TrainingWindow: View {
             }
         }
         #endif
+        if timer.previewsWarmUp { return "先看，别跟" }
         if let title = timer.changeTitle { return title }
         if scene.isPreparation { return timer.modern && timer.countdown <= 6 ? "慢慢站起来" : "坐好，马上开始" }
         if timer.restUntil != nil || timer.pace?.side == .switching { return scene.hint }
@@ -259,12 +260,24 @@ extension WorkoutTimer {
         return nil
     }
 
+    /// The first five seconds of every small move are for watching.
+    var previewsSmallMove: Bool { modern && restUntil == nil && smallMoveIndex != nil && elapsed % SmallMove.seconds < 5 }
+    var previewsWarmUp: Bool { previewsSmallMove && current?.phase == .warmup }
+
+    /// Where to stand or what to hold while watching, for the two moves that need it.
+    var previewSupport: String? {
+        guard previewsWarmUp, let i = smallMoveIndex else { return nil }
+        return ["fingerMarch": "面对墙站好", "weightShift": "双手扶稳台面"][current?.moves?[i].motion ?? ""]
+    }
+
     var guidance: String? {
         guard modern else { return nil }
+        // The big line says to watch, so the badge names the move.
+        if previewsWarmUp, let i = smallMoveIndex { return (current?.moves ?? SmallMove.warmup)[i].name }
         if change == .watch, let upcoming {
             return "下一个：" + (["wallPush":"推墙","row":"单手划船","heelRaise":"扶稳踮脚"][upcoming.id] ?? upcoming.guide.name)
         }
-        if (smallMoveIndex != nil && elapsed % 30 < 5) { return "先看，别跟" }
+        if previewsSmallMove { return "先看，别跟" }
         guard breathTime != nil else { return nil }
         if let i = smallMoveIndex, let move = current?.moves?[i] {
             switch move.motion {
@@ -363,13 +376,24 @@ struct TrainingGuide: View {
     var body: some View {
         let small = UIScreen.main.bounds.height / UIScreen.main.bounds.width < 1.95
         if let tag = timer.guidance {
-            HStack(spacing:7) {
-                if timer.breathTime == nil { Image("icon_play").resizable().frame(width:26,height:26) }
-                Text(tag).windowText(small ? 23 : 25,bold:true)
+            // Always the whole name on one line: a second line would cover the head. The icon goes first, then the size gives a little.
+            let words = [tag, timer.previewSupport].compactMap { $0 }.joined(separator: "，")
+            ViewThatFits(in: .horizontal) {
+                badge(small, icon: timer.breathTime == nil, words)
+                badge(small, icon: false, words)
             }
-            .padding(.leading,12).padding(.trailing,17).frame(height:small ? 48 : 54).foregroundStyle(.white)
-            .background(Color(hex:0x1D3F72),in:Capsule())
-            .offset(x:16,y:small ? 26 : 64)
+            .frame(width: (small ? 375 : 393) - 32, alignment: .topLeading)
+            .accessibilityElement(children: .ignore).accessibilityLabel(words)
+            .offset(x: 16, y: small ? 26 : 64)
         }
+    }
+
+    private func badge(_ small: Bool, icon: Bool, _ words: String) -> some View {
+        HStack(spacing: 7) {
+            if icon { Image("icon_play").resizable().frame(width: 26, height: 26) }
+            Text(words).windowText(small ? 23 : 25, bold: true).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .padding(.leading, icon ? 12 : 17).padding(.trailing, 17).padding(.vertical, 3).frame(minHeight: small ? 48 : 54).foregroundStyle(.white)
+        .background(Color(hex: 0x1D3F72), in: RoundedRectangle(cornerRadius: small ? 24 : 27))
     }
 }

@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Opens the phone for whoever it belongs to. Asked on first launch, and can be changed later.
+/// Opens the phone for whoever it belongs to. A new phone belongs to the person who trains, see MVP.asksRole.
 struct PhoneView: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject private var sharing: FamilySharing
@@ -63,7 +63,7 @@ struct PhoneView: View {
         #if DEBUG
         Demo.setupStep
         #else
-        .listen
+        .welcome
         #endif
     }
 
@@ -104,12 +104,13 @@ struct PhoneView: View {
     }
 }
 
-/// First launch. Someone who trains picks a companion and a form of address; a family member goes straight in.
+/// First launch: a welcome, a companion, then the voice. Nothing makes a sound before 听一听 is pressed.
+/// The companion is kept in memory until the last step, so leaving halfway simply starts over.
 struct SetupView: View {
     @StateObject private var voice = WorkoutSpeech()
-    enum Step { case listen, volume, who, pick, address }
+    enum Step { case welcome, who, pick, offer, heard, volume, address }
 
-    @State var step = Step.who
+    @State var step = Step.welcome
     /// Only when a family member decides to train later on.
     var cancel: (() -> Void)?
     let finish: (DeviceIdentity.Role, Companion?, String) -> Void
@@ -118,24 +119,38 @@ struct SetupView: View {
     var body: some View {
         Group {
             switch step {
-            case .listen:
-                WindowPage(id:1) { key in step = key == "没听见" ? .volume : .who }
-                    .onAppear { voice.speak(.line("听得见我说话吗？",.normal)) }
-                    .onDisappear { voice.silence() }
+            case .welcome:
+                WindowPage(id:1) { _ in step = MVP.asksRole ? .who : .pick }
+            case .offer:
+                WindowPage(id:5,who:who) { key in
+                    if key == "返回" { step = .pick }
+                    // 先不听 only skips the sample. The coach still speaks during a workout.
+                    else if key == "先不听" { done() }
+                    else { sample() }
+                }
+            case .heard:
+                WindowPage(id:6,who:who) { key in
+                    voice.silence()
+                    if key == "返回" { step = .offer }
+                    else if key == "声音太小" { step = .volume }
+                    else { done() }
+                }
             case .volume:
                 WindowPage(id:2) { key in
-                    if key.hasPrefix("不用") { UserDefaults.standard.set(true,forKey:"silentCoach"); step = .who }
-                    else { step = .listen }
+                    if key == "返回" { step = .heard }
+                    else if key.hasPrefix("不用") { UserDefaults.standard.set(true,forKey:"silentCoach"); done() }
+                    else { sample() }
                 }
             case .who:
                 WindowPage(id:3) { key in
-                    if key == "返回" { step = .listen }
+                    if key == "返回" { step = .welcome }
                     else if key.hasPrefix("我是长辈") { step = .pick }
                     else { finish(.family,nil,"") }
                 }
             case .pick:
-                CharacterPickView(selected: companion, firstTime: true, back: cancel ?? { step = .who }) {
-                    finish(.elder,$0,"")
+                CharacterPickView(selected: companion, firstTime: true, back: cancel ?? { step = MVP.asksRole ? .who : .welcome }) {
+                    companion = $0
+                    if cancel == nil { step = .offer } else { finish(.elder, $0, "") }
                 }
             case .address:
                 AddressView(address: "", back: { step = .pick }) { finish(.elder, companion ?? Companion(id: ""), $0) }
@@ -143,6 +158,15 @@ struct SetupView: View {
         }
         .modifier(TapGuard())
         .id(step)
+        .onDisappear { voice.silence() }
+    }
+
+    private var who: String { (companion ?? .min).rawValue }
+    private func done() { finish(.elder, companion ?? .min, "") }
+    /// The only place in setup that speaks, and only from a button.
+    private func sample() {
+        step = .heard
+        voice.speak(.line(VoiceScript.hello, .normal), id: "hello")
     }
 }
 

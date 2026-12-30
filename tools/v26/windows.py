@@ -52,6 +52,8 @@ def snap(q, kind):
     x, y = at(q["x"]), at(q["y"]); q.update(w=round(at(q["x"]+q["w"])-x, 3), h=round(at(q["y"]+q["h"])-y, 3), x=round(x, 3), y=round(y, 3))
 out = {}
 additional = json.load(open(os.path.join(ROOT, "tools", "v28", "pages.json")))
+# Round 38: the quiet welcome takes the place of screen 01, and 05 and 06 offer the voice.
+opening = json.load(open(os.path.join(ROOT, "tools", "v38", "pages.json"))); marks = {**{n: v for n, v in marks.items() if n != "01_first_launch"}, **opening["marks"]}; scenery.update(opening["scenery"])
 for n, kinds in {**marks, **gate, **additional}.items():
     id = 96 if n.startswith("31b") else int(n[:2])
     for kind, L in kinds.items():

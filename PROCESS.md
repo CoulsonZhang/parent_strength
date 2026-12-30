@@ -1292,3 +1292,33 @@ Started clean at 1c376c32, matching GitHub main. Only PROCESS.md differs from th
 - Independent muted runs via tools/test.sh passed 134 app unit and 13 UI tests on iPhone 17, plus 51 engineering tests on iPhone 17 Pro. Zero failures across 198 tests. Local logs are build/verify32-design.log and build/verify32-eng.log. Library totals 1080, 1380, 1380 and 300 seconds. Signing settings passed.
 - The 96-entry voice file includes A and the six shorter cues. B advances the final count. C remains excluded. testSilentVoiceBudgets passed all 18 plan variants with no estimated overlap. Minimum slack rounded to 0.33 s for rep.1, rep.2, stand.up, row.pull and heel.up. hinge.next had 0.88 s and rep.last 1.31 s. Device timing and listening remain open.
 - No new P0 or P1, red test or capture gap found. Documentation only. No build 31.
+
+## Round 38 · 2026-12-30 · Opening, no role question, both P1 (build 31)
+
+Brief: BRIEF38, decisions 1 to 5 of DESIGN37. Committed and pushed at the start of Round 39. **Not uploaded to TestFlight.** An unsigned Release archive, 1.0.0 (31), is at build/ParentStrength-unsigned.xcarchive.
+
+### Changes
+
+- **Opening.** 01 welcome (curtain opens in 1.2 s, at once with Reduce Motion), companion, 05 听一听 or 先不听, 06 听清楚了吗. SetupView speaks in one function, reached only from 听一听 and 再听一遍. 先不听 skips the sample and leaves the coach's voice on. The old question 听得见我说话吗 is gone from setup and settings.
+- **Role.** MVP.asksRole is false: no question at setup, no row in settings. New installs are 长辈. Phones already set to 我是家人 are not changed.
+- **P1, warm-up.** For five seconds each move shows 先看，别跟, with the move and its support in the badge. The first line is 先看，别跟。原地踏步。 Timing and totals are unchanged.
+- **P1, large text.** From xLarge up, pages 11, 30, 31, 32, 33, 42, 86 and 96 use LargeTextPage: same words, keys and handlers from Windows.json, sizes that follow the phone, buttons fixed at the bottom. On 42 胸口痛 and 头晕 come first. Page 12 is unchanged; its line is already as large as one line allows.
+- Badge names are never cut (P2-1). Each button is one VoiceOver stop instead of two.
+
+### Found by looking at captures, then fixed
+
+A two-line badge covered the head. Titles sat under the Dynamic Island and buttons on the home bar. 家里人 was split over two lines. 马上打 120 touched the divider on SE; it now fits without scrolling, with a UI test.
+
+### Validation
+
+- 144 unit, 19 UI (6 new) and 51 engineering tests passed. Library 1080, 1380, 1380, 300. Signing settings and git diff --check passed. Voice slack test still holds at 0.33 s or more. No audio, no calls.
+- Pages 01, 05 and 06 differ from the approved pictures by about 1% of pixels or less, on both sizes.
+- All 146 Round 34 captures were repeated. Only the warm-up watch screen changed; badge text on balance and stretch screens moved a few points.
+- [80 captures](validation/round38/README.md).
+
+### Open
+
+- No spoken cue at second 5 that watching is over. For 手指上移 and 重心转移 the voice still gives instructions while the screen says to watch.
+- At xLarge on Pro, page 86 drops the scene because it no longer fits.
+- Not built: P2-2 distances, P2-3 old saved dumbbell plan. Stroke wording still waits for professional review.
+- Not tried on a real iPhone, by ear, or by an elder.

@@ -31,6 +31,8 @@ struct WindowItem: Decodable {
     }
     let x, y, w, h: CGFloat
     let radius, stroke, grow, rotate, size, step, after, kern: CGFloat?
+    /// The radius of the lower left corner, where a speech bubble points at whoever speaks.
+    let tail: CGFloat?
     let name, text, colour, fill, edge, key, align, role, style: String?
     let index, weight: Int?
     let button, din: Bool?
@@ -66,13 +68,13 @@ struct WindowLayout: Decodable {
     static func hasSmall(_ id: Int) -> Bool { all["\(id)se"] != nil }
 }
 
-private func paint(_ value: String?) -> Color {
+func paint(_ value: String?) -> Color {
     guard let parts = value?.split(separator: " "), let first = parts.first,
           let hex = UInt32(first.dropFirst(), radix: 16) else { return .clear }
     return Color(hex: hex).opacity(parts.count == 3 ? Double(parts[2]) ?? 1 : 1)
 }
 
-private enum Tone {
+enum Tone {
     static let blue = "#1D3F72", ink = "#17243A", paper = "#FFFEFA", line = "#76859A", deep = "#132C52", white = "#FFFFFF"
 }
 
@@ -207,7 +209,11 @@ struct WindowArt: View {
     @ViewBuilder private func box(_ item: WindowItem, _ layout: WindowLayout) -> some View {
         let shape = RoundedRectangle(cornerRadius: item.radius ?? 0, style: .circular)
         let on = chosen(item)
-        if item.role == "disc" {
+        if let tail = item.tail, let radius = item.radius {
+            let bubble = UnevenRoundedRectangle(topLeadingRadius: radius, bottomLeadingRadius: tail, bottomTrailingRadius: radius, topTrailingRadius: radius, style: .circular)
+            bubble.fill(paint(item.fill)).overlay { bubble.strokeBorder(paint(item.edge), lineWidth: item.stroke ?? 0) }
+                .frame(width: item.w, height: item.h).position(x: item.rect.midX, y: item.rect.midY)
+        } else if item.role == "disc" {
             Circle().fill(on == true ? paint(Tone.white) : .clear)
                 .overlay { if on == true { Image("icon_yes").resizable().foregroundStyle(paint(Tone.blue)).frame(width: 26, height: 26) } else { Circle().strokeBorder(paint(Tone.line), lineWidth: 3) } }
                 .frame(width: item.w, height: item.h).position(x: item.rect.midX, y: item.rect.midY)
@@ -245,7 +251,7 @@ struct WindowArt: View {
         }
     }
 
-    private var check: some View { Image("icon_yes").resizable().foregroundStyle(.white).frame(width: 30, height: 30) }
+    private var check: some View { Image("icon_yes").resizable().foregroundStyle(.white).frame(width: 30, height: 30).accessibilityHidden(true) }
 
     private typealias Look = (fill: String?, edge: (colour: String, width: CGFloat)?, inset: CGFloat?, drop: String?, ring: (colour: String, width: CGFloat)?)
     private func look(_ item: WindowItem, _ on: Bool?) -> Look {
@@ -301,6 +307,8 @@ struct WindowArt: View {
         let red = name.hasPrefix("today_") || name.hasPrefix("scroll_today") || (name.hasPrefix("seal_term") && id != 13)
         if item.role == "check" || (name.hasPrefix("seal_term") && (curtain ?? 7) < 7) || (red && trained == false) || (name.hasPrefix("cloth") && curtain != nil) {
             EmptyView()
+        } else if name.hasPrefix("drape_") {
+            Drape(name: name, side: item.rect, page: width)
         } else if name.hasPrefix("word_") {
             // Months and greetings differ in width, so each keeps its own size and stays centred, or starts at the left edge.
             let lead = name.hasPrefix("word_morning")
@@ -408,7 +416,8 @@ struct WindowArt: View {
                     Text(verbatim: parts[i]).font(.custom(font(item), fixedSize: (item.size ?? 24) * scale)).kerning(item.kern ?? 0)
                         .foregroundStyle(paint(colour)).lineLimit(1).fixedSize()
                         .accessibilityLabel(spokenSeconds(item) ?? parts[i])
-                        .accessibilityHidden(secondsLeft != nil && item.text == "秒")
+                        // The words on a button are read by the button itself, once.
+                        .accessibilityHidden(secondsLeft != nil && item.text == "秒" || onButton(item, layout))
                 }
                 .position(x: exact ? x + lines[i].x + lines[i].w / 2 - middle : same && lines.indices.contains(i) && anchor == .leading ? x + lines[i].x - first.x : x,
                           y: same && lines.indices.contains(i) ? lines[i].baseline
@@ -418,6 +427,10 @@ struct WindowArt: View {
         if tile != nil, on == true { check.position(x: x + widest / 2 + 23, y: item.rect.midY) }
     }
 
+    private func onButton(_ item: WindowItem, _ layout: WindowLayout) -> Bool {
+        guard let key = item.key else { return false }
+        return layout.items.contains { $0.button == true && $0.key == key }
+    }
     private func spokenSeconds(_ item: WindowItem) -> String? { item.din == true ? secondsLeft.map { "还剩 \($0) 秒" } : nil }
 
     /// "第 3 次": the two characters make room for a wider number.
@@ -438,6 +451,44 @@ struct WindowArt: View {
         if anchor == .trailing { return x - left - 120 }
         let next = layout.items.filter { $0.x > item.x + 1 && $0.key == item.key && $0.rect.minY < item.rect.maxY - 6 && $0.rect.maxY > item.rect.minY + 6 && ($0.text != nil || $0.button == true || $0.name?.hasPrefix("icon") == true) }
         return min(right, (next.map(\.x).min() ?? .infinity) - 8) - x
+    }
+}
+
+/// One side of the welcome curtain. It starts as folds side by side across half the page and gathers at the edge.
+private struct Drape: View {
+    let name: String
+    let side: CGRect
+    let page: CGFloat
+    @State private var open: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduce
+
+    init(name: String, side: CGRect, page: CGFloat) {
+        self.name = name
+        self.side = side
+        self.page = page
+        #if DEBUG
+        _open = State(initialValue: Demo.touring)
+        #else
+        _open = State(initialValue: false)
+        #endif
+    }
+
+    var body: some View {
+        let folds = Int((page / 2 / side.width).rounded(.up))
+        let inward: CGFloat = side.midX < page / 2 ? 1 : -1
+        ZStack {
+            // The outermost fold is the one the design shows, so it is drawn last.
+            ForEach((0..<folds).reversed(), id: \.self) { i in
+                Image(name).resizable().frame(width: side.width, height: side.height)
+                    .offset(x: open || reduce ? 0 : inward * side.width * CGFloat(i))
+            }
+        }
+        .position(x: side.midX, y: side.midY)
+        .accessibilityHidden(true)
+        .onAppear {
+            guard !reduce else { open = true; return }
+            withAnimation(.easeInOut(duration: 1.2)) { open = true }
+        }
     }
 }
 
@@ -489,6 +540,7 @@ struct WindowPage: View {
     var watchPreview = false
     var secondsLeft: Int?
     var tap: (String) -> Void
+    @Environment(\.dynamicTypeSize) private var type
 
     /// Nil where the picture does not depend on it.
     private var trained: Bool? {
@@ -501,7 +553,9 @@ struct WindowPage: View {
         #if DEBUG
         let _ = Demo.register(tap)
         #endif
-        if let pinned = pinned {
+        if LargeTextPage.pages.contains(id), type >= .xLarge {
+            LargeTextPage(id: id, who: who, date: date, words: words, selected: selected, disabled: disabled, growth: growth, tap: tap)
+        } else if let pinned = pinned {
             pinnedPage(pinned)
         } else {
             WindowStage(id: id) { se in
