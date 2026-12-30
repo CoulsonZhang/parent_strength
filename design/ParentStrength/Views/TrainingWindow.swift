@@ -315,6 +315,7 @@ extension WorkoutTimer {
         case .breathe: return "calm"
         case .watch, .ready:
             let t = still || change == .ready ? 0 : max(0,13 - remaining / .seconds(1))
+            if change == .watch, reduced, !still { return stillWatch(upcoming, far:t >= 4) }
             if let move = SupportedMove(rawValue:upcoming.id) { return WindowMotion.pose(move.rawValue,at:t,reduced:reduced) }
             guard let dose = upcoming.dose else { return nil }
             if dose.movement == .tandem {
@@ -326,6 +327,20 @@ extension WorkoutTimer {
             demo.advance(by:.seconds(reduced ? 0 : max(0,t - Double(8-dose.secondsPerRep)/2).clampedBelow(Double(dose.secondsPerRep))))
             return demo.pose(reduced:false)
         }
+    }
+
+    /// Reduce Motion: two still pictures, where the move starts and how far it goes.
+    private func stillWatch(_ next: Exercise, far: Bool) -> String? {
+        if SupportedMove(rawValue:next.id) != nil {
+            let start = WindowMotion.pose(next.id, at:0, reduced:false)
+            guard far, let segments = WindowMotion.tracks[next.id], let first = segments.firstIndex(where: { $0.from != $0.to }) else { return start }
+            return WindowMotion.pose(next.id, at:Double(segments[..<first].reduce(0) { $0 + $1.seconds }), reduced:true)
+        }
+        guard let dose = next.dose else { return nil }
+        if dose.movement == .tandem { return "tandem_right_" + (far ? "8" : "0") }
+        var demo = WorkoutTimer(intervals:[Interval(phase:.work(round:1,exercise:next),seconds:dose.seconds)])
+        demo.start()
+        return demo.pose(reduced:far)
     }
 }
 

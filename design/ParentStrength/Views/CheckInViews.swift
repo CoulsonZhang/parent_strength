@@ -5,7 +5,11 @@ import SwiftUI
 struct CheckInView: View {
     let session: WorkoutSession
     let done: () -> Void
+    /// The final height of the red mountain. Nil draws it as designed.
+    let mountain: Double?
     var returnHome: () -> Void = {}
+    let say: (CoachScript.Line) -> Void
+    let hush: () -> Void
     @Environment(\.modelContext) private var context
     @State private var step = 1
     @State private var difficulty: CheckIn.Difficulty?
@@ -15,7 +19,11 @@ struct CheckInView: View {
     @State private var showEmergency = false
     @State private var saveFailed = false
 
-    init(session: WorkoutSession, returnHome: @escaping () -> Void = {}, done: @escaping () -> Void) {
+    init(session: WorkoutSession, mountain: Double? = nil, returnHome: @escaping () -> Void = {},
+         say: @escaping (CoachScript.Line) -> Void = { _ in }, hush: @escaping () -> Void = {}, done: @escaping () -> Void) {
+        self.mountain = mountain
+        self.say = say
+        self.hush = hush
         self.returnHome = returnHome
         self.session = session
         self.done = done
@@ -41,15 +49,26 @@ struct CheckInView: View {
     var body: some View {
         Group {
             if showEmergency {
-                StopAndRestView(duringWorkout: true, doneTitle: "知道了") { showEmergency = false; step = 3 }
+                // 点错了 goes back to where they came from: question 2 with its answers, or the dizziness page.
+                UnwellCheckView(who: who, afterWorkout: true, confirm: { hush(); showEmergency = false; showDizzyAdvice = false; step = 3 },
+                                back: { hush(); showEmergency = false })
             } else if showDizzyAdvice {
-                WindowPage(id:86) { _ in showDizzyAdvice = false; step = 3 }
+                WindowPage(id:86,who:who) { key in
+                    if key == "还是不舒服" { openEmergency() } else { showDizzyAdvice = false; step = 3 }
+                }.modifier(TapGuard(seconds: TapGuard.careful))
             } else {
                 question
             }
         }
         .modifier(TapGuard())
         .id(showEmergency ? -1 : showDizzyAdvice ? 0 : step)
+    }
+
+    private var who: String { session.person?.companion.rawValue ?? "min" }
+
+    private func openEmergency() {
+        showEmergency = true
+        say(CoachScript.discomfort)
     }
 
     @State private var locations = false
@@ -61,7 +80,7 @@ struct CheckInView: View {
         let chosen = Set(effort.filter { $0.value == difficulty }.keys)
             .union(whereMap.filter { discomforts.contains($0.value) }.keys)
             .union(amount.filter { $0.value == completion }.keys)
-        return WindowPage(id:id,selected:chosen,disabled:answered ? [] : ["下一步","好了"]) { key in
+        return WindowPage(id:id,selected:chosen,growth:mountain.map { CGFloat($0) },disabled:answered ? [] : ["下一步","好了"]) { key in
             if let answer = effort[key] { difficulty = answer }
             else if let answer = amount[key] { completion = answer }
             else if let answer = whereMap[key] { discomforts = Self.toggled(answer,in:discomforts) }
@@ -89,7 +108,7 @@ struct CheckInView: View {
         case 2:
             // Saved here too, so walking away before question 3 keeps the symptoms.
             guard save() else { return }
-            if discomforts.contains(.chest) { showEmergency = true }
+            if discomforts.contains(.chest) { openEmergency() }
             else if discomforts.contains(.dizziness) { showDizzyAdvice = true } else { step = 3 }
         default: if save() { done() }
         }

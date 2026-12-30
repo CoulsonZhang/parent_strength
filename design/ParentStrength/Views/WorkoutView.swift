@@ -119,7 +119,7 @@ struct WorkoutView: View {
                 .modifier(TapGuard()).id(workout.canUndo)
             case .confirmingEnd: confirmEnd.modifier(TapGuard())
             case .confirmingUnwell:
-                UnwellCheckView(confirm: workout.reportDiscomfort, back: workout.notUnwell)
+                UnwellCheckView(who: workout.person.companion.rawValue, confirm: workout.reportDiscomfort, back: workout.notUnwell)
             }
         }
     }
@@ -171,6 +171,8 @@ struct WorkoutView: View {
 
 struct PlayerView: View {
     let workout: WorkoutController
+    // Read here: TrainingWindow is only used as a value on this page, so its own setting is never filled in.
+    @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var volumeLow = false
 
     var body: some View {
@@ -181,8 +183,8 @@ struct PlayerView: View {
         let hidden = (timer.change != nil && timer.countdown > 3) || timer.guidance == "先看，别跟"
         WindowPage(id:id,who:workout.person.companion.rawValue,
                    words:Self.words(timer,scene,cue:window.cue,layout:id),
-                   growth:timer.displayMountain,
-                   pose:window.pose ?? resting,
+                   growth:reduce ? floor(timer.displayMountain * 16) / 16 : timer.displayMountain,
+                   pose:timer.pose(reduced:reduce) ?? resting,
                    hides:{ hidden && ($0.index ?? 0) >= 2 },
                    controls:AnyView(TrainingGuide(timer:timer).allowsHitTesting(false)),
                    pulse:timer.breathTime ?? (timer.change == .breathe ? timer.preciseTime-3 : nil),

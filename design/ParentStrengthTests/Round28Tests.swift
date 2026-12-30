@@ -43,7 +43,7 @@ final class Round28Tests:XCTestCase {
             timer.advance(by:.seconds(1))
         }
         XCTAssertEqual(timer.pace?.rep,1)
-        XCTAssertEqual(VoiceScript.lines.count,95)
+        XCTAssertEqual(VoiceScript.lines.count,96) // Round 34: change.watch joined the names, two set-ups got their own line
         XCTAssertFalse(MVP.healthScreening)
     }
 
@@ -62,9 +62,10 @@ final class Round28Tests:XCTestCase {
                     }
                     timer.advance(by:.seconds(1))
                 }
-                for id in ["rep.1","rep.2","rep.last","count.1","count.2","count.3","change.watch"] {
+                for id in ["rep.1","rep.2","rep.last","count.1","count.2","count.3"] {
                     XCTAssertEqual(ids.filter { $0 == id }.count,12,id)
                 }
+                XCTAssertEqual(ids.filter { $0.hasSuffix(".next") }.count,12)
                 for id in ["row.switch","change.putdown","tandem.switch","tandem.left"] {
                     XCTAssertEqual(ids.filter { $0 == id }.count,2,id)
                 }
@@ -93,6 +94,7 @@ final class Round28Tests:XCTestCase {
             Double(text.filter { !$0.isPunctuation }.count) / 4.5
                 + Double(text.dropLast().filter { $0.isPunctuation }.count) * 0.15
         }
+        var slack = [String:Double]() // the least time to spare before the next line, per line
         XCTAssertLessThanOrEqual(duration(CoachScript.resume.text),7) // before 3, 2, 1 in a ten second count-in
         for stage in [PracticeStage.introduction,.weekThree,.ongoing] {
             for alternate in [false,true] {
@@ -100,15 +102,15 @@ final class Round28Tests:XCTestCase {
                 for plan in [base,base.replacingBalance(.toeTaps),base.replacingBalance(.sideSteps)] {
                     var timer = WorkoutTimer(intervals:plan.intervals)
                     timer.start()
-                    var end = 0.0, previous = ""
+                    var end = 0.0, previous = "", id = ""
                     for second in 0..<(stage.minutes * 60) {
                         let t = timer.elapsed
                         let line = VoiceScript.line(timer,t)
                         if timer.change != nil {
                             switch timer.countdown {
-                            case 13: XCTAssertTrue(line?.text.hasPrefix("下一个") == true)
-                            case 11: XCTAssertEqual(line?.id,"change.watch")
-                            case 9: XCTAssertNotNil(line)
+                            case 13: XCTAssertTrue(line?.text.hasPrefix("下一个，") == true && line?.text.hasSuffix("。先看，别跟。") == true)
+                            case 10...12: XCTAssertNil(line) // four seconds for the name and 先看，别跟
+                            case 9: XCTAssertTrue(line?.id?.hasSuffix(".tip") == true)
                             case 5: XCTAssertTrue(line?.id?.hasSuffix(".set") == true)
                             case 1...3: XCTAssertEqual(line?.id,"count.\(4-timer.countdown)")
                             default: if t == 3 { XCTAssertTrue(line?.id?.hasSuffix(".walk") == true) }
@@ -118,15 +120,24 @@ final class Round28Tests:XCTestCase {
                             let delay = VoiceScript.offset(line,in:timer)
                             let start = Double(second) + delay
                             XCTAssertLessThanOrEqual(end,start,"\(previous) overlaps \(line.text)")
-                            previous = line.text
+                            if !previous.isEmpty { slack[id] = min(slack[id] ?? .infinity,start-end) }
+                            (previous,id) = (line.text,line.id ?? line.text)
                             end = start + duration(previous)
                             let slot = timer.change == .finish ? 3-t : timer.change == .breathe ? timer.countdown-13 : timer.countdown
                             XCTAssertLessThanOrEqual(end,Double(second+slot),previous)
+                            slack[id] = min(slack[id] ?? .infinity,Double(second+slot)-end)
                         }
                         timer.advance(by:.seconds(1))
                     }
                 }
             }
         }
+        for (id,left) in slack.sorted(by:{ $0.value < $1.value }).prefix(40) { print("SLACK",String(format:"%.2f",left),id) }
+        // The count and the first verb, one second each. Round 31 had 0.07 on the tightest line.
+        XCTAssertGreaterThan(try XCTUnwrap(slack.values.min()),0.33)
+        XCTAssertGreaterThan(try XCTUnwrap(slack["hinge.next"]),0.8)
+        XCTAssertGreaterThan(try XCTUnwrap(slack["rep.last"]),1.3)
+        XCTAssertGreaterThan(try XCTUnwrap(slack["toeTaps.tip"]),1.6)
+        XCTAssertGreaterThan(try XCTUnwrap(slack["sideSteps.tip"]),1.6)
     }
 }

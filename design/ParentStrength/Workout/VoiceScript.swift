@@ -14,16 +14,10 @@ enum VoiceScript {
     static let lines = try! JSONDecoder().decode([String:String].self,
         from: Data(contentsOf: Bundle.main.url(forResource: "VoiceLines", withExtension: "json")!))
 
-    private static func earlyLast(_ dose: Dose) -> Bool {
-        [.stand, .row, .raise].contains(dose.movement)
-    }
-
     // Bucket the early final count at -2 s, then deliver at +800 ms within that
     // bucket. Use workout time so pausing freezes it and skipping cancels it.
     static func offset(_ line: CoachScript.Line, in timer: WorkoutTimer) -> Double {
-        if line.id == "rep.last", case let .work(_, exercise) = timer.current?.phase,
-           let dose = exercise.dose, earlyLast(dose) { return 0.8 }
-        return 0
+        line.id == "rep.last" ? 0.8 : 0
     }
 
     static func latest(_ timer: WorkoutTimer, after before: Double, from minimum: Int) -> CoachScript.Line? {
@@ -77,11 +71,9 @@ enum VoiceScript {
             }
             let supported = SupportedMove(rawValue: next.id) != nil
             if t == 3 { return cue(supported ? "tandem.walk" : stem+".walk") }
-            if left == 13 { return cue(stem+".next") ?? .init(text:"下一个，"+next.name+"。") }
-            if left == 11 { return cue("change.watch") }
+            if left == 13 { return cue(stem+".next") ?? .init(text:"下一个，"+next.name+"。先看，别跟。") }
             if left == 9 {
-                if supported { return .init(text:next.guide.spokenSetup, priority:.safety) }
-                return cue(stem+".tip", safety:["heel","tandem"].contains(stem))
+                return cue(stem+".tip", safety:supported || ["heel","tandem"].contains(stem))
             }
             if left == 5 { return cue(supported ? "heel.set" : stem+".set") }
             if (1...3).contains(left) { return cue("count.\(4-left)") }
@@ -101,11 +93,8 @@ enum VoiceScript {
             guard let rep = moment.rep else { return nil }
             let beat = offset % dose.secondsPerRep
             let last = rep == dose.reps
-            if earlyLast(dose) {
-                if rep + 1 == dose.reps && beat == dose.secondsPerRep - 2 { return cue("rep.last") }
-                if last && beat == 0 { return nil }
-            }
-            if beat == 0 { return cue(last ? "rep.last" : "rep.\(rep)") }
+            if rep + 1 == dose.reps && beat == dose.secondsPerRep - 2 { return cue("rep.last") }
+            if beat == 0 { return last ? nil : cue("rep.\(rep)") }
             guard rep <= 2 || last else { return nil }
             switch dose.movement {
             case .stand: return cue([1:"stand.up", 2:last ? "stand.end" : rep == 1 ? "stand.down4" : "stand.down"][beat])

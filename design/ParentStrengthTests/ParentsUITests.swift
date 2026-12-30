@@ -252,9 +252,9 @@ final class ParentsUITests: XCTestCase {
         XCTAssertEqual(spoken.filter { $0 == "最后一次" }.count, 12)
         XCTAssertEqual(spoken.filter { $0 == VoiceScript.lines["row.switch"] }.count, 2)
         XCTAssertEqual(spoken.filter { $0 == "一" }.count, 12)
-        XCTAssertEqual(spoken.filter { $0 == "先看，别跟。" }.count, 12)
-        XCTAssertTrue(spoken.contains("下一个，推墙。"))
-        XCTAssertTrue(spoken.contains("下一个，前后脚站。"))
+        XCTAssertEqual(spoken.filter { $0.hasSuffix("。先看，别跟。") }.count, 12)
+        XCTAssertTrue(spoken.contains("下一个，推墙。先看，别跟。"))
+        XCTAssertTrue(spoken.contains("下一个，前后脚站。先看，别跟。"))
         guard case .checkIn = workout.outcome else { return XCTFail("no check-in") }
         XCTAssertEqual(workout.session?.activeSeconds, 1080)
         XCTAssertEqual(workout.session?.endReason, .completed)

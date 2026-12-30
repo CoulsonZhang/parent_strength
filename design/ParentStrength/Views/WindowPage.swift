@@ -322,7 +322,12 @@ struct WindowArt: View {
                 .offset(x: nudge(item, layout) + slide(item, layout), y: item.grow == nil ? 0 : item.h * 0.52 * (1 - amount))
                 .opacity(amount > 0 ? faded(item) : 0)
             Group {
-                if let clip = item.clip {
+                if name == "pose" {
+                    // With Reduce Motion one still picture fades into the next. Otherwise the frames play as they come.
+                    ZStack { image.id(reduce ? pose : nil).transition(.opacity) }
+                        .animation(reduce ? .easeInOut(duration: 0.25) : nil, value: pose)
+                        .position(x: item.rect.midX, y: item.rect.midY)
+                } else if let clip = item.clip {
                     image.position(x: item.rect.midX - clip.x, y: item.rect.midY - clip.y)
                         .frame(width: clip.w, height: clip.h)
                         .background(name.contains("_row") && name.hasPrefix("face_") ? paint("#F7E4B6") : .clear)

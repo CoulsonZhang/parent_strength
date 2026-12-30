@@ -14,7 +14,7 @@ struct RootView: View {
         case previousStop, trainedToday, sore(String), place, body
         case unwell(duringWorkout: Bool)
         case workout, continueWorkout, review
-        case checkIn(WorkoutSession), completed(WorkoutSession), askReminder
+        case checkIn(WorkoutSession, mountain: Double? = nil), completed(WorkoutSession), askReminder
         case message(String, String)
 
         var key: String { String(describing: self).components(separatedBy: "(")[0] }
@@ -161,7 +161,7 @@ struct RootView: View {
                           back: { speech.silence(); screen = .home },
                           unwell: { speech.silence(); screen = .unwell(duringWorkout: false) }, next: showPlace)
         case let .unwell(duringWorkout):
-            StopAndRestView(duringWorkout: duringWorkout, back: duringWorkout ? nil : showBody) { screen = .home }
+            StopAndRestView(duringWorkout: duringWorkout, who: person.companion.rawValue, back: duringWorkout ? nil : showBody) { screen = .home }
         case .review:
             if MVP.healthScreening {
                 WindowPage(id:85,who:person.companion.rawValue) { key in
@@ -170,17 +170,10 @@ struct RootView: View {
                 }
             } else {
                 // The mandatory post-red-flag safeguard survives the hidden screening flow.
-                WindowPage(id:65,who:person.companion.rawValue) { key in
-                    if key.hasPrefix("已经好了") { symptomsResolved = true; showBody() }
-                    else { screen = .home }
-                }
+                lastTimePage
             }
         case .previousStop:
-            WindowPage(id:65,who:person.companion.rawValue) { key in
-                if key.hasPrefix("胸口") { screen = MVP.healthScreening ? .review : .home }
-                else if key.hasPrefix("已经好了") { symptomsResolved = true; showBody() }
-                else { screen = .home }
-            }
+            lastTimePage
         case let .sore(place):
             if MVP.healthScreening {
                 WindowPage(id:84,who:person.companion.rawValue,words:[1:"上次"+place+"不舒服\n今天还疼吗？"]) { key in
@@ -197,8 +190,8 @@ struct RootView: View {
                     settle()
                 }
             }
-        case let .checkIn(session):
-            CheckInView(session: session, returnHome: { screen = .home }) {
+        case let .checkIn(session, mountain):
+            CheckInView(session: session, mountain: mountain, returnHome: { screen = .home }, say: say, hush: { speech.silence() }) {
                 if let move = session.completedSupport, !gate.allows(move) { screen = .stable(session,move) }
                 else { screen = .completed(session) }
             }
@@ -210,6 +203,15 @@ struct RootView: View {
             MessagePage(title: title, text: text) {
                 Button("好的") { screen = .home }.buttonStyle(.main(.enamel))
             }
+        }
+    }
+
+    private var lastTimePage: some View {
+        WindowPage(id:65,who:person.companion.rawValue) { key in
+            // Chest pain or dizziness is never sent home without the advice and the 120 button.
+            if key.hasPrefix("胸口") { screen = MVP.healthScreening ? .review : .unwell(duringWorkout: true) }
+            else if key.hasPrefix("已经好了") { symptomsResolved = true; showBody() }
+            else { screen = .home }
         }
     }
 
@@ -361,7 +363,7 @@ struct RootView: View {
         switch outcome {
         case .checkIn:
             if let session = workout.session {
-                screen = .checkIn(session)
+                screen = .checkIn(session, mountain: workout.timer.mountain)
             } else {
                 screen = .home
             }
@@ -422,7 +424,7 @@ struct VideoView: View {
     }()
 
     var body: some View {
-        WindowPage(id:offline ? 88 : 89, words:offline ? [:] : [2:"看完点左上角的小字‘硬朗’，\n就回到这里"]) { key in
+        WindowPage(id:offline ? 88 : 89, words:offline ? [:] : [2:"看完点左上角的小字“硬朗”\n就回到这里"]) { key in
             guard key == "打开视频" else { return back() }
             Task {
                 if await Self.isOffline() { offline = true; return }
