@@ -1177,3 +1177,46 @@ Ran ./tools/test.sh and APP=engineering ./tools/test.sh on iPhone 17 iOS 26.2 wi
 | 37b stretch | 2.77% → 2.42% | 3.96% → 3.50% |
 
 21a and 21d stayed unchanged at both sizes. The glow crosses the mountain silhouettes because the sky and mountains share a flattened background. Deferred separating those layers across all seasons to avoid wider rendering regressions. Breath units, pulse phase, pose edges and font rasterization still contribute to differences. Physical device and listening checks remain open.
+
+## Round 31 · 2026-12-30
+
+Claude took over execution from GPT at 04:45 EST on CZ's decision. GPT's Round 30 work was uncommitted on top of e6664536. It was reviewed file by file against REVIEW29-CLAUDE.log, finished and kept, except for one change described next. Totals stay 18:00 and 23:00. Health screens stay hidden. No redesign.
+
+**Reverted from Round 30:** WorkoutPlan.swift had shortened the change of move and lengthened rests, and LibraryV3Tests had been edited to 190 to match. Both contradicted the v27 table (weeks 1–2: 20 s, 30 for rowing, rest 35; weeks 3+: 22 s, 32 for rowing, rest 45). The plan was the wrong side. Both files are back to the committed version and the original 192 assertion passes.
+
+### REVIEW29 (Round 30 work)
+
+- P0-1 to P0-3 and the P1 items are in: voice slots and shorter lines, last count, watch text and tag, 12b standing, 身体不舒服 on 31b, first-5-second foot text, 22 pt family text.
+- Already correct: 0.5 s touch guard on the pause page; 1024 px icon without transparency.
+- Deferred: 还是不舒服 on 86, as BRIEF30 says. **86 is reachable in the shipped app** (check-in, then 头晕), so this needs a decision.
+
+### REVIEW30
+
+| Item | Result |
+| --- | --- |
+| P1-1 | Fixed. 18 and 37 count down seconds, unit 秒. VoiceOver says 还剩 N 秒. Breath counts in the voice pacing are unchanged |
+| P1-2 | Fixed. Resume gives 10 s, rowing 15 s, in the starting pose. An interrupted repetition starts again. A hold continues with its remaining time |
+| P1-3, P1-4, P1-6, P1-7, P1-8 | Fixed on 65, 21g, 72 SE, 11 and 63. 21g and its voice line follow the first cool-down movement |
+| P1-5 | Fixed. 1.0 s guard on 32, 33, 41, 46 and the chest-pain 120 page. It restarts for each page. UI tests cover it |
+| P2-1 | Fixed on 40, 42 and 43, and on 46 for consistency. Grey 先选一个 until answered |
+| P2-2 | Already correct. The capture script made the choice |
+| P2-3 | Fixed at 28 pt, 44 pt on SE. On the larger phone it is one line, not two, because two lines cover the head in heel raises |
+| P2-6 | Fixed. The row was visible. It is now hidden while the invitation service is off |
+| P2-7, P2-8, P2-9 | Fixed |
+| P2-4 | Partly done. Feet are visible. Table and dumbbell art deferred |
+| P2-5, P2-10, P2-11 | Deferred: new art or layout, outside tonight's list |
+
+### Validation
+
+- MVP: 121 unit tests and 6 UI tests passed. Engineering: 51 passed. Library check 1080, 1380, 1380, 300. Signing settings and git diff --check passed. No audio was played. Voice length is an estimate from character counts, not a recording.
+- New target ParentStrengthUITests taps twice at the same point, 0.8 s apart (0.4 s on pause). Its first version sent one long press, so its early passes meant nothing. A control test (second tap after 2 s must work) exposed that and it now passes. With the guard temporarily removed, the tests for pause, 32, 33 and 41 fail as they should, including one where the call button gets pressed. The test for 46 still passes without the guard, because its button is disabled until something is chosen. The tap helper uses private XCTest calls and is only in the test target.
+- [132 captures](validation/round31/README.md): 66 states on 393×852 and SE, including chest pain on 42 to the 120 page. No call was placed. No pixel comparison this round.
+
+### For the 9 AM acceptance
+
+1. Decide on 还是不舒服 for 86.
+2. On a real phone, listen to the voice lines and check that they fit. Four seconds to walk between places is still tight.
+3. On a real phone, check that 89's instruction for coming back from Bilibili matches what iOS shows.
+4. The 120 page does not list stroke signs. That wording needs a professional.
+5. Existing gap: the training page does not follow the Reduce Motion setting for the figure (WorkoutView reads it outside the view, as it did before this round).
+6. Optional: 77 and 83 still lack 点一下就能改.

@@ -71,7 +71,7 @@ struct PhoneView: View {
         #if DEBUG
         if Demo.isActive {
             destination = Demo.phone(context: context, directory: directory)
-            source = Demo.source
+            source = Demo.offlineSource ?? Demo.source
             return
         }
         #endif

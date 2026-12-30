@@ -23,6 +23,11 @@ objects = {
 				ProvisioningStyle = Automatic;
 				TestTargetID = 000000000000000000000004;
 			};
+			000000000000000000000040 = {
+				DevelopmentTeam = 2S88CT9GG2;
+				ProvisioningStyle = Automatic;
+				TestTargetID = 000000000000000000000004;
+			};
 		};
 	};
 	compatibilityVersion = "Xcode 16.0";
@@ -30,16 +35,16 @@ objects = {
 	knownRegions = ("zh-Hans", Base);
 	mainGroup = 000000000000000000000002;
 	productRefGroup = 000000000000000000000003;
-	targets = (000000000000000000000004, 000000000000000000000005);
+	targets = (000000000000000000000004, 000000000000000000000005, 000000000000000000000040);
 };
 000000000000000000000002 = {
 	isa = PBXGroup;
-	children = (000000000000000000000006, 000000000000000000000007, 000000000000000000000003);
+	children = (000000000000000000000006, 000000000000000000000007, 000000000000000000000041, 000000000000000000000003);
 	sourceTree = "<group>";
 };
 000000000000000000000003 = {
 	isa = PBXGroup;
-	children = (000000000000000000000008, 000000000000000000000009);
+	children = (000000000000000000000008, 000000000000000000000009, 000000000000000000000042);
 	name = Products;
 	sourceTree = "<group>";
 };
@@ -134,6 +139,90 @@ objects = {
 	buildActionMask = 2147483647;
 	files = ();
 	runOnlyForDeploymentPostprocessing = 0;
+};
+000000000000000000000040 = {
+	isa = PBXNativeTarget;
+	buildConfigurationList = 000000000000000000000046;
+	buildPhases = (000000000000000000000043, 000000000000000000000044, 000000000000000000000045);
+	dependencies = (000000000000000000000047);
+	fileSystemSynchronizedGroups = (000000000000000000000041);
+	name = ParentStrengthUITests;
+	productName = ParentStrengthUITests;
+	productReference = 000000000000000000000042;
+	productType = "com.apple.product-type.bundle.ui-testing";
+};
+000000000000000000000041 = {
+	isa = PBXFileSystemSynchronizedRootGroup;
+	path = ParentStrengthUITests;
+	sourceTree = "<group>";
+};
+000000000000000000000042 = {
+	isa = PBXFileReference;
+	explicitFileType = wrapper.cfbundle;
+	path = ParentStrengthUITests.xctest;
+	sourceTree = BUILT_PRODUCTS_DIR;
+};
+000000000000000000000043 = {
+	isa = PBXSourcesBuildPhase;
+	buildActionMask = 2147483647;
+	files = ();
+	runOnlyForDeploymentPostprocessing = 0;
+};
+000000000000000000000044 = {
+	isa = PBXFrameworksBuildPhase;
+	buildActionMask = 2147483647;
+	files = ();
+	runOnlyForDeploymentPostprocessing = 0;
+};
+000000000000000000000045 = {
+	isa = PBXResourcesBuildPhase;
+	buildActionMask = 2147483647;
+	files = ();
+	runOnlyForDeploymentPostprocessing = 0;
+};
+000000000000000000000046 = {
+	isa = XCConfigurationList;
+	buildConfigurations = (000000000000000000000049, 00000000000000000000004A);
+	defaultConfigurationIsVisible = 0;
+	defaultConfigurationName = Release;
+};
+000000000000000000000047 = {
+	isa = PBXTargetDependency;
+	target = 000000000000000000000004;
+	targetProxy = 000000000000000000000048;
+};
+000000000000000000000048 = {
+	isa = PBXContainerItemProxy;
+	containerPortal = 000000000000000000000001;
+	proxyType = 1;
+	remoteGlobalIDString = 000000000000000000000004;
+	remoteInfo = ParentStrength;
+};
+000000000000000000000049 = {
+	isa = XCBuildConfiguration;
+	name = Debug;
+	buildSettings = {
+	PRODUCT_BUNDLE_IDENTIFIER = com.coulsonz.ParentStrengthUITests;
+	DEVELOPMENT_TEAM = 2S88CT9GG2;
+	CODE_SIGN_STYLE = Automatic;
+	TEST_TARGET_NAME = ParentStrength;
+	SWIFT_OBJC_BRIDGING_HEADER = "ParentStrengthUITests/ParentStrengthUITests-Bridging-Header.h";
+	GENERATE_INFOPLIST_FILE = YES;
+	PRODUCT_NAME = "$(TARGET_NAME)";
+	};
+};
+00000000000000000000004A = {
+	isa = XCBuildConfiguration;
+	name = Release;
+	buildSettings = {
+	PRODUCT_BUNDLE_IDENTIFIER = com.coulsonz.ParentStrengthUITests;
+	DEVELOPMENT_TEAM = 2S88CT9GG2;
+	CODE_SIGN_STYLE = Automatic;
+	TEST_TARGET_NAME = ParentStrength;
+	SWIFT_OBJC_BRIDGING_HEADER = "ParentStrengthUITests/ParentStrengthUITests-Bridging-Header.h";
+	GENERATE_INFOPLIST_FILE = YES;
+	PRODUCT_NAME = "$(TARGET_NAME)";
+	};
 };
 000000000000000000000010 = {
 	isa = XCConfigurationList;

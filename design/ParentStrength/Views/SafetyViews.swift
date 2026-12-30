@@ -76,7 +76,7 @@ struct UnwellCheckView: View {
                     if accepted { confirm() } else { cannotCall = true }
                 }
             } else if key.hasPrefix("点错") { back() } else { confirm() }
-        }.alert("这台设备不能打电话，请用别的电话拨打 120。",isPresented:$cannotCall) { Button("好的") {} }
+        }.modifier(TapGuard(seconds: TapGuard.careful)).alert("这台设备不能打电话，请用别的电话拨打 120。",isPresented:$cannotCall) { Button("好的") {} }
     }
 
 }
@@ -91,7 +91,9 @@ struct StopAndRestView: View {
     @Environment(\.openURL) private var openURL
     @State private var cannotCall = false
 
-    var body: some View {
+    var body: some View { page.modifier(TapGuard(seconds: TapGuard.careful)) }
+
+    @ViewBuilder private var page: some View {
         if duringWorkout && doneTitle == nil {
             WindowPage(id:33) { key in
                 if key == "拨打 120" { openURL(URL(string:"tel://120")!) { cannotCall = !$0 } }

@@ -11,19 +11,24 @@ extension WorkoutTimer {
         return total == 0 ? 0 : min(1, 0.25 + 0.75 * guidedSets / Double(total))
     }
 
+    private func motionKey(_ moves: [SmallMove], _ step: Int) -> String? {
+        moves[step].motion ?? (current?.phase == .warmup ? [0:"marchStep",3:"tableHinge",4:"stand.slow"][step] : nil)
+    }
+
     // The same cursor drives the coach's words, the sun and the pose. No animation clock.
     func pose(reduced: Bool) -> String? {
         guard let current else { return nil }
         if restUntil != nil { return nil }
         if let pose = changePose(reduced:reduced) { return pose }
+        if coolsDownStanding { return "tandem_right_0" }
         if modern && (current.phase == .rest || (current.seconds == 15 && upcoming == nil)) { return "sit" }
         let time = Double(current.seconds) - remaining / .seconds(1)
         if let step = smallMoveIndex, let moves = current.moves,
-           let key = moves[step].motion ?? (current.phase == .warmup ? [0:"marchStep",3:"tableHinge",4:"stand.slow"][step] : nil) {
+           let key = motionKey(moves, step) {
             return WindowMotion.pose(key, at: time - Double(step * SmallMove.seconds), reduced: reduced)
         }
         switch current.phase {
-        case .preparation: return "sit"
+        case .preparation: return modern && countdown <= 6 ? "calm" : "sit"
         case .warmup where smallMoveIndex == 0: return "march"
         case .rest where elapsed < 30: return "sit"
         case .warmup where smallMoveIndex != nil: return nil
@@ -103,7 +108,7 @@ struct TrainingWindow: View {
         }
         #endif
         if let title = timer.changeTitle { return title }
-        if scene.isPreparation { return "坐好，马上开始" }
+        if scene.isPreparation { return timer.modern && timer.countdown <= 6 ? "慢慢站起来" : "坐好，马上开始" }
         if timer.restUntil != nil || timer.pace?.side == .switching { return scene.hint }
         if timer.pace?.rep == nil, let action = scene.action { return action }
         if case .rest = timer.current?.phase, timer.elapsed >= 6 && timer.elapsed < 30 { return "坐下歇一歇" }
@@ -196,6 +201,42 @@ extension WorkoutTimer {
         return mountain
     }
 
+    /// The change to the cool-down, when its first stretch is at the table. Nobody should sit down for that.
+    var coolsDownStanding: Bool {
+        guard modern, case .transition = current?.phase, upcoming == nil, index + 1 < intervals.count else { return false }
+        return intervals[index + 1].moves?.first?.motion?.hasPrefix("calfStretch") == true
+    }
+
+    /// Time to stand up and get back into place. Rowing also needs the dumbbell.
+    var resumeSeconds: Int {
+        switch current?.phase {
+        case let .work(_, exercise): exercise.id == "row" ? 15 : 10
+        case .transition: upcoming?.id == "row" ? 15 : 10
+        default: 10
+        }
+    }
+
+    /// Where the movement begins, held still while the voice counts in. The repetition has already been taken back.
+    var startPose: String {
+        guard let current, restUntil == nil else { return "sit" }
+        if change == .watch || change == .ready, let pose = changePose(reduced:false, still:true) { return pose }
+        if let step = smallMoveIndex, let moves = current.moves, let motion = motionKey(moves, step), let pose = WindowMotion.pose(motion, at:0, reduced:false) { return pose }
+        if case let .work(_, exercise) = current.phase {
+            if let move = SupportedMove(rawValue:exercise.id) {
+                return WindowMotion.pose(move.rawValue, at:move == .toeTaps && elapsed >= 20 ? 20 : 0, reduced:false) ?? "sit"
+            }
+            if exercise.id == "tandem" { return pace?.side == .right ? "tandem_right_0" : "tandem_left_0" }
+            if exercise.id == "row", pace?.side == .switching { return "row_left_0" }
+        }
+        return pose(reduced:false) ?? "sit"
+    }
+
+    /// Seconds left in a hold, down to 1. The five seconds after a stretch are for letting go.
+    var holdSeconds: Int? {
+        guard breathTime != nil else { return nil }
+        return current?.phase == .cooldown ? 25 - elapsed % SmallMove.seconds : visibleCountdown
+    }
+
     var preciseTime: Double { Double(current?.seconds ?? 0) - remaining / .seconds(1) }
 
     var breathTime: Double? {
@@ -211,7 +252,10 @@ extension WorkoutTimer {
 
     var guidance: String? {
         guard modern else { return nil }
-        if change == .watch || (smallMoveIndex != nil && elapsed % 30 < 5) { return "先看，别跟" }
+        if change == .watch, let upcoming {
+            return "下一个：" + (["wallPush":"推墙","row":"单手划船","heelRaise":"扶稳踮脚"][upcoming.id] ?? upcoming.guide.name)
+        }
+        if (smallMoveIndex != nil && elapsed % 30 < 5) { return "先看，别跟" }
         guard breathTime != nil else { return nil }
         if let i = smallMoveIndex, let move = current?.moves?[i] {
             switch move.motion {
@@ -227,10 +271,21 @@ extension WorkoutTimer {
 
     var changeTitle: String? {
         guard modern else { return nil }
-        if breathTime != nil { return "慢慢呼吸" }
+        if let breathTime {
+            if breathTime < 5 {
+                if current?.phase == .cooldown, let i = smallMoveIndex {
+                    switch current?.moves?[i].motion {
+                    case "calfStretch.right": return "右脚往后"
+                    case "calfStretch.left": return "左脚往后"
+                    default: break
+                    }
+                } else { return pace?.side == .left ? "左脚在前" : "右脚在前" }
+            }
+            return "慢慢呼吸"
+        }
         if current?.phase == .rest { return "坐下歇一歇" }
         guard case .transition = current?.phase else { return nil }
-        guard let upcoming else { return "准备放松" }
+        guard let upcoming else { return coolsDownStanding ? "扶稳桌子" : "坐下，准备放松" }
         switch change {
         case .finish:
             if previousWasWeighted { return "先放稳哑铃" }
@@ -238,14 +293,16 @@ extension WorkoutTimer {
                 return (["chairStand":"起立","wallPush":"推墙","heelRaise":"踮脚","row":"划船"][e.id] ?? e.name) + "做完了"
             }
             return intervals[index-1].phase == .rest ? "准备第二轮" : "热身做完了"
-        case .breathe: return upcoming.id == "row" && elapsed >= 7 ? "拿一只哑铃" : "喘口气"
-        case .watch: return "下一个：" + (["wallPush":"推墙","row":"单手划船","heelRaise":"扶稳踮脚"][upcoming.id] ?? upcoming.guide.name)
-        case .ready: return upcoming.id == "chairStand" ? "坐稳，准备" : "站好，准备"
+        case .breathe:
+            return ["chairStand":"走到椅子边","wallPush":"走到墙边","wallHinge":"走到墙边",
+                    "row":"拿一只哑铃","hinge":"站到空地方"][upcoming.id] ?? "走到桌边"
+        case .watch: return "先看，别跟"
+        case .ready: return upcoming.id == "chairStand" ? "坐好，准备" : "站好，准备"
         case nil: return nil
         }
     }
 
-    func changePose(reduced:Bool) -> String? {
+    func changePose(reduced:Bool, still:Bool = false) -> String? {
         guard let change, let upcoming else { return nil }
         switch change {
         case .finish:
@@ -257,11 +314,11 @@ extension WorkoutTimer {
             return last.pose(reduced:reduced) ?? "march"
         case .breathe: return "calm"
         case .watch, .ready:
-            let t = change == .ready ? 0 : max(0,13 - remaining / .seconds(1))
+            let t = still || change == .ready ? 0 : max(0,13 - remaining / .seconds(1))
             if let move = SupportedMove(rawValue:upcoming.id) { return WindowMotion.pose(move.rawValue,at:t,reduced:reduced) }
             guard let dose = upcoming.dose else { return nil }
             if dose.movement == .tandem {
-                let frame = reduced ? 8 : Int(min(8,(change == .ready ? max(0,5 - remaining / .seconds(1)) : t)*4))
+                let frame = still ? 0 : reduced ? 8 : Int(min(8,(change == .ready ? max(0,5 - remaining / .seconds(1)) : t)*4))
                 return "tandem_right_\(frame)"
             }
             var demo = WorkoutTimer(intervals:[Interval(phase:.work(round:1,exercise:upcoming),seconds:dose.seconds)])
@@ -282,7 +339,7 @@ struct TrainingGuide: View {
         let small = UIScreen.main.bounds.height / UIScreen.main.bounds.width < 1.95
         if let tag = timer.guidance {
             HStack(spacing:7) {
-                Image(tag == "先看，别跟" ? "icon_play" : "icon_yes").resizable().frame(width:26,height:26)
+                if timer.breathTime == nil { Image("icon_play").resizable().frame(width:26,height:26) }
                 Text(tag).windowText(small ? 23 : 25,bold:true)
             }
             .padding(.leading,12).padding(.trailing,17).frame(height:small ? 48 : 54).foregroundStyle(.white)

@@ -59,7 +59,7 @@ struct ElderWindows: View {
             HStack {
                 Text(title).windowText(se ? 26 : 28,bold:true)
                 Spacer()
-                Text(index == 0 ? "今天练过了" : board.status).windowText(21)
+                Text(index == 0 ? "今天练过了" : board.status).windowText(22)
             }.lineLimit(1).minimumScaleFactor(0.65).frame(height:se ? 40 : 50)
         }.frame(width:se ? 335 : 353).padding(.horizontal,20).foregroundStyle(Color.enamelInk)
     }

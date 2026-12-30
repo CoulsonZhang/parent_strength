@@ -90,6 +90,20 @@ struct WorkoutTimer {
         if let restUntil, self.elapsed >= restUntil { self.restUntil = nil }
     }
 
+    /// Goes back to the start of the interrupted repetition and returns how far that was. Timed holds and rests stay put.
+    @discardableResult
+    mutating func restartRepetition() -> Duration {
+        guard restUntil == nil, let current, case let .work(_, exercise) = current.phase, let dose = exercise.dose,
+              let pace, let rep = pace.rep else { return .zero }
+        let side = pace.side == .left ? dose.sideSeconds + dose.switchSeconds : 0
+        let start = Duration.seconds(current.seconds - side - (rep - 1) * dose.secondsPerRep)
+        let back = start - remaining
+        guard back > .zero else { return .zero }
+        guidedSets = max(0, guidedSets - back / .seconds(current.seconds))
+        remaining = start
+        return back
+    }
+
     private mutating func next() {
         restUntil = nil
         index += 1

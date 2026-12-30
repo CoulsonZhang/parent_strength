@@ -52,3 +52,7 @@ def customize(data):
                 for line in item.get('lines',[]):line[1]+=delta
                 if 'box' in item:item['box'][0]+=delta
         data[str(number)+'se']=compact
+    # Rounds 30 and 31, from the two design reviews.
+    import runpy
+    from pathlib import Path
+    runpy.run_path(str(Path(__file__).resolve().parent.parent/'v31'/'layouts.py'))['customize'](data)

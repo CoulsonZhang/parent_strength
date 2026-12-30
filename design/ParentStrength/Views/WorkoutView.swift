@@ -116,10 +116,10 @@ struct WorkoutView: View {
                     default: break
                     }
                 }
-                .id(workout.canUndo).modifier(TapGuard())
+                .modifier(TapGuard()).id(workout.canUndo)
             case .confirmingEnd: confirmEnd.modifier(TapGuard())
             case .confirmingUnwell:
-                UnwellCheckView(confirm: workout.reportDiscomfort, back: workout.notUnwell).modifier(TapGuard())
+                UnwellCheckView(confirm: workout.reportDiscomfort, back: workout.notUnwell)
             }
         }
     }
@@ -148,8 +148,8 @@ struct WorkoutView: View {
 
     /// The training page, holding still while the voice counts down.
     private var countIn: some View {
-        WindowPage(id:21,who:workout.person.companion.rawValue,words:[0:"站好，马上继续",2:"\(workout.resumeCount)"],
-                   growth:workout.timer.mountain,pose:workout.timer.pose(reduced:false) ?? "sit") { _ in workout.pause() }
+        WindowPage(id:21,who:workout.person.companion.rawValue,words:[0:"准备好，接着练",2:"\(workout.resumeCount)"],
+                   growth:workout.timer.mountain,pose:workout.timer.startPose) { _ in workout.pause() }
     }
 
     private var pausedTitle: [Int: String] {
@@ -162,7 +162,8 @@ struct WorkoutView: View {
 
     private var confirmEnd: some View {
         WindowPage(id:96,who:workout.person.companion.rawValue, disabled:workout.canSkipPaused ? [] : ["只是这个动作"]) { key in
-            if key == "今天都不练了" { workout.endEarly() }
+            if key == "身体不舒服" { workout.askIfUnwell() }
+            else if key == "今天都不练了" { workout.endEarly() }
             else { workout.stopChoice(skip:key == "只是这个动作") }
         }
     }
@@ -177,17 +178,16 @@ struct PlayerView: View {
         let window = TrainingWindow(timer:workout.timer,scene:scene,showCoach:true,volumeLow:volumeLow)
         let id = layout(scene)
         let timer = workout.timer
-        let number = scene.rep ?? timer.breathTime.map { Int($0 / 5)+1 } ?? timer.visibleCountdown
         let hidden = (timer.change != nil && timer.countdown > 3) || timer.guidance == "先看，别跟"
-        let index = id == 29 ? 4 : scene.rep != nil ? 3 : 2
         WindowPage(id:id,who:workout.person.companion.rawValue,
-                   words:timer.breathTime == nil ? [0:window.cue,index:String(number)] : [0:window.cue,2:String(number),3:"息"],
+                   words:Self.words(timer,scene,cue:window.cue,layout:id),
                    growth:timer.displayMountain,
                    pose:window.pose ?? resting,
                    hides:{ hidden && ($0.index ?? 0) >= 2 },
                    controls:AnyView(TrainingGuide(timer:timer).allowsHitTesting(false)),
                    pulse:timer.breathTime ?? (timer.change == .breathe ? timer.preciseTime-3 : nil),
-                   watchPreview:timer.change == .watch) { _ in workout.pause() }
+                   watchPreview:timer.change == .watch,
+                   secondsLeft:scene.rep == nil ? timer.holdSeconds ?? timer.visibleCountdown : nil) { _ in workout.pause() }
         .foregroundStyle(Color.ink)
         .background(Color.page.ignoresSafeArea())
         .sensoryFeedback(.impact(weight: .heavy), trigger: scene.name)
@@ -203,6 +203,12 @@ struct PlayerView: View {
         }
     }
 
+    /// The instruction and the one number on the page. The unit is drawn by the layout: 秒 for time, 次 for repetitions.
+    static func words(_ timer: WorkoutTimer, _ scene: PlayerScene, cue: String, layout id: Int) -> [Int: String] {
+        let number = scene.rep ?? timer.holdSeconds ?? timer.visibleCountdown
+        return [0: cue, id == 29 ? 4 : scene.rep != nil ? 3 : 2: String(number)]
+    }
+
     /// Between two movements there is no frame to play: stand ready with the next hand, or sit when resting.
     private var resting: String {
         guard case let .work(_,exercise) = workout.timer.current?.phase, workout.timer.restUntil == nil else { return "sit" }
@@ -210,10 +216,11 @@ struct PlayerView: View {
         return exercise.dose?.movement == .stationary ? "hold_left" : "march"
     }
 
-    private func layout(_ scene: PlayerScene) -> Int {
+    private func layout(_ scene: PlayerScene) -> Int { Self.layout(workout.timer, scene, volumeLow: volumeLow) }
+    static func layout(_ timer: WorkoutTimer, _ scene: PlayerScene, volumeLow: Bool) -> Int {
         if scene.isPreparation { return 12 }
         if scene.rep != nil && volumeLow { return 29 }
-        switch workout.timer.current?.phase {
+        switch timer.current?.phase {
         case .rest: return 28
         case .transition: return 21
         case let .work(_,exercise):

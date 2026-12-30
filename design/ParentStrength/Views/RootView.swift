@@ -74,7 +74,7 @@ struct RootView: View {
                 screen = .settings
             }
         case .settings:
-            SettingsView(person: person, role: role, showsSharing: !directory.joined.isEmpty, watching: watching, back: { screen = .home },
+            SettingsView(person: person, role: role, showsSharing: !directory.joined.isEmpty, canInvite: source.invites.isAvailable, watching: watching, back: { screen = .home },
                          pickCompanion: { screen = .pick }, editAddress: { screen = .address },
                          openSharing: { screen = .sharing }, openFamily: { screen = .family }, editAge: { screen = .age(fromSettings: true) }, editRole: { screen = .role })
         case .role:
@@ -171,14 +171,14 @@ struct RootView: View {
             } else {
                 // The mandatory post-red-flag safeguard survives the hidden screening flow.
                 WindowPage(id:65,who:person.companion.rawValue) { key in
-                    if key.hasPrefix("没有") { symptomsResolved = true; showBody() }
+                    if key.hasPrefix("已经好了") { symptomsResolved = true; showBody() }
                     else { screen = .home }
                 }
             }
         case .previousStop:
             WindowPage(id:65,who:person.companion.rawValue) { key in
                 if key.hasPrefix("胸口") { screen = MVP.healthScreening ? .review : .home }
-                else if key.hasPrefix("没有") { symptomsResolved = true; showBody() }
+                else if key.hasPrefix("已经好了") { symptomsResolved = true; showBody() }
                 else { screen = .home }
             }
         case let .sore(place):
@@ -422,7 +422,7 @@ struct VideoView: View {
     }()
 
     var body: some View {
-        WindowPage(id:offline ? 88 : 89) { key in
+        WindowPage(id:offline ? 88 : 89, words:offline ? [:] : [2:"看完点左上角的小字‘硬朗’，\n就回到这里"]) { key in
             guard key == "打开视频" else { return back() }
             Task {
                 if await Self.isOffline() { offline = true; return }

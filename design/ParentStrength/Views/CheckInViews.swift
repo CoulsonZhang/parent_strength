@@ -70,7 +70,7 @@ struct CheckInView: View {
             else if key == "返回" {
                 if step == 2 && locations { locations = false } else { step -= 1 }
             } else { next() }
-        }.id(id).modifier(TapGuard())
+        }.modifier(TapGuard(seconds: id == 41 ? TapGuard.careful : 0.5)).id(id)
         .saveRecovery($saveFailed, retry: next, home: { context.rollback(); returnHome() })
     }
 

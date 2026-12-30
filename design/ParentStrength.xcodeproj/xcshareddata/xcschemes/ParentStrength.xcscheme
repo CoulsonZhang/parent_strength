@@ -8,7 +8,7 @@
     </BuildActionEntries>
   </BuildAction>
   <TestAction buildConfiguration="Debug">
-    <Testables><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="000000000000000000000005" BuildableName="ParentStrengthTests.xctest" BlueprintName="ParentStrengthTests" ReferencedContainer="container:ParentStrength.xcodeproj"/></TestableReference></Testables>
+    <Testables><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="000000000000000000000005" BuildableName="ParentStrengthTests.xctest" BlueprintName="ParentStrengthTests" ReferencedContainer="container:ParentStrength.xcodeproj"/></TestableReference><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="000000000000000000000040" BuildableName="ParentStrengthUITests.xctest" BlueprintName="ParentStrengthUITests" ReferencedContainer="container:ParentStrength.xcodeproj"/></TestableReference></Testables>
   </TestAction>
   <LaunchAction buildConfiguration="Debug">
     <BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="000000000000000000000004" BuildableName="ParentStrength.app" BlueprintName="ParentStrength" ReferencedContainer="container:ParentStrength.xcodeproj"/></BuildableProductRunnable>

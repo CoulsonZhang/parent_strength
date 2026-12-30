@@ -123,6 +123,8 @@ struct WindowArt: View {
     /// Only this band of the page, moved to the top.
     var pulse: Double?
     var watchPreview = false
+    /// Read as "还剩 9 秒", instead of a number and a unit apart.
+    var secondsLeft: Int?
     var band: Range<CGFloat>?
     @Environment(\.accessibilityReduceMotion) private var reduce
 
@@ -185,10 +187,18 @@ struct WindowArt: View {
     }
     /// "接上" is drawn grey until all six digits are in.
     private func ready(_ item: WindowItem) -> Bool { (id == 75 || id == 91) && item.key == "接上" && !disabled.contains("接上") }
+    /// Pages where something must be chosen first. Until then the blue button is the grey one of page 75, and says why.
+    static let gated: [Int: String] = [40: "下一步", 42: "下一步", 43: "好了", 46: "就这样"]
+    static let chooseFirst = "先选一个"
+    static func waits(_ id: Int, _ key: String?, _ disabled: Set<String>) -> Bool {
+        guard let key else { return false }
+        return gated[id] == key && disabled.contains(key)
+    }
+    private func waiting(_ item: WindowItem) -> Bool { Self.waits(id, item.key, disabled) }
     /// The design shows the current month, where "下月" is grey.
     private func forward(_ item: WindowItem) -> Bool { [50, 51, 71].contains(id) && item.key == "下月" && !disabled.contains("下月") }
     private func faded(_ item: WindowItem) -> Double {
-        guard let key = item.key, disabled.contains(key), !["接上", "下月", "先不做"].contains(key) else { return 1 }
+        guard let key = item.key, disabled.contains(key), !waiting(item), !["接上", "下月", "先不做"].contains(key) else { return 1 }
         return 0.45
     }
 
@@ -241,6 +251,7 @@ struct WindowArt: View {
     private func look(_ item: WindowItem, _ on: Bool?) -> Look {
         let edge = item.edge.map { (colour: $0, width: item.stroke ?? 0) }
         if ready(item) { return (Tone.blue, nil, 5, Tone.deep, nil) }
+        if waiting(item) { return ("#D9DDDC", nil, nil, nil, nil) }
         if forward(item) { return (item.fill, (Tone.blue, item.stroke ?? 0), nil, nil, nil) }
         if item.role == "digit" { return (item.fill, (words[item.index ?? 0]?.isEmpty == false ? Tone.blue : Tone.line, 3), nil, nil, nil) }
         if id == 73, item.button == true, item.edge != nil, item.style != "b1" {
@@ -343,7 +354,7 @@ struct WindowArt: View {
         guard let font = UIFont(name: font(item), size: item.size ?? 24) else { return 0 }
         return (text as NSString).size(withAttributes: [.font: font]).width
     }
-    private func title(_ item: WindowItem) -> String { words[item.index ?? -1] ?? item.text ?? "" }
+    private func title(_ item: WindowItem) -> String { waiting(item) ? Self.chooseFirst : words[item.index ?? -1] ?? item.text ?? "" }
     private func grown(_ item: WindowItem) -> CGFloat {
         words[item.index ?? -1].map { $0 == item.text ? 0 : measure($0, item) - item.w } ?? 0
     }
@@ -362,7 +373,7 @@ struct WindowArt: View {
         let title = title(item)
         let same = title == item.text
         let on = chosen(item)
-        let colour = ready(item) ? Tone.white : forward(item) ? Tone.blue
+        let colour: String? = ready(item) ? Tone.white : waiting(item) ? "#48566B" : forward(item) ? Tone.blue
             : on.map { $0 ? Tone.white : [62, 77, 83].contains(id) ? Tone.blue : Tone.ink } ?? item.colour
         let parts = title.components(separatedBy: "\n")
         let first = lines[0], step = item.step ?? 30
@@ -391,6 +402,8 @@ struct WindowArt: View {
                 .overlay(alignment: Alignment(horizontal: anchor, vertical: .firstTextBaseline)) {
                     Text(verbatim: parts[i]).font(.custom(font(item), fixedSize: (item.size ?? 24) * scale)).kerning(item.kern ?? 0)
                         .foregroundStyle(paint(colour)).lineLimit(1).fixedSize()
+                        .accessibilityLabel(spokenSeconds(item) ?? parts[i])
+                        .accessibilityHidden(secondsLeft != nil && item.text == "秒")
                 }
                 .position(x: exact ? x + lines[i].x + lines[i].w / 2 - middle : same && lines.indices.contains(i) && anchor == .leading ? x + lines[i].x - first.x : x,
                           y: same && lines.indices.contains(i) ? lines[i].baseline
@@ -399,6 +412,8 @@ struct WindowArt: View {
         }
         if tile != nil, on == true { check.position(x: x + widest / 2 + 23, y: item.rect.midY) }
     }
+
+    private func spokenSeconds(_ item: WindowItem) -> String? { item.din == true ? secondsLeft.map { "还剩 \($0) 秒" } : nil }
 
     /// "第 3 次": the two characters make room for a wider number.
     private func count(_ item: WindowItem, _ layout: WindowLayout) -> CGFloat {
@@ -467,6 +482,7 @@ struct WindowPage: View {
     var controls: AnyView?
     var pulse: Double?
     var watchPreview = false
+    var secondsLeft: Int?
     var tap: (String) -> Void
 
     /// Nil where the picture does not depend on it.
@@ -480,15 +496,53 @@ struct WindowPage: View {
         #if DEBUG
         let _ = Demo.register(tap)
         #endif
-        WindowStage(id: id) { se in
-            Group { contents(se) }.offset(y: -lift)
+        if let pinned = pinned {
+            pinnedPage(pinned)
+        } else {
+            WindowStage(id: id) { se in
+                Group { contents(se) }.offset(y: -lift)
+            }
         }
     }
 
-    @ViewBuilder private func contents(_ se: Bool) -> some View {
+    // MARK: Small phones without a small design
+
+    /// The main button of 73 and 74. On a small phone it stays at the bottom and everything else scrolls above it.
+    private var pinned: WindowItem? {
+        let screen = UIScreen.main.bounds
+        guard screen.height / screen.width < 1.95, [73, 74].contains(id) else { return nil }
+        return WindowLayout.of(id, false).items.filter { $0.button == true && $0.w > 300 }.max { $0.y < $1.y }
+    }
+
+    private func pinnedPage(_ button: WindowItem) -> some View {
+        GeometryReader { geo in
+            let scale = geo.size.width / 393
+            let band = (button.y - 14)..<(button.y + button.h + 20)
+            let last = WindowLayout.of(id, false).items.filter { $0.key != button.key }.map(\.rect.maxY).max() ?? 0
+            VStack(spacing: 0) {
+                ScrollView {
+                    ZStack(alignment: .topLeading) { contents(false, except: button.key) }
+                        .frame(width: 393, height: last + 16, alignment: .topLeading)
+                        .offset(y: -lift).clipped()
+                        .scaleEffect(scale, anchor: .topLeading)
+                        .frame(width: geo.size.width, height: (last + 16) * scale, alignment: .topLeading)
+                }
+                ZStack(alignment: .topLeading) {
+                    WindowArt(id: id, se: false, words: words, disabled: disabled, band: band)
+                    tapArea(button, WindowLayout.of(id, false)).position(x: button.rect.midX, y: button.rect.midY - band.lowerBound)
+                }
+                .frame(width: 393, height: band.upperBound - band.lowerBound, alignment: .topLeading)
+                .scaleEffect(scale, anchor: .topLeading)
+                .frame(width: geo.size.width, height: (band.upperBound - band.lowerBound) * scale, alignment: .topLeading)
+            }
+        }
+        .background(paint(WindowLayout.of(id, false).bg)).ignoresSafeArea()
+    }
+
+    @ViewBuilder private func contents(_ se: Bool, except: String? = nil) -> some View {
             let layout = WindowLayout.of(id, se)
             WindowArt(id: id, se: se, who: who, date: date, words: words, selected: selected, disabled: disabled, growth: growth,
-                      pose: pose, count: count, trained: trained, hides: hides, pulse:pulse, watchPreview:watchPreview)
+                      pose: pose, count: count, trained: trained, hides: { hides($0) || (except != nil && $0.key == except) }, pulse:pulse, watchPreview:watchPreview, secondsLeft:secondsLeft)
                 .accessibilityElement(children: .contain)
             if let month = layout.cal {
                 if let log { MonthGrid(month: month, days: log.days, calendar: log.calendar, date: date) }
@@ -498,23 +552,26 @@ struct WindowPage: View {
                 Image(uiImage: code).renderingMode(.template).resizable().interpolation(.none).foregroundStyle(paint(Tone.ink))
                     .frame(width: 197, height: 197).position(x: 196.5, y: 319).accessibilityLabel("邀请二维码")
             }
-            let buttons = layout.items.filter { $0.button == true && !hides($0) }
+            let buttons = layout.items.filter { $0.button == true && !hides($0) && (except == nil || $0.key != except) }
             ForEach(buttons.indices, id: \.self) { i in
-                let button = buttons[i], key = button.key!
-                let area = Color.clear.frame(width: button.w, height: button.h).contentShape(Rectangle())
-                Group {
-                    if let invitation, key.hasPrefix("不在身边") { ShareLink(item: invitation.url) { area } } else {
-                        Button { tap(key) } label: { area }
-                    }
-                }
-                .buttonStyle(PressShade(radius: button.radius ?? 12))
-                .accessibilityLabel(label(key, button.rect, layout))
-                .accessibilityIdentifier(key == "开始练" ? "start" : key)
-                .accessibilityAddTraits(selected.contains(key) ? .isSelected : [])
-                .disabled(disabled.contains(key))
-                .position(x: button.rect.midX, y: button.rect.midY)
+                tapArea(buttons[i], layout).position(x: buttons[i].rect.midX, y: buttons[i].rect.midY)
             }
             controls
+    }
+
+    private func tapArea(_ button: WindowItem, _ layout: WindowLayout) -> some View {
+        let key = button.key!
+        let area = Color.clear.frame(width: button.w, height: button.h).contentShape(Rectangle())
+        return Group {
+            if let invitation, key.hasPrefix("不在身边") { ShareLink(item: invitation.url) { area } } else {
+                Button { tap(key) } label: { area }
+            }
+        }
+        .buttonStyle(PressShade(radius: button.radius ?? 12))
+        .accessibilityLabel(WindowArt.waits(id, key, disabled) ? WindowArt.chooseFirst : label(key, button.rect, layout))
+        .accessibilityIdentifier(key == "开始练" ? "start" : key)
+        .accessibilityAddTraits(selected.contains(key) ? .isSelected : [])
+        .disabled(disabled.contains(key))
     }
 
     private func label(_ key: String, _ rect: CGRect, _ layout: WindowLayout) -> String {

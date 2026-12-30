@@ -81,6 +81,8 @@ enum Demo {
         return destination ?? .setup
     }
 
+    /// What the TestFlight build has today: no invitation service.
+    static var offlineSource: FamilySource? { option("demoNoInvites") == "1" ? FamilySource() : nil }
     static let source: FamilySource = {
         let invites = FixtureInviteService()
         switch option("demoAnswer") {
@@ -170,12 +172,20 @@ enum Demo {
             let progress = WorkoutProgress(timer:timer.snapshot,startedAt:.now,savedAt:.now,program:program,profileID:person.profileID)
             guard workout.restore(progress) else { return }
             workout.resume()
-            workout.advance(by:.seconds(5))
+            workout.advance(by:.seconds(workout.resumeCount))
             show(.workout,workout)
         case "workout", "paused", "unwellCheck", "low", "skipped", "resume", "ending", "counting", "leftApp":
             if UserDefaults.standard.bool(forKey: "demoNoImages") { person.showExerciseImages = false }
             let workout = make()
-            workout.start()
+            if option("demoLong") == "1",
+               let program = try? WorkoutPlan.practice(.ongoing,alternate:option("demoPlanB") == "1").compose(stage:.ongoing) {
+                var timer = WorkoutTimer(intervals:program.intervals)
+                timer.start()
+                let progress = WorkoutProgress(timer:timer.snapshot,startedAt:.now,savedAt:.now,program:program,profileID:person.profileID)
+                guard workout.restore(progress) else { return }
+                workout.resume()
+                workout.advance(by:.seconds(workout.resumeCount))
+            } else { workout.start() }
             workout.advance(by: .seconds(Int(option("demoAt") ?? "") ?? 0))
             if let step { step.seek(workout) }
             if name != "workout" && name != "low" { workout.pause(name == "leftApp" ? .left : .tapped) }

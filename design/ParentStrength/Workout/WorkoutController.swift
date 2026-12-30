@@ -35,6 +35,8 @@ final class WorkoutController {
     @ObservationIgnored private var pendingOutcome: Outcome?
     private var finishOnResume = false
     private var resumeLeft = Duration.zero
+    /// The voice says where the repetition starts, once the count-in is over.
+    @ObservationIgnored private var restartsCount = false
 
     init(person: Person, context: ModelContext, defaults: UserDefaults = .standard,
          say: @escaping (CoachScript.Line) -> Void, hush: @escaping () -> Void) {
@@ -130,6 +132,7 @@ final class WorkoutController {
         if stage == .resuming { return countIn(delta) }
         guard stage == .training, timer.state == .running else { return }
 
+        let before = timer.preciseTime
         let oldRest = timer.restUntil
         let oldIndex = timer.index, oldElapsed = timer.elapsed, oldMove = timer.smallMoveIndex
         if delta > .zero, let activeTime {
@@ -148,7 +151,9 @@ final class WorkoutController {
         else if let oldRest { quietUntil = oldRest }
         // Speak only the latest line that became due.
         let first = changed ? 0 : oldElapsed + 1
-        if first <= timer.elapsed {
+        if timer.modern, let line = VoiceScript.latest(timer, after: changed ? -1 : before, from: quietUntil) {
+            say(line)
+        } else if !timer.modern && first <= timer.elapsed {
             for second in (first...timer.elapsed).reversed() where second >= quietUntil {
                 if announce(second: second) { break }
             }
@@ -165,7 +170,8 @@ final class WorkoutController {
             stage = .training
             timer.resume()
             // Includes the first repetition, or the voice would start counting from two.
-            if timer.elapsed == 0 && timer.restUntil == nil { announce(second: 0) }
+            if restartsCount, timer.modern { VoiceScript.restart(timer).map(say) }
+            else if restartsCount { announce(second: timer.elapsed) }
             return
         }
         if resumeCount != before, let word = [3: "三", 2: "二", 1: "一"][resumeCount] {
@@ -198,7 +204,11 @@ final class WorkoutController {
             return end(.completed)
         }
         clearUndo()
-        resumeLeft = .seconds(5)
+        // Paused time is outside the plan, so going back also gives back the time already counted.
+        let back = timer.restartRepetition()
+        activeTime = activeTime.map { max(.zero, $0 - back) }
+        restartsCount = timer.restUntil == nil && (timer.elapsed == 0 || timer.pace?.rep != nil)
+        resumeLeft = .seconds(timer.resumeSeconds)
         lastTick = .now
         stage = .resuming
         say(CoachScript.resume)
@@ -292,7 +302,7 @@ final class WorkoutController {
         guard stage == .paused else { return }
         stage = .confirmingEnd
         guard canSkipPaused else { return hush() }
-        say(.init(text: "只是这个动作不练，还是今天都不练了？"))
+        say(.init(text: VoiceScript.lines["pause.which"]!))
     }
 
     func stopChoice(skip: Bool) {
@@ -309,7 +319,7 @@ final class WorkoutController {
 
     /// First tap: the advice and 120 are already on screen, nothing is recorded yet.
     func askIfUnwell() {
-        guard outcome == nil, stage == .paused else { return }
+        guard outcome == nil, stage == .paused || stage == .confirmingEnd else { return }
         stage = .confirmingUnwell
         say(CoachScript.discomfort)
     }

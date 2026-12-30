@@ -48,13 +48,26 @@ struct DesignTour: View {
             Step(file:"86_live",demo:"checkin",taps:["正好","下一步","有","头晕","下一步"]),
             Step(file:"89_live",demo:"video"),
             Step(file:"31f_end",demo:"workout",options:["demoAt":"311"],taps:["暂停","不练了","今天都不练了"]),
-            at("18b_tandem_breaths",196),
+            at("12b_standing",14),
+            at("18a_right",191),
+            at("18e_left",211),
+            at("21h_table",174),
+            at("21i_chair",229),
+            at("21j_seated",242),
+            at("21k_wall",435),
+            at("21l_heel",485),
+            Step(file:"21m_free_hinge",demo:"workout",options:["demoLong":"1","demoAt":"525"]),
+            at("31g_choice_unwell",311,["暂停","不练了","身体不舒服"]),
+            at("37a_right",966),
+            at("37c_left",996),
+            at("37d_ham",1027),
+            at("18b_tandem_seconds",196),
             at("18c_switch",207),
             at("18d_left",216),
             at("20b_first_watch",22),
             at("21a_finish",281),
             at("21b_breathe",285),
-            Step(file:"21c_watch",demo:"workout",options:["demoAt":"290"],moment:("下一个：推墙",10,"push_6")),
+            Step(file:"21c_watch",demo:"workout",options:["demoAt":"290"],moment:("先看，别跟",10,"push_6")),
             at("21d_ready",297),
             at("21e_row_setup",344),
             at("21f_putdown",431),
@@ -62,7 +75,19 @@ struct DesignTour: View {
             at("31b_stop_choice",311,["暂停","不练了"]),
             at("31d_undo",311,["暂停","不练了","只是这个动作","退回去，还是做吧"]),
             at("31e_resume",311,["暂停","接着练"]),
-            at("37b_stretch_breaths",973),
+            at("37b_stretch_seconds",973),
+            Step(file:"21g_cooldown_seated",demo:"workout",options:["demoLong":"1","demoPlanB":"1","demoAt":"1252"]),
+            at("31e_resume_push",303,["暂停","接着练"]),
+            at("31e_resume_row",368,["暂停","接着练"]),
+            at("31e_resume_tandem",196,["暂停","接着练"]),
+            at("31e_resume_stretch",973,["暂停","接着练"]),
+            Step(file:"40_unanswered",demo:"checkin"),
+            Step(file:"42_unanswered",demo:"checkin",taps:["正好","下一步","有"]),
+            Step(file:"43_unanswered",demo:"checkin",taps:["正好","下一步","没有"]),
+            Step(file:"46_unanswered",demo:"reminder"),
+            Step(file:"42_chest_selected",demo:"checkin",taps:["正好","下一步","有","胸口痛\n喘不上气"]),
+            Step(file:"42_chest_to_120",demo:"checkin",taps:["正好","下一步","有","胸口痛\n喘不上气","下一步"]),
+            Step(file:"60_settings_no_service",demo:"home",options:["demoNoInvites":"1"],taps:["设置"]),
             Step(file: "01_first_launch", demo: "setup"),
             Step(file: "02_volume", demo: "setup", taps: ["没听见"]),
             Step(file: "03_identity", demo: "setup", taps: ["听得见"]),
@@ -177,10 +202,10 @@ struct DesignTour: View {
             UserDefaults.standard.set(false, forKey: "reminderAsked")
             containers.append(container)
             index = i
-            try? await Task.sleep(for: .milliseconds(450))
+            try? await Task.sleep(for: .milliseconds(550))
             for tap in step.taps {
                 Demo.press?(tap)
-                try? await Task.sleep(for: .milliseconds(330))
+                try? await Task.sleep(for: .milliseconds(550))
             }
             try? await Task.sleep(for: .milliseconds(150))
             let picture = UIGraphicsImageRenderer(bounds: window.bounds).pngData { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }

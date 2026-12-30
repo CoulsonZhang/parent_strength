@@ -14,6 +14,38 @@ enum VoiceScript {
     static let lines = try! JSONDecoder().decode([String:String].self,
         from: Data(contentsOf: Bundle.main.url(forResource: "VoiceLines", withExtension: "json")!))
 
+    private static func earlyLast(_ dose: Dose) -> Bool {
+        [.stand, .row, .raise].contains(dose.movement)
+    }
+
+    // Bucket the early final count at -2 s, then deliver at +800 ms within that
+    // bucket. Use workout time so pausing freezes it and skipping cancels it.
+    static func offset(_ line: CoachScript.Line, in timer: WorkoutTimer) -> Double {
+        if line.id == "rep.last", case let .work(_, exercise) = timer.current?.phase,
+           let dose = exercise.dose, earlyLast(dose) { return 0.8 }
+        return 0
+    }
+
+    static func latest(_ timer: WorkoutTimer, after before: Double, from minimum: Int) -> CoachScript.Line? {
+        let first = max(minimum, Int(before))
+        guard first <= timer.elapsed else { return nil }
+        for second in (first...timer.elapsed).reversed() {
+            guard let candidate = line(timer, second) else { continue }
+            let due = Double(second) + offset(candidate, in:timer)
+            if due > before && due <= timer.preciseTime { return candidate }
+        }
+        return nil
+    }
+
+    /// After a pause the interrupted repetition starts again, so it is counted again. The last one was announced
+    /// before it began, which the pause may have cut off.
+    static func restart(_ timer: WorkoutTimer) -> CoachScript.Line? {
+        if let line = line(timer, timer.elapsed) { return line }
+        guard case let .work(_, exercise) = timer.current?.phase, let reps = exercise.dose?.reps, timer.pace?.rep == reps,
+              let text = lines["rep.last"] else { return nil }
+        return .init(text: text, id: "rep.last")
+    }
+
     static func line(_ timer: WorkoutTimer, _ t: Int) -> CoachScript.Line? {
         guard let interval = timer.current else { return nil }
         func cue(_ key: String?, safety: Bool = false) -> CoachScript.Line? {
@@ -35,7 +67,7 @@ enum VoiceScript {
                          "neckBackStretch":"reach","chestOpen":"chest"][key]
             return cue(t % 30 == 0 ? start : [12:"breath",25:"ease"][t % 30])
         case .transition:
-            guard let next = timer.upcoming else { return cue(t == 0 ? "cool.start" : nil) }
+            guard let next = timer.upcoming else { return cue(t == 0 ? (timer.coolsDownStanding ? "cool.table" : "cool.sit") : nil) }
             let left = interval.seconds - t
             let stem = ["chairStand":"stand","wallPush":"push","wallHinge":"wall","heelRaise":"heel"][next.id] ?? next.id
             if t == 0 {
@@ -43,11 +75,15 @@ enum VoiceScript {
                 if timer.intervals[timer.index-1].phase == .rest { return nil }
                 return cue("change.done")
             }
-            if t == 3 { return cue("change.breathe") }
-            if next.id == "row" && t == 7 { return cue("row.next") }
-            if left == 13 && next.id != "row" { return cue(stem+".next") ?? .init(text:"下一个，"+next.name+"。") }
-            if left == (next.id == "row" ? 13 : 10) { return cue("change.watch") }
-            if left == 8 { return cue(stem+".set", safety:["heel","tandem"].contains(stem)) ?? .init(text:next.guide.spokenSetup) }
+            let supported = SupportedMove(rawValue: next.id) != nil
+            if t == 3 { return cue(supported ? "tandem.walk" : stem+".walk") }
+            if left == 13 { return cue(stem+".next") ?? .init(text:"下一个，"+next.name+"。") }
+            if left == 11 { return cue("change.watch") }
+            if left == 9 {
+                if supported { return .init(text:next.guide.spokenSetup, priority:.safety) }
+                return cue(stem+".tip", safety:["heel","tandem"].contains(stem))
+            }
+            if left == 5 { return cue(supported ? "heel.set" : stem+".set") }
             if (1...3).contains(left) { return cue("count.\(4-left)") }
             return nil
         case let .work(_, exercise):
@@ -65,6 +101,10 @@ enum VoiceScript {
             guard let rep = moment.rep else { return nil }
             let beat = offset % dose.secondsPerRep
             let last = rep == dose.reps
+            if earlyLast(dose) {
+                if rep + 1 == dose.reps && beat == dose.secondsPerRep - 2 { return cue("rep.last") }
+                if last && beat == 0 { return nil }
+            }
             if beat == 0 { return cue(last ? "rep.last" : "rep.\(rep)") }
             guard rep <= 2 || last else { return nil }
             switch dose.movement {

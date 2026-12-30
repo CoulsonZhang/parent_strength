@@ -6,6 +6,8 @@ struct SettingsView: View {
     let role: DeviceIdentity.Role
     /// Only once somebody is really connected, so it never leads to an unfinished feature.
     let showsSharing: Bool
+    /// Hidden while phones cannot be connected yet.
+    let canInvite: Bool
     /// How many people may look.
     let watching: Int
     let back: () -> Void
@@ -68,7 +70,7 @@ struct SettingsView: View {
     private var extra: [SettingsPage.Row] {
         var rows: [SettingsPage.Row] = []
         if gate.taps != nil { rows.append(.init(title: "要人陪的动作", value: gate.steps == nil ? "1 个" : "2 个") { panel = 83 }) }
-        if role == .elder { rows.append(.init(title:"家里人",value:showsSharing ? "看看谁练过了" : "接上家里人",action:openFamily)) }
+        if role == .elder, canInvite || showsSharing { rows.append(.init(title:"家里人",value:showsSharing ? "看看谁练过了" : "接上家里人",action:openFamily)) }
         if showsSharing { rows.append(.init(title: "谁能看我练没练", value: watching == 0 ? "没有人" : "\(watching) 位", action: openSharing)) }
         if MVP.healthScreening { rows.append(.init(title: "年龄", value: "", action: editAge)) }
         return rows
@@ -90,7 +92,7 @@ struct ReminderPage: View {
             hour = answer == "不用提醒" ? 0 : answer.hasPrefix("上午") ? 9 : 15
             if hour == 0 { Reminders.disable() } else { Task { await Reminders.enable(hour:hour) } }
             done()
-        }
+        }.modifier(TapGuard(seconds: TapGuard.careful))
     }
 }
 

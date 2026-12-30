@@ -231,12 +231,15 @@ struct AnswerRow: View {
 
 /// New screens ignore touches for half a second so a double tap cannot fall through.
 struct TapGuard: ViewModifier {
+    /// A shaky second tap can come late. Pages where it would call 120, cancel a report or answer unread wait longer.
+    static let careful = 1.0
+    var seconds = 0.5
     @State private var ready = false
     func body(content: Content) -> some View {
         content
             .allowsHitTesting(ready)
             .task {
-                try? await Task.sleep(for: .milliseconds(500))
+                try? await Task.sleep(for: .seconds(seconds))
                 ready = true
             }
     }
