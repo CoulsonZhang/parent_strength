@@ -8,13 +8,13 @@ import SwiftUI
 /// swipe-back to discover. The person is fixed by DeviceIdentity; nothing here can switch it.
 struct RootView: View {
     enum Screen {
-        case home, calendar, video, family
-        case pick, settings, address, sharing, join, consent(ShareRequest), lab
+        case home, calendar, video, family, companion(SupportedMove), table, stable(WorkoutSession, SupportedMove)
+        case pick, settings, address, role, sharing, join, consent(ShareRequest), lab
         case age(fromSettings: Bool), doctor
-        case trainedToday, place, body
+        case previousStop, trainedToday, sore(String), place, body
         case unwell(duringWorkout: Bool)
         case workout, continueWorkout, review
-        case checkIn(WorkoutSession, CheckIn.Completion), completed(WorkoutSession), askReminder
+        case checkIn(WorkoutSession), completed(WorkoutSession), askReminder
         case message(String, String)
 
         var key: String { String(describing: self).components(separatedBy: "(")[0] }
@@ -23,6 +23,7 @@ struct RootView: View {
     let person: Person
     let role: DeviceIdentity.Role
     let source: FamilySource
+    let changeRole: (DeviceIdentity.Role) -> Void
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -33,11 +34,17 @@ struct RootView: View {
     @State private var launched = false
     @State private var workout: WorkoutController?
     @State private var screeningSaveFailed = false
+    /// The age answer given on the way into this workout, shown once more so a wrong tap can be fixed.
+    @State private var ageAnswer: String?
+    /// They said the ache or symptom from last time is gone.
+    @State private var symptomsResolved = false
 
-    init(person: Person, role: DeviceIdentity.Role, source: FamilySource, pairFirst: Bool = false) {
+    init(person: Person, role: DeviceIdentity.Role, source: FamilySource, pairFirst: Bool = false,
+         changeRole: @escaping (DeviceIdentity.Role) -> Void) {
         self.person = person
         self.role = role
         self.source = source
+        self.changeRole = changeRole
         // A family member mostly looks, so their phone opens on the family. Elders open on their own home.
         let first: Screen = role == .family ? .family : pairFirst && source.invites.isAvailable ? .join : .home
         _screen = State(initialValue: first)
@@ -60,17 +67,19 @@ struct RootView: View {
     private var content: some View {
         switch screen {
         case .home:
-            HomeView(person: person, start: start, openCalendar: { screen = .calendar },
-                     openFamily: { screen = .family }, openSettings: { screen = .settings })
+            HomeView(person: person, start: start, openCalendar: { screen = .calendar }, openSettings: { screen = .settings },
+                     openFamily: role == .family ? { screen = .family } : nil)
         case .pick:
             CharacterPickView(selected: person.companion, back: { screen = .settings }) {
                 try person.choose($0, in: context)
                 screen = .settings
             }
         case .settings:
-            SettingsView(person: person, watching: watching, back: { screen = .home },
+            SettingsView(person: person, role: role, showsSharing: !directory.joined.isEmpty, watching: watching, back: { screen = .home },
                          pickCompanion: { screen = .pick }, editAddress: { screen = .address },
-                         openSharing: { screen = .sharing }, editAge: { screen = .age(fromSettings: true) })
+                         openSharing: { screen = .sharing }, editAge: { screen = .age(fromSettings: true) }, editRole: { screen = .role })
+        case .role:
+            RoleView(current: role, back: { screen = .settings }) { changeRole($0) }
         case .address:
             AddressView(address: person.addressForm, back: { screen = .settings }) {
                 try setAddress($0)
@@ -81,7 +90,7 @@ struct RootView: View {
         case .join:
             JoinView(invites: source.invites, skipTitle: "以后再说", skip: { screen = landing }) { screen = .consent($0) }
         case let .consent(request):
-            ConsentView(request: request, board: .own(person, name: request.memberName)) { decide(request, $0) }
+            ConsentView(request: request, board: .own(person, name: request.memberName, now: Today.now)) { decide(request, $0) }
         case .lab:
             #if DEBUG && !targetEnvironment(simulator)
             FamilyLab { screen = .home }
@@ -95,77 +104,102 @@ struct RootView: View {
         case .family:
             if role == .family {
                 FamilyView(source: source, me: person, train: { screen = .home }, openSharing: { screen = .sharing },
-                           consent: { screen = .consent($0) })
+                           consent: { screen = .consent($0) }, becomeElder: { changeRole(.elder) })
             } else {
                 ElderFamilyView(person: person, source: source, back: { screen = .home },
                                 openSharing: { screen = .sharing }, join: { screen = .join })
             }
         case let .age(fromSettings):
-            MessagePage(title: "您满 69 岁了吗？", text: "回答只保存在这台手机上。") {
-                Button("已满 69 岁") { answer(.needsDoctor, fromSettings) }.buttonStyle(.main(.enamel))
-                Button("还没满 69 岁") { answer(.under69, fromSettings) }.buttonStyle(.second())
-                Button(fromSettings ? "不改了" : "今天不练") { if fromSettings { screen = .settings } else { cancelScreening() } }
-                    .buttonStyle(.second())
+            // Two equal answers: neither looks like the right one.
+            MessagePage(title: "您满 69 岁了吗？", text: "回答只保存在这台手机上。", back: { screen = fromSettings ? .settings : .home }) {
+                Button("已满 69 岁") { answer(.needsDoctor, fromSettings) }.buttonStyle(.second(height: 88, size: 30))
+                Button("还没满 69 岁") { answer(.under69, fromSettings) }.buttonStyle(.second(height: 88, size: 30))
             }
         case .doctor:
-            MessagePage(title: "温馨提醒", text: "满 69 岁，建议先问医生能否做力量训练。") {
+            Page(back: { screen = .home }) { _ in
+                VStack(spacing: 20) {
+                    AnswerRow(answer: "已满 69 岁") { screen = .age(fromSettings: false) }
+                    Heading("温馨提醒")
+                    Note("满 69 岁，建议先问医生能不能做力量练习。")
+                }
+                .padding(.top, 12)
+            } footer: {
+                Button("先问医生，今天不练") { screen = .home }.buttonStyle(.second()).padding(.bottom, 8)
                 Button("继续") { if stampAge() { proceed() } }.buttonStyle(.main(.enamel))
-                Button("先问医生，今天不练") { cancelScreening() }.buttonStyle(.second())
-                Button("重新选择年龄") { screen = .age(fromSettings: false) }.buttonStyle(.second())
             }
         case .trainedToday:
-            MessagePage(title: "今天已经练过了", text: "肌肉也要休息，过一两天再练更好。") {
-                Button("还想再练一次", action: showPlace).buttonStyle(.second()).padding(.bottom, 8)
-                Button("好，今天休息") { screen = .home }.buttonStyle(.main(.enamel))
+            WindowPage(id:63,who:person.companion.rawValue) { key in
+                if key.hasPrefix("还想") { checkLastTime() } else { screen = .home }
             }
         case .place:
-            PlaceCheckView(back: { speech.silence(); screen = .home }, next: { speech.silence(); screen = .body })
+            WindowPage(id:11,who:person.companion.rawValue) { key in
+                speech.silence()
+                if key == "返回" { if MVP.healthScreening { showBody() } else { screen = .home } }
+                else if let base = try? person.nextProgram(symptomsResolved:symptomsResolved),
+                        let move = gate.candidate(for:person,program:base), !gate.allows(move) { screen = .companion(move) }
+                else { begin() }
+            }
+        case let .companion(move):
+            WindowPage(id:80,who:person.companion.rawValue) { key in
+                if key == "返回" { showPlace() }
+                else if key == "今天没有" { record(move,false); begin() }
+                else if move == .sideSteps { screen = .table }
+                else { begin(move) }
+            }
+        case .table:
+            WindowPage(id:82,who:person.companion.rawValue) { key in
+                if key == "返回" { screen = .companion(.sideSteps) }
+                else { begin(key == "够长" ? .sideSteps : nil) }
+            }
+        case let .stable(session,move):
+            WindowPage(id:81,who:person.companion.rawValue,words:move == .sideSteps ? [0:"侧步的时候\n站得稳吗？"] : [:]) { key in
+                record(move,key != "不太稳")
+                screen = .completed(session)
+            }
         case .body:
             BodyCheckView(minutes: person.practiceStage().minutes, remindDoctor: person.screening == .needsDoctor,
-                          back: showPlace, unwell: { screen = .unwell(duringWorkout: false) }, start: { begin() })
+                          ageAnswer: ageAnswer, changeAge: { speech.silence(); screen = .age(fromSettings: false) },
+                          back: { speech.silence(); screen = .home },
+                          unwell: { speech.silence(); screen = .unwell(duringWorkout: false) }, next: showPlace)
         case let .unwell(duringWorkout):
-            StopAndRestView(duringWorkout: duringWorkout) { screen = .home }
+            StopAndRestView(duringWorkout: duringWorkout, back: duringWorkout ? nil : showBody) { screen = .home }
         case .review:
-            MessagePage(title: "\u{4e0a}\u{6b21}\u{7ec3}\u{4e60}\u{65f6}\u{4e0d}\u{8212}\u{670d}", text: "\u{8fd8}\u{6709}\u{4e0d}\u{9002}\u{5c31}\u{5148}\u{4f11}\u{606f}\u{3002}\u{8bf7}\u{5148}\u{54a8}\u{8be2}\u{533b}\u{751f}\u{ff0c}\u{786e}\u{8ba4}\u{53ef}\u{4ee5}\u{6062}\u{590d}\u{8bad}\u{7ec3}\u{3002}") {
-                Button("\u{4eca}\u{5929}\u{4f11}\u{606f}") { screen = .home }.buttonStyle(.main(.enamel))
-                Button("\u{5df2}\u{6062}\u{590d}\u{ff0c}\u{786e}\u{8ba4}\u{53ef}\u{4ee5}\u{7ec3}") { begin(symptomsResolved: true) }.buttonStyle(.second())
+            MessagePage(title: "上次练习时不舒服", text: "还不舒服就先休息。练之前，请先问过医生。") {
+                Button("已经好了，医生说可以练") { symptomsResolved = true; showBody() }.buttonStyle(.second()).padding(.bottom, 8)
+                Button("今天休息") { screen = .home }.buttonStyle(.main(.enamel))
+            }
+        case .previousStop:
+            WindowPage(id:65,who:person.companion.rawValue) { key in
+                if key.hasPrefix("胸口") { screen = .review }
+                else if key.hasPrefix("没有") { symptomsResolved = true; showBody() }
+                else { screen = .home }
+            }
+        case let .sore(place):
+            MessagePage(title: "上次\(place)不舒服，今天还疼吗？", text: "还疼就先歇一天。一直不好，再去看医生。", back: { screen = .home }) {
+                Button("还疼，今天休息") { screen = .home }.buttonStyle(.second(height: 88, size: 30))
+                Button("不疼了，可以练") { symptomsResolved = true; showBody() }.buttonStyle(.second(height: 88, size: 30))
             }
         case .workout:
             if let workout { WorkoutView(workout: workout, finished: finished) }
         case .continueWorkout:
             if let workout {
-                MessagePage(title: "\u{521a}\u{624d}\u{7ec3}\u{5230}\(workout.timer.placeName)\u{ff0c}\u{63a5}\u{7740}\u{7ec3}\u{5417}\u{ff1f}") {
-                    Button("\u{4e0d}\u{7ec3}\u{4e86}") {
-                        workout.endEarly()
-                        settle()
-                    }
-                    .buttonStyle(.second()).padding(.bottom, 8)
-                    Button("\u{63a5}\u{7740}\u{7ec3}") {
-                        workout.resume()
-                        if workout.outcome == nil { screen = .workout } else { settle() }
-                    }
-                    .buttonStyle(.main(.enamel))
+                WindowPage(id:64,who:person.companion.rawValue,words:[0:"刚才练到\(workout.timer.placeName.replacingOccurrences(of: "俯卧撑", with: ""))\n接着练吗？"]) { key in
+                    if key == "不练了" { workout.askToEnd() } else { workout.resume() }
+                    settle()
                 }
             }
-        case let .checkIn(session, suggested):
-            CheckInView(session: session, suggested: suggested) {
-                screen = .completed(session)
+        case let .checkIn(session):
+            CheckInView(session: session) {
+                if let move = session.completedSupport, !gate.allows(move) { screen = .stable(session,move) }
+                else { screen = .completed(session) }
             }
         case let .completed(session):
             CompletionView(session: session) { screen = reminderAsked ? .home : .askReminder }
         case .askReminder:
-            MessagePage(title: "\u{8981}\u{4e0d}\u{8981}\u{63d0}\u{9192}\u{60a8}\u{4e0b}\u{6b21}\u{8bad}\u{7ec3}\u{ff1f}", text: "\u{6bcf}\u{5468}\u{4e8c}\u{3001}\u{5468}\u{4e94}\u{4e0a}\u{5348} 9 \u{70b9}\u{63d0}\u{9192}\u{4e00}\u{6b21}\u{3002}") {
-                Button("\u{4e0d}\u{7528}\u{4e86}") { reminderAsked = true; screen = .home }.buttonStyle(.second()).padding(.bottom, 8)
-                Button("\u{597d}\u{ff0c}\u{63d0}\u{9192}\u{6211}") {
-                    reminderAsked = true
-                    screen = .home
-                    Task { await Reminders.enable() }
-                }
-                .buttonStyle(.main(.neutral))
-            }
+            ReminderPage { reminderAsked = true; screen = .home }
         case let .message(title, text):
             MessagePage(title: title, text: text) {
-                Button("\u{597d}\u{7684}") { screen = .home }.buttonStyle(.main(.neutral))
+                Button("好的") { screen = .home }.buttonStyle(.main(.enamel))
             }
         }
     }
@@ -203,6 +237,9 @@ struct RootView: View {
     // MARK: Before a workout
 
     private func start() {
+        ageAnswer = nil
+        symptomsResolved = false
+        guard MVP.healthScreening else { return proceed() }
         switch person.screening {
         case .doctorConfirmed: proceed()
         case .needsDoctor: if person.needsAgeCheck() { screen = .doctor } else { proceed() }
@@ -214,7 +251,10 @@ struct RootView: View {
         person.screening = answer
         // At 69 the yearly date starts when the reminder is read, not when the button is pressed.
         guard saveAge(answer == .under69 ? .now : nil) else { return }
-        if fromSettings { screen = .settings } else if answer == .needsDoctor { screen = .doctor } else { proceed() }
+        if fromSettings { screen = .settings } else if answer == .needsDoctor { ageAnswer = nil; screen = .doctor } else {
+            ageAnswer = "还没满 69 岁"
+            proceed()
+        }
     }
 
     private func stampAge() -> Bool { saveAge(.now) }
@@ -228,13 +268,26 @@ struct RootView: View {
         }
     }
 
-    private func cancelScreening() {
-        if let workout { workout.endEarly(); settle() } else { screen = .home }
-    }
-
     private func proceed() {
         if workout != nil { screen = .continueWorkout; return }
-        if TrainingLog(person).trained(on: .now) { screen = .trainedToday } else { showPlace() }
+        if TrainingLog(person).trained(on: Today.now) { screen = .trainedToday } else { checkLastTime() }
+    }
+
+    /// Asked before anyone moves a chair. Only red flags lead to the doctor page.
+    private func checkLastTime() {
+        switch symptomsResolved ? .fine : person.lastTime {
+        case .review: screen = .review
+        case .previousStop: screen = .previousStop
+        case let .sore(place):
+            if MVP.healthScreening { screen = .sore(place) } else { symptomsResolved = true; showBody() }
+        case .fine: showBody()
+        }
+    }
+
+    private func showBody() {
+        guard MVP.healthScreening else { return showPlace() }
+        screen = .body
+        say(CoachScript.body)
     }
 
     private func showPlace() {
@@ -258,14 +311,32 @@ struct RootView: View {
         return WorkoutController(person: person, context: context, defaults: defaults, say: { say($0) }, hush: { speech.silence() })
     }
 
-    private func begin(symptomsResolved: Bool = false) {
+    private var localDefaults: UserDefaults {
+        #if DEBUG
+        if Demo.isActive { return Demo.defaults }
+        #endif
+        return .standard
+    }
+
+    private var gate: CompanionGate { CompanionGate.read(person,defaults:localDefaults) }
+
+    private func record(_ move: SupportedMove, _ stable: Bool) {
+        var value = gate
+        value.answer(move,stable:stable)
+        value.save(person,defaults:localDefaults)
+    }
+
+    private func begin(_ accompanied: SupportedMove? = nil) {
         let controller = makeController()
         do {
-            try controller.prepare(symptomsResolved: symptomsResolved)
+            try controller.prepare(symptomsResolved:symptomsResolved,accompanied:accompanied)
             workout = controller
             screen = .workout
         } catch {
-            screen = symptomsResolved ? .message("\u{6682}\u{65f6}\u{65e0}\u{6cd5}\u{5b89}\u{6392}\u{8bad}\u{7ec3}", "\u{8bf7}\u{5148}\u{4f11}\u{606f}\u{3002}") : .review
+            // A plan that will not load is our fault, not a symptom.
+            if !symptomsResolved, person.lastTime != .fine { checkLastTime() } else {
+                screen = .message("这次没能准备好", "不是您的问题。请回首页再点一次“开始练”。")
+            }
         }
     }
 
@@ -279,14 +350,14 @@ struct RootView: View {
         switch outcome {
         case .checkIn:
             if let session = workout.session {
-                screen = .checkIn(session, workout.suggestedCompletion)
+                screen = .checkIn(session)
             } else {
                 screen = .home
             }
-        case .nothingRecorded: screen = .message("\u{6ca1}\u{5173}\u{7cfb}\u{ff0c}\u{4e0b}\u{6b21}\u{518d}\u{6765}", "")
+        case .nothingRecorded: screen = .message("没关系，下次再来", "")
         case .discomfort: screen = .unwell(duringWorkout: true)
         case let .expired(recorded):
-            screen = .message("\u{9694}\u{5f97}\u{6709}\u{70b9}\u{4e45}", recorded ? "\u{4eca}\u{5929}\u{5c31}\u{7ec3}\u{5230}\u{8fd9}\u{3002}\u{5df2}\u{7ecf}\u{8bb0}\u{4e0b}\u{4e86}\u{3002}" : "\u{4e0b}\u{6b21}\u{4ece}\u{5934}\u{6765}\u{3002}")
+            screen = .message("隔得有点久", recorded ? "今天就练到这。已经记下了。" : "下次从头来。")
         }
         self.workout = nil
     }
@@ -311,7 +382,7 @@ struct RootView: View {
         guard controller.restore(progress) else { return WorkoutProgress.clear() }
         workout = controller
         controller.expireIfNeeded()
-        if controller.outcome != nil || controller.saveFailed { settle() } else { start() }
+        if controller.outcome != nil || controller.saveFailed { settle() } else if person.mayTrain { screen = .continueWorkout } else { start() }
     }
 
     private func phaseChanged(_ phase: ScenePhase) {
@@ -335,19 +406,19 @@ struct VideoView: View {
 
     var body: some View {
         if offline {
-            MessagePage(title: "\u{73b0}\u{5728}\u{6ca1}\u{6709}\u{7f51}\u{ff0c}\u{770b}\u{4e0d}\u{4e86}\u{89c6}\u{9891}", text: "\u{8bad}\u{7ec3}\u{4e0d}\u{7528}\u{7f51}\u{ff0c}\u{53ef}\u{4ee5}\u{7167}\u{5e38}\u{7ec3}\u{3002}") {
-                Button("\u{597d}\u{7684}", action: back).buttonStyle(.main(.neutral))
+            MessagePage(title: "现在没有网，看不了视频", text: "练的时候不用网，可以照常练。") {
+                Button("好的", action: back).buttonStyle(.main(.enamel))
             }
         } else {
-            MessagePage(title: "\u{8981}\u{6253}\u{5f00}\u{54d4}\u{54e9}\u{54d4}\u{54e9}\u{770b}\u{89c6}\u{9891}", text: "\u{770b}\u{5b8c}\u{70b9}\u{5c4f}\u{5e55}\u{5de6}\u{4e0a}\u{89d2}\u{7684}\u{201c}\u{2039} \u{8fd4}\u{56de}\u{201d}\u{ff0c}\u{5c31}\u{80fd}\u{56de}\u{5230}\u{8fd9}\u{91cc}\u{3002}") {
-                Button("\u{4e0d}\u{770b}\u{4e86}", action: back).buttonStyle(.second()).padding(.bottom, 8)
-                Button("\u{6253}\u{5f00}\u{89c6}\u{9891}") {
+            MessagePage(title: "要打开哔哩哔哩看视频", text: "看完点屏幕左上角的“‹ 返回”，就能回到这里。") {
+                Button("不看了", action: back).buttonStyle(.second()).padding(.bottom, 8)
+                Button("打开视频") {
                     Task {
                         if await Self.isOffline() { offline = true; return }
                         openURL(URL(string: "https://www.bilibili.com/video/BV1JigWzGEjA")!)
                     }
                 }
-                .buttonStyle(.main(.neutral))
+                .buttonStyle(.main(.enamel))
             }
         }
     }

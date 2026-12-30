@@ -3,7 +3,7 @@ struct ExerciseGuide: Codable, Equatable {
     let name: String
     var amount: String
     let hint: String
-    let setup: String
+    var setup: String
     var spokenAmount: String
     let spokenHint: String
     var spokenSetup: String
@@ -23,23 +23,79 @@ struct ExerciseGuide: Codable, Equatable {
 }
 
 /// Small moves inside the engine's single warmup and cooldown intervals.
-struct SmallMove: Equatable {
+struct SmallMove: Codable, Equatable {
     let name: String
     let hint: String
 
+    var motion: String?
+
+    static let warmupV3 = [
+        warmup[0],
+        SmallMove(name: "手指上移", hint: "面对墙站好", motion: "fingerMarch"),
+        SmallMove(name: "左右重心转移", hint: "双手扶固定台面，两脚不离地", motion: "weightShift"),
+        warmup[3], warmup[4]
+    ]
+
+    static func cooldownV3(alternate: Bool) -> [SmallMove] {
+        let start = alternate ? [
+            SmallMove(name: "坐姿伸上背", hint: "坐稳，双手往前推", motion: "neckBackStretch"),
+            SmallMove(name: "坐姿开胸", hint: "坐稳扶椅背，轻轻开胸", motion: "chestOpen")
+        ] : [
+            SmallMove(name: "小腿拉伸", hint: "扶稳，右脚往后", motion: "calfStretch.right"),
+            SmallMove(name: "小腿拉伸", hint: "扶稳，左脚往后", motion: "calfStretch.left")
+        ]
+        return start + [
+            SmallMove(name: "坐姿伸腿后侧", hint: "坐稳，右腿伸直", motion: "seatedHamstring.right"),
+            SmallMove(name: "坐姿伸腿后侧", hint: "坐稳，左腿伸直", motion: "seatedHamstring.left")
+        ]
+    }
+
+    func instruction(_ second: Int) -> String {
+        switch motion {
+        case "fingerMarch":
+            return second < 4 ? hint : second < 12 ? "手指往上爬" : second < 22 ? "动动手指" : "慢慢爬下来"
+        case "weightShift":
+            guard (3..<27).contains(second) else { return second < 3 ? "双手扶稳台面" : "回中间站稳" }
+            let offset = (second - 3) % 12
+            if offset % 6 >= 4 { return "回到中间" }
+            if offset % 6 >= 2 { return "停住" }
+            return offset < 6 ? "重心移到右脚" : "重心移到左脚"
+        case nil: return name
+        default:
+            if second < 5 { return hint }
+            if second >= 25 { return "慢慢放松" }
+            if motion?.hasPrefix("calfStretch") == true { return motion == "calfStretch.right" ? "右脚跟踩实" : "左脚跟踩实" }
+            return motion?.hasPrefix("seatedHamstring") == true ? "背伸长，轻折髋" : "保持，自然呼吸"
+        }
+    }
+
+    func spoken(_ second: Int) -> String? {
+        switch motion {
+        case "weightShift":
+            return [0: "双手扶稳台面。", 3: "脚不离地，慢慢向右。", 7: "回中间。", 9: "慢慢向左。",
+                    13: "回中间。", 15: "慢慢向右。", 19: "回中间。", 21: "慢慢向左。", 25: "回中间，站稳。"][second]
+        case "fingerMarch":
+            return [0: hint, 4: instruction(4), 12: instruction(12), 22: instruction(22)][second]
+        case nil: return second == 0 ? name + "，" + hint : nil
+        default:
+            let hold = motion?.hasPrefix("calfStretch") == true ? instruction(5) + "，前膝微弯。" : instruction(5)
+            return [0: hint, 5: hold, 15: "慢慢呼吸。", 25: instruction(25)][second]
+        }
+    }
+
     static let seconds = 30
     static let warmup = [
-        SmallMove(name: "\u{539f}\u{5730}\u{8e0f}\u{6b65}", hint: "\u{6162}\u{6162}\u{6765}"),
-        SmallMove(name: "\u{8f6c}\u{8f6c}\u{80a9}\u{8180}", hint: "\u{80a9}\u{8180}\u{653e}\u{677e}\u{ff0c}\u{6162}\u{6162}\u{8f6c}"),
-        SmallMove(name: "\u{6276}\u{684c}\u{62ac}\u{817f}", hint: "\u{6276}\u{7a33}\u{684c}\u{5b50}\u{ff0c}\u{5de6}\u{53f3}\u{8f6e}\u{6d41}"),
-        SmallMove(name: "\u{6276}\u{684c}\u{5f2f}\u{9acb}", hint: "\u{6276}\u{7a33}\u{684c}\u{5b50}\u{ff0c}\u{80cc}\u{633a}\u{76f4}"),
-        SmallMove(name: "\u{6162}\u{6162}\u{5750}\u{7ad9}", hint: "\u{811a}\u{8e29}\u{7a33}\u{ff0c}\u{6162}\u{6162}\u{5750}\u{4e0b}")
+        SmallMove(name: "原地踏步", hint: "慢慢来"),
+        SmallMove(name: "转转肩膀", hint: "肩膀放松，慢慢转"),
+        SmallMove(name: "扶桌抬腿", hint: "扶稳桌子，左右轮流"),
+        SmallMove(name: "屁股向后推", hint: "扶稳桌子，背挺直"),
+        SmallMove(name: "慢慢坐站", hint: "脚踩稳，慢慢坐下")
     ]
     static let cooldown = [
-        SmallMove(name: "\u{6162}\u{6162}\u{8d70}\u{52a8}", hint: "\u{6162}\u{6162}\u{8d70}\u{4e00}\u{8d70}"),
-        SmallMove(name: "\u{6276}\u{5899}\u{62c9}\u{5c0f}\u{817f}", hint: "\u{6276}\u{7a33}\u{5899}\u{ff0c}\u{5de6}\u{53f3}\u{8f6e}\u{6d41}"),
-        SmallMove(name: "\u{6253}\u{5f00}\u{80f8}\u{53e3}", hint: "\u{80a9}\u{8180}\u{653e}\u{677e}\u{ff0c}\u{81ea}\u{7136}\u{547c}\u{5438}"),
-        SmallMove(name: "\u{5750}\u{4e0b}\u{6162}\u{547c}\u{5438}", hint: "\u{6162}\u{6162}\u{5438}\u{6c14}\u{ff0c}\u{6162}\u{6162}\u{547c}\u{6c14}")
+        SmallMove(name: "慢慢走动", hint: "慢慢走一走"),
+        SmallMove(name: "扶墙拉小腿", hint: "扶稳墙，左右轮流"),
+        SmallMove(name: "打开胸口", hint: "肩膀放松，自然呼吸"),
+        SmallMove(name: "坐下慢呼吸", hint: "慢慢吸气，慢慢呼气")
     ]
 
     static func moves(in phase: Interval.Phase) -> [SmallMove]? {
@@ -75,7 +131,7 @@ extension WorkoutTimer {
     }
 
     var smallMoveIndex: Int? {
-        guard let current, let moves = SmallMove.moves(in: current.phase) else { return nil }
+        guard let current, let moves = current.moves ?? SmallMove.moves(in: current.phase) else { return nil }
         let step = elapsed / SmallMove.seconds
         return step < moves.count ? step : nil
     }
@@ -88,12 +144,12 @@ extension WorkoutTimer {
     /// Name shown on the pause and continue screens.
     var placeName: String {
         guard let current else { return "" }
-        if let step = smallMoveIndex, let moves = SmallMove.moves(in: current.phase) { return moves[step].name }
+        if let step = smallMoveIndex, let moves = current.moves ?? SmallMove.moves(in: current.phase) { return moves[step].name }
         switch current.phase {
-        case .preparation: return "\u{51c6}\u{5907}"
+        case .preparation: return "准备"
         case let .work(_, exercise): return ExerciseGuide.of(exercise).name
-        case .rest where elapsed < 30: return "\u{6b47}\u{4e00}\u{6b47}"
-        default: return upcoming.map { "\u{51c6}\u{5907}\u{505a}" + ExerciseGuide.of($0).name } ?? "\u{653e}\u{677e}"
+        case .rest where elapsed < 30: return "歇一歇"
+        default: return upcoming.map { "准备做" + ExerciseGuide.of($0).name } ?? "放松"
         }
     }
 

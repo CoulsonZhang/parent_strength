@@ -5,13 +5,13 @@ if [[ -z ${DEVELOPER_DIR:-} && -d /Applications/Xcode.app/Contents/Developer ]];
     export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 fi
 project=.
-case "${APP:-engineering}" in
+case "${APP:-design}" in
     engineering) ;;
     design) project=design ;;
     *) echo "APP must be engineering or design" >&2; exit 2 ;;
 esac
 args=(-project "$project/ParentStrength.xcodeproj" -scheme ParentStrength
-      -derivedDataPath "${DERIVED_DATA:-$PWD/DerivedData/${APP:-engineering}}")
+      -derivedDataPath "${DERIVED_DATA:-$PWD/DerivedData/${APP:-design}}")
 case "$1" in
     build)
         exec xcodebuild "${args[@]}" -configuration "${CONFIGURATION:-Release}" \

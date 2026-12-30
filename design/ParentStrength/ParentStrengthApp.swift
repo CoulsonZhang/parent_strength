@@ -24,10 +24,18 @@ struct ParentStrengthApp: App {
         }
     }()
 
+    @ViewBuilder private var root: some View {
+        #if DEBUG
+        if Demo.name == "tour" || Demo.touring { DesignTour() } else { PhoneView() }
+        #else
+        PhoneView()
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             if let container {
-                PhoneView().modelContainer(container)
+                root.modelContainer(container)
                     .environmentObject(FamilySharing.shared)
                     .onReceive(NotificationCenter.default.publisher(for: .CKAccountChanged)) { _ in
                         FamilySharing.shared.reset()

@@ -9,7 +9,7 @@ platform :ios do
     UI.user_error!("Invalid TEAM_ID") unless team.match?(/\A[A-Z0-9]{10}\z/)
     UI.user_error!("Invalid BUILD_NUMBER") unless build.match?(/\A[1-9][0-9]*\z/)
     gym(
-      project: "ParentStrength.xcodeproj",
+      project: "design/ParentStrength.xcodeproj",
       scheme: "ParentStrength",
       configuration: "Release",
       destination: "generic/platform=iOS",

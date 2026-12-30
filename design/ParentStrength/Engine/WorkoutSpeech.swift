@@ -5,7 +5,7 @@ import Combine
 final class WorkoutSpeech: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     static var muted: Bool {
         let process = ProcessInfo.processInfo
-        return process.environment["XCTestConfigurationFilePath"] != nil ||
+        return UserDefaults.standard.bool(forKey:"silentCoach") || process.environment["XCTestConfigurationFilePath"] != nil ||
             NSClassFromString("XCTestCase") != nil || process.arguments.contains("-mute") ||
             process.arguments.contains("-demo")
     }

@@ -12,6 +12,8 @@ struct FamilyView: View {
     var openSharing: () -> Void = {}
     /// Joining a circle shares nothing unless this phone's person trains, and then they are asked first.
     var consent: (ShareRequest) -> Void = { _ in }
+    /// The way out for an elder who tapped the wrong card at setup.
+    let becomeElder: () -> Void
     @EnvironmentObject private var sharing: FamilySharing
     @EnvironmentObject private var directory: FamilyDirectory
     @State private var route = Self.firstRoute
@@ -35,7 +37,7 @@ struct FamilyView: View {
             case .overview:
                 FamilyOverview(boards: boards, failed: source.failed(sharing), updated: updated, canInvite: invites.isAvailable,
                                requester: $directory.requester, open: open, add: { route = .setup(directory.newMember()) },
-                               join: { route = .join }, mine: mine, refresh: refresh)
+                               join: { route = .join }, becomeElder: becomeElder, mine: mine, refresh: refresh)
             case let .setup(member):
                 AddMemberView(member: member, requester: directory.requester, invites: invites,
                              back: { route = .overview }) { saved, requester, invite in
@@ -181,66 +183,36 @@ struct FamilyOverview: View {
     let open: (MemberBoard) -> Void
     let add: () -> Void
     let join: () -> Void
+    let becomeElder: () -> Void
     let mine: MyCard
     let refresh: () async -> Void
     @State private var renaming = false
     @State private var draft = ""
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 4) {
-                Text("我们家").fam(18, .semibold)
-                Spacer()
-                if canInvite {
-                    Button(action: add) { icon("plus") }.accessibilityLabel("添加成员")
+        Group {
+            if boards.isEmpty && canInvite {
+                WindowPage(id:72) { key in
+                    if key.hasPrefix("添加") { add() }
+                    else if key.hasPrefix("家里人") { join() }
+                    else { becomeElder() }
                 }
-                Menu {
+            } else {
+                FamilyWindows(headline: MemberBoard.headline(boards, failed: failed), boards: boards, canInvite: canInvite,
+                              open: open, add: add, refresh: refresh) {
                     Button("我的名字") { draft = requester; renaming = true }
-                } label: { icon("slider.horizontal.3") }
-                    .accessibilityLabel("设置")
-            }
-            .padding(.leading, 20).padding(.trailing, 10)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Color.clear.frame(height: 118)
-                        .overlay { Image("v3_mountains").resizable().scaledToFill() }
-                        .clipShape(RoundedRectangle(cornerRadius: 26))
-                        .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(Color.enamel, lineWidth: 4) }
-                        .accessibilityHidden(true)
-                    Text(MemberBoard.headline(boards, failed: failed)).fam(28, .semibold)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 14)
-                    if let updated, !boards.isEmpty { Text(Self.stamp(updated)).fam(16).foregroundStyle(Color.enamelSoft).padding(.top, 4) }
-                    if mine.person != nil { mine.padding(.top, 14) }
+                    Button("改成长辈的手机", action: becomeElder)
+                    if canInvite { Button("家里人给了我数字", action: join) }
+                    Button("我也要练", action: mine.train)
+                    if mine.person != nil { Button("谁能看我练没练", action: mine.openSharing) }
+                } extra: {
                     if boards.isEmpty {
-                        Text(canInvite ? "接上以后，谁练过、哪天练的，这里都能看到。" : "扫码连接还在做，现在还接不上家里人的手机。")
-                            .fam(18).foregroundStyle(Color.enamelSoft).padding(.top, 14)
-                        if canInvite {
-                            Button("添加成员", action: add).buttonStyle(.familyMain()).padding(.top, 20)
-                            Button("家里人给了我 6 位数字", action: join).buttonStyle(.familySecond()).padding(.top, 12)
-                        }
-                    } else {
-                        VStack(spacing: 0) {
-                            ForEach(Array(boards.enumerated()), id: \.element.id) { index, board in
-                                if index > 0 { Rectangle().fill(Color.hairline).frame(height: 1.5) }
-                                Button { open(board) } label: { MemberRow(board: board, compact: boards.count > 4) }
-                                    .buttonStyle(.plain)
-                            }
-                        }
-                        .card()
-                        .padding(.top, 14)
+                        Text("现在还接不上家里人的手机。").fam(18)
+                        Button("选错了？我是长辈", action: becomeElder).buttonStyle(.familySecond())
                     }
-                    if mine.person == nil { mine.padding(.top, boards.isEmpty ? 28 : 14) }
+                    if mine.person != nil { mine }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 16)
             }
-            .refreshable { await refresh() }
-            Label("只共享\(ShareConsent.summary)。累不累、哪里不舒服，只留在各人自己的手机上。", systemImage: "lock")
-                .fam(15).foregroundStyle(Color.enamelSoft)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 24).padding(.vertical, 12)
         }
         .alert("我的名字", isPresented: $renaming) {
             TextField("名字", text: $draft)
@@ -252,41 +224,11 @@ struct FamilyOverview: View {
         } message: { Text("邀请家里人时，TA会看到这个名字。") }
     }
 
-    private func icon(_ name: String) -> some View {
-        Image(systemName: name).font(.system(size: 21, weight: .semibold)).foregroundStyle(Color.enamel)
-            .frame(width: 44, height: 46).contentShape(Rectangle())
-    }
-
     static func stamp(_ date: Date) -> String {
         let calendar = TrainingLog.mondayCalendar
         let parts = calendar.dateComponents([.month, .day, .weekday, .hour, .minute], from: date)
         let weekday = WeekStrip.names[(parts.weekday! + 5) % 7]
         return "\(parts.month!) 月 \(parts.day!) 日，周\(weekday)，\(parts.hour!):\(String(format: "%02d", parts.minute!)) 更新"
-    }
-}
-
-private struct MemberRow: View {
-    let board: MemberBoard
-    let compact: Bool
-
-    var body: some View {
-        VStack(spacing: 13) {
-            HStack(spacing: 13) {
-                MarkBadge(mark: board.member.mark, text: board.member.surname, outlined: board.state == .pending)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(board.member.label).fam(21, .semibold)
-                    Text(board.status).fam(16).foregroundStyle(Color.enamelSoft)
-                }
-                Spacer(minLength: 4)
-                Text(board.countText).fam(21, .semibold)
-                Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.fieldLine)
-                    .accessibilityHidden(true)
-            }
-            if board.state == .active && !compact { WeekStrip(days: board.week, mark: board.member.mark) }
-        }
-        .padding(16)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -299,6 +241,7 @@ struct MemberDetailView: View {
     @Environment(\.openURL) private var openURL
     @State private var month: Date
     @State private var askingPhone = false
+    @State private var calling = false
     @State private var number = ""
 
     init(board: MemberBoard, save: @escaping (FamilyMember) -> Void, back: @escaping () -> Void) {
@@ -309,6 +252,48 @@ struct MemberDetailView: View {
     }
 
     var body: some View {
+        Group {
+            if board.state == .active {
+                let current = board.calendar.isDate(month, equalTo: board.now, toGranularity: .month)
+                WindowPage(id: 71, date: month, words: [1: board.member.label, 2: status, 4: "\(title)，练了 \(board.count(inMonth: month)) 次"],
+                           board: board, disabled: current ? ["下月"] : []) { key in
+                    switch key {
+                    case "返回": back()
+                    case "打电话": if board.member.phone == nil { ask() } else { calling = true }
+                    default: month = board.calendar.date(byAdding: .month, value: key == "上月" ? -1 : 1, to: month) ?? month
+                    }
+                }
+                .confirmationDialog("\(board.member.label)的电话", isPresented: $calling) {
+                    Button("打电话", action: call)
+                    Button("改电话号码", action: ask)
+                    Button("取消", role: .cancel) {}
+                }
+            } else { inactive }
+        }
+            .alert("\(board.member.label)的电话", isPresented: $askingPhone) {
+                TextField("电话号码", text: $number).keyboardType(.phonePad)
+                Button("取消", role: .cancel) {}
+                Button("保存") {
+                    var elder = board.member
+                    let digits = Self.dialable(number)
+                    elder.phone = digits.isEmpty ? nil : digits
+                    save(elder)
+                }
+            } message: { Text("只存在这部手机上。") }
+    }
+
+    /// Today's visit also says how long it took. Both are on the consent list.
+    private var status: String {
+        guard board.day(board.now) == .trained, let last = board.recent.first else { return board.status }
+        return "\(board.status)，\(max(1, last.durationSeconds / 60)) 分钟"
+    }
+    private var title: String {
+        let names = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"]
+        let parts = board.calendar.dateComponents([.year, .month], from: month)
+        return (parts.year == board.calendar.component(.year, from: board.now) ? "" : "\(String(parts.year!)) 年") + names[parts.month! - 1] + "月"
+    }
+
+    private var inactive: some View {
         FamilyPage(backTitle: "我们家", back: back) {
             VStack(spacing: 0) {
                 HStack(spacing: 14) {
@@ -334,16 +319,6 @@ struct MemberDetailView: View {
             }
             .padding(.bottom, 12)
         } footer: { EmptyView() }
-            .alert("\(board.member.label)的电话", isPresented: $askingPhone) {
-                TextField("电话号码", text: $number).keyboardType(.phonePad)
-                Button("取消", role: .cancel) {}
-                Button("保存") {
-                    var elder = board.member
-                    let digits = Self.dialable(number)
-                    elder.phone = digits.isEmpty ? nil : digits
-                    save(elder)
-                }
-            } message: { Text("只存在这部手机上。") }
     }
 
     static func dialable(_ text: String) -> String { text.filter { ("0"..."9").contains($0) || $0 == "+" } }
@@ -560,7 +535,61 @@ struct AddMemberView: View {
     }
 
     var body: some View {
-        FamilyPage(backTitle: "返回", back: { speech.silence(); back() }, trailing: "第 1 步，共 2 步") {
+        if advanced {
+            details
+        } else {
+            WindowPage(id: 73, selected: focus.map { [$0] } ?? (tour ? ["TA的名字"] : []),
+                       hides: { $0.index == 3 || $0.index == 5 || ($0.w == 3 && $0.key == "TA的名字") }, lift: focus == nil ? 0 : 215, controls: AnyView(fields)) { key in
+                switch key {
+                case "返回": back()
+                case "下一步": if ready { submit() } else { advanced = true }
+                default: focus = key
+                }
+            }
+            .animation(.easeOut(duration: 0.25), value: focus)
+            .background(Color(hex: 0xE3ECED).ignoresSafeArea())
+            // The keyboard must not resize the page: a new layout would drop the focus.
+            .ignoresSafeArea(.keyboard)
+            .disabled(working)
+            #if DEBUG
+            .task { try? await Task.sleep(for: .milliseconds(700)); if UserDefaults.standard.bool(forKey: "demoFocus") { focus = "TA的名字" } }
+            #endif
+            .alert("没能生成邀请，请检查网络后再试",isPresented:$failed) { Button("好的") {} }
+        }
+    }
+    @FocusState private var focus: String?
+    @State private var advanced = false
+    private var tour: Bool {
+        #if DEBUG
+        Demo.touring
+        #else
+        false
+        #endif
+    }
+
+    /// Typing happens in the drawn boxes. The page moves up so the keyboard never covers them.
+    private var fields: some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear.allowsHitTesting(false)
+            box("我叫TA", $member.relation, limit: 6, y: 466.4)
+            box("TA的名字", $member.name, limit: 12, y: 580.4)
+            Button { advanced = true } label: {
+                Text("更多").font(.custom("PingFangSC-Semibold", fixedSize: 19)).foregroundStyle(Color.enamel)
+                    .frame(width: 70, height: 58).contentShape(Rectangle())
+            }
+            .position(x: 346, y: 85)
+        }
+    }
+
+    private func box(_ title: String, _ text: Binding<String>, limit: Int, y: CGFloat) -> some View {
+        TextField("", text: text).font(.custom("PingFangSC-Regular", fixedSize: 24)).foregroundStyle(Color.enamelInk).tint(Color.enamel)
+            .focused($focus, equals: title).submitLabel(.done).autocorrectionDisabled().accessibilityLabel(title)
+            .frame(width: 311, height: 62).position(x: focus == title || tour && title == "TA的名字" ? 196.5 : 195.5, y: y)
+            .onChange(of: focus) { _, now in if now != title, text.wrappedValue.count > limit { text.wrappedValue = String(text.wrappedValue.prefix(limit)) } }
+    }
+
+    private var details: some View {
+        FamilyPage(backTitle: "返回", back: { speech.silence(); advanced = false }, trailing: "第 1 步，共 2 步") {
             VStack(alignment: .leading, spacing: 0) {
                 Text("添加成员").fam(32, .semibold).accessibilityAddTraits(.isHeader).padding(.top, 6)
                 Picker("TA是", selection: $member.role) {
@@ -735,7 +764,12 @@ struct InviteView: View {
             TimelineView(.periodic(from: .now, by: 1)) { time in
                 let minutes = invite.minutesLeft(at: time.date)
                 switch status {
-                case .waiting: waiting(minutes, code: space.size.height < 700 ? 164 : 226)
+                case .waiting:
+                    if minutes > 0 {
+                        WindowPage(id:74,words:[1:"用"+member.relation+"的手机扫一扫",2:invite.spacedCode,
+                            3:"扫不了，就在"+member.relation+"手机上输入数字",4:"\(minutes) 分钟内有效",5:"不在身边，发给"+member.relation],
+                            invitation:invite) { _ in back() }
+                    } else { waiting(minutes, code: space.size.height < 700 ? 164 : 226) }
                 case .accepted:
                     result("\(member.relation)接上了", "TA练过以后，这里就能看到是哪天。TA能不能看您的，由您定。", "好的")
                 case .declined:
@@ -850,7 +884,12 @@ struct InviteView: View {
         let filter = CIFilter.qrCodeGenerator()
         filter.message = Data(text.utf8)
         filter.correctionLevel = "M"
-        guard let image = filter.outputImage, let bitmap = CIContext().createCGImage(image, from: image.extent) else { return nil }
+        // Dark squares on nothing, without the one-square border, so the page decides the colour, the size and the margin.
+        let mask = CIFilter.maskToAlpha()
+        let invert = CIFilter.colorInvert()
+        invert.inputImage = filter.outputImage
+        mask.inputImage = invert.outputImage
+        guard let image = mask.outputImage, let bitmap = CIContext().createCGImage(image, from: image.extent.insetBy(dx: 1, dy: 1)) else { return nil }
         return UIImage(cgImage: bitmap)
     }
 }

@@ -1,0 +1,6 @@
+PLAYER buttons: ["暂停"]
+PAUSE buttons: ["身体不舒服", "接着练", "这个不做了", "隐藏动作图", "今天就练到这"]
+UNWELL wrong tap goes back to pause
+UNWELL six quick taps on one spot: still paused
+UNWELL confirmed: doctor page next time
+RELAUNCH continues, and 不练了 asks first

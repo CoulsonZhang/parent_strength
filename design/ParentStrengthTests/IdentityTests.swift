@@ -48,6 +48,23 @@ final class IdentityTests: XCTestCase {
         XCTAssertThrowsError(try DeviceIdentity.startTraining(Person(), in: context))
     }
 
+    func testAWrongRoleCanBeChangedBothWaysWithoutLosingAnything() throws {
+        try DeviceIdentity.bind(.family, nil, in: context)
+        XCTAssertThrowsError(try DeviceIdentity.change(to: .elder, in: context), "needs someone to train")
+        let person = Person()
+        try DeviceIdentity.change(to: .elder, adding: person, in: context)
+        XCTAssertEqual(try XCTUnwrap(try resolve()).0, .elder)
+        context.insert(WorkoutSession(person: person))
+        try DeviceIdentity.change(to: .family, in: context)
+        XCTAssertEqual(try XCTUnwrap(try resolve()).0, .family)
+        XCTAssertThrowsError(try DeviceIdentity.change(to: .elder, adding: Person(), in: context), "never a second person")
+        try DeviceIdentity.change(to: .elder, in: context)
+        let now = try XCTUnwrap(try resolve())
+        XCTAssertEqual(now.0, .elder)
+        XCTAssertEqual(now.1, person)
+        XCTAssertEqual(now.1?.sessions?.count, 1)
+    }
+
     func testAnElderPhoneNeedsAPerson() {
         XCTAssertThrowsError(try DeviceIdentity.bind(.elder, nil, in: context))
     }

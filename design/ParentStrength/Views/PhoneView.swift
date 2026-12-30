@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Opens the phone for whoever it belongs to. Asked once, on first launch.
+/// Opens the phone for whoever it belongs to. Asked on first launch, and can be changed later.
 struct PhoneView: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject private var sharing: FamilySharing
@@ -11,22 +11,36 @@ struct PhoneView: View {
     @State private var failed = false
     @State private var saveFailed = false
     @State private var startingToTrain = false
+    /// The same setup, but the phone becomes the elder's.
+    @State private var becomingElder = false
     /// Setup just finished, so pairing comes next.
     @State private var isNew = false
 
     var body: some View {
+        #if DEBUG
+        if Demo.name == "motion" { MotionReview() }
+        else { phone }
+        #else
+        phone
+        #endif
+    }
+
+    private var phone: some View {
         Group {
             switch destination {
             case let .phone(role, person?):
-                RootView(person: person, role: role, source: source, pairFirst: isNew)
-                    .id(person.profileID)
+                RootView(person: person, role: role, source: source, pairFirst: isNew) { change(to: $0) }
+                    .id("\(role) \(person.profileID?.uuidString ?? "")")
             case .phone(_, nil):
-                if startingToTrain {
-                    SetupView(step: .pick, cancel: { startingToTrain = false }) { _, companion, address in
-                        save { try DeviceIdentity.startTraining(newPerson(companion, address), in: context) }
+                if startingToTrain || becomingElder {
+                    SetupView(step: .pick, cancel: { startingToTrain = false; becomingElder = false }) { _, companion, address in
+                        save {
+                            becomingElder ? try DeviceIdentity.change(to: .elder, adding: newPerson(companion, address), in: context)
+                                : try DeviceIdentity.startTraining(newPerson(companion, address), in: context)
+                        }
                     }
                 } else {
-                    FamilyView(source: source, train: { startingToTrain = true })
+                    FamilyView(source: source, train: { startingToTrain = true }, becomeElder: { becomingElder = true })
                 }
             case .setup:
                 SetupView(step: setupStep) { role, companion, address in
@@ -50,7 +64,7 @@ struct PhoneView: View {
         #if DEBUG
         Demo.setupStep
         #else
-        .who
+        .listen
         #endif
     }
 
@@ -75,10 +89,16 @@ struct PhoneView: View {
         return person
     }
 
-    private func save(_ write: () throws -> DeviceIdentity.Destination) {
+    private func change(to role: DeviceIdentity.Role) {
+        save(isNew: false) { try DeviceIdentity.change(to: role, in: context) }
+    }
+
+    private func save(isNew new: Bool = true, _ write: () throws -> DeviceIdentity.Destination) {
         do {
             let next = try write()
-            isNew = true
+            isNew = new
+            startingToTrain = false
+            becomingElder = false
             destination = next
         } catch { saveFailed = true }
     }
@@ -86,7 +106,8 @@ struct PhoneView: View {
 
 /// First launch. Someone who trains picks a companion and a form of address; a family member goes straight in.
 struct SetupView: View {
-    enum Step { case who, pick, address }
+    @StateObject private var voice = WorkoutSpeech()
+    enum Step { case listen, volume, who, pick, address }
 
     @State var step = Step.who
     /// Only when a family member decides to train later on.
@@ -97,12 +118,24 @@ struct SetupView: View {
     var body: some View {
         Group {
             switch step {
+            case .listen:
+                WindowPage(id:1) { key in step = key == "没听见" ? .volume : .who }
+                    .onAppear { voice.speak(.line("听得见我说话吗？",.normal)) }
+                    .onDisappear { voice.silence() }
+            case .volume:
+                WindowPage(id:2) { key in
+                    if key.hasPrefix("不用") { UserDefaults.standard.set(true,forKey:"silentCoach"); step = .who }
+                    else { step = .listen }
+                }
             case .who:
-                WhoView(elder: { step = .pick }, family: { finish(.family, nil, "") })
+                WindowPage(id:3) { key in
+                    if key == "返回" { step = .listen }
+                    else if key.hasPrefix("我是长辈") { step = .pick }
+                    else { finish(.family,nil,"") }
+                }
             case .pick:
                 CharacterPickView(selected: companion, firstTime: true, back: cancel ?? { step = .who }) {
-                    companion = $0
-                    step = .address
+                    finish(.elder,$0,"")
                 }
             case .address:
                 AddressView(address: "", back: { step = .pick }) { finish(.elder, companion ?? Companion(id: ""), $0) }
@@ -113,39 +146,31 @@ struct SetupView: View {
     }
 }
 
-struct WhoView: View {
-    let elder: () -> Void
-    let family: () -> Void
+struct RoleView: View {
+    let current: DeviceIdentity.Role
+    let back: () -> Void
+    let save: (DeviceIdentity.Role) -> Void
+    @State private var chosen: DeviceIdentity.Role
+
+    init(current: DeviceIdentity.Role, back: @escaping () -> Void, save: @escaping (DeviceIdentity.Role) -> Void) {
+        self.current = current
+        self.back = back
+        self.save = save
+        _chosen = State(initialValue: current)
+    }
 
     var body: some View {
-        Page(background: .porcelain) { _ in
-            VStack(alignment: .leading, spacing: 18) {
-                Text("您是哪一位？").type(38, .bold).accessibilityAddTraits(.isHeader)
-                Text("只问这一次。").type(24, cap: 34).foregroundStyle(Color.enamelSoft)
-                card("我是长辈", "这是我的手机，我来练", "figure.strengthtraining.functional", primary: true, action: elder)
-                    .padding(.top, 8)
-                card("我是家人", "看看家里人练没练，也能一起练", "person.2.fill", primary: false, action: family)
+        WindowPage(id:62,words:[5:chosen == current ? "不用改" : "就这样改"],
+                   selected:[chosen == .elder ? "我是长辈" : "我是家人"]) { key in
+            switch key {
+            case "返回":back()
+            case "我是长辈":chosen = .elder
+            case "我是家人":chosen = .family
+            default:if chosen == current { back() } else { save(chosen) }
             }
-            .foregroundStyle(Color.enamelInk)
-            .padding(.top, 12)
-        } footer: { EmptyView() }
+        }
     }
 
-    private func card(_ title: String, _ note: String, _ icon: String, primary: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 18) {
-                Image(systemName: icon).font(.system(size: 38, weight: .semibold)).frame(width: 60).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title).type(36, .bold, cap: 50)
-                    Text(note).type(22, .medium, cap: 32)
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 6)
-        }
-        .buttonStyle(EnamelButton(primary: primary, height: 150, radius: 28))
-    }
 }
 
 /// Pairing, seen from the invited phone. The code gives this phone its place in the family circle.
@@ -154,39 +179,34 @@ struct JoinView: View {
     let skipTitle: String
     let skip: () -> Void
     let joined: (ShareRequest) -> Void
-    @State private var code = ""
+    @State private var code = Self.firstCode
     @State private var message = ""
     @State private var working = false
 
+    private static var firstCode: String {
+        #if DEBUG
+        Demo.reference ? "4829" : ""
+        #else
+        ""
+        #endif
+    }
+    private var date: Date {
+        #if DEBUG
+        if Demo.reference { return Demo.referenceDay }
+        #endif
+        return .now
+    }
+
     var body: some View {
-        Page(background: .porcelain) { _ in
-            VStack(alignment: .leading, spacing: 16) {
-                Text("接上家里人").type(38, .semibold).accessibilityAddTraits(.isHeader)
-                Text("请家里人在他们手机上点“添加成员”，再用这部手机的相机，对准出来的码。").type(24, cap: 36)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("扫不了，就输入码下面的 6 位数字：").type(24, .semibold, cap: 36)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
-                TextField("6 位数字", text: $code)
-                    .keyboardType(.numberPad)
-                    .font(.custom("DINAlternate-Bold", fixedSize: 44))
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, minHeight: 84)
-                    .background(Color.paper, in: RoundedRectangle(cornerRadius: 22))
-                    .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(Color.enamel, lineWidth: 3) }
-                    .accessibilityLabel("6 位数字")
-                    .onChange(of: code) { _, text in
-                        let digits = String(text.filter { ("0"..."9").contains($0) }.prefix(6))
-                        if digits != text { code = digits }
-                        message = ""
-                    }
-                if !message.isEmpty { Text(message).type(24, .semibold, cap: 34).foregroundStyle(Color.warning) }
-            }
-            .foregroundStyle(Color.enamelInk)
-            .padding(.top, 8)
-        } footer: {
-            Button(working ? "正在接" : "接上", action: redeem).buttonStyle(.enamel()).disabled(code.count < 6 || working)
-            Button(skipTitle, action: skip).buttonStyle(.enamelSecond())
-        }
+        var digits = [Int:String]()
+        for i in 0..<6 { digits[2+i] = i < code.count ? String(Array(code)[i]) : "" }
+        return WindowPage(id:75,date:date,words:digits,disabled:code.count == 6 ? [] : ["接上"]) { key in
+            if key == "返回" { skip() }
+            else if key == "删除" { if !code.isEmpty { code.removeLast() } }
+            else if key == "接上" { if code.count == 6 { redeem() } }
+            else if code.count < 6 { code += key }
+        }.disabled(working)
+        .alert(message,isPresented:Binding(get:{ !message.isEmpty },set:{ _ in message = "" })) { Button("好的") {} }
     }
 
     private func redeem() {

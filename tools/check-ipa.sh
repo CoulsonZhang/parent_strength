@@ -4,7 +4,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 ditto -x -k "${1:?Pass the exported IPA path}" "$tmp"
 app="$tmp/Payload/ParentStrength.app"
-APP=engineering python3 "$(dirname "$0")/check_signing.py" "$app" production
+APP=design python3 "$(dirname "$0")/check_signing.py" "$app" production
 for key in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion; do
     plutil -extract "$key" raw "$app/Info.plist"
 done

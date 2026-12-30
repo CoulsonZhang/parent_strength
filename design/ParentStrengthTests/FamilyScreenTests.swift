@@ -19,11 +19,32 @@ final class FamilyScreenTests: XCTestCase {
                          heard: heard ?? FamilyFixture.heard, now: now ?? FamilyFixture.now, calendar: FamilyFixture.calendar)
     }
 
+    func testWindowShowsLatestDayMinutesAndPreviousWeek() {
+        let now = FamilyFixture.date(2026,12,29,10)
+        let mom = FamilyFixture.mother, dad = FamilyFixture.father
+        let rows = boards(Array(FamilyFixture.elders.prefix(2)), cache:[
+            mom: FamilyFixture.rows(mom,[FamilyFixture.date(2026,12,29)]),
+            dad: FamilyFixture.rows(dad,[24,27].map { FamilyFixture.date(2026,12,$0) })
+        ], heard:[mom:now,dad:now], now:now)
+        XCTAssertEqual(MemberBoard.windowHeadline(rows,failed:false),"今天妈妈练过了")
+        XCTAssertEqual(rows[0].windowDetail,"今天练过，18 分钟")
+        XCTAssertEqual(rows[0].windowMonth(now),"十二月，练了 1 次")
+        XCTAssertEqual(rows[1].windowStatus,"周日练过")
+        XCTAssertEqual(rows[1].windowCount,"上周 2 次")
+        XCTAssertEqual(MemberBoard.windowHeadline(rows,failed:true),MemberBoard.headline(rows,failed:true))
+    }
+
+    func testWindowKeepsUnknownDaysDistinct() {
+        let row = boards()[2]
+        XCTAssertEqual(row.windowDetail,row.status)
+        XCTAssertFalse(row.windowDetail.contains("分钟"))
+    }
+
     func testOverviewMatchesMockup() {
         let rows = boards()
-        XCTAssertEqual(MemberBoard.headline(rows, failed: false), "这周，三位长辈都练过了")
+        XCTAssertEqual(MemberBoard.headline(rows, failed: false), "今天妈妈练过了")
         XCTAssertEqual(rows.map(\.status), ["今天练过", "周三练过", "周二以后还没收到消息"])
-        XCTAssertEqual(rows.map(\.countText), ["2 次", "1 次", "1 次"])
+        XCTAssertEqual(rows.map(\.countText), ["这周 2 次", "这周 1 次", "这周 1 次"])
         XCTAssertEqual(rows[0].week, [.none, .trained, .none, .none, .trained, .future, .future])
         XCTAssertEqual(rows[2].week, [.trained, .none, .unknown, .unknown, .unknown, .future, .future])
         XCTAssertEqual(FamilyOverview.stamp(FamilyFixture.now), "1 月 22 日，周五，10:08 更新")
@@ -65,11 +86,16 @@ final class FamilyScreenTests: XCTestCase {
         let old = FamilyFixture.rows(FamilyFixture.father, [FamilyFixture.date(2027, 1, 13)])
         XCTAssertEqual(line([], [:]), "先接上一位家里人的手机")
         XCTAssertEqual(line(all, FamilyFixture.cache, failed: true), "现在读不到消息，稍后再看")
-        XCTAssertEqual(line([all[0]], FamilyFixture.cache.filter { $0.key == FamilyFixture.mother }), "妈妈这周练过了")
+        XCTAssertEqual(line([all[0]], FamilyFixture.cache.filter { $0.key == FamilyFixture.mother }), "今天妈妈练过了")
         XCTAssertEqual(line([all[1]], [FamilyFixture.father: old]), "这周还没有新的练习")
         var some = FamilyFixture.cache
         some[FamilyFixture.father] = old
+        XCTAssertEqual(line(all, some), "今天妈妈练过了")
+        // Nobody today: the week's answer.
+        some[FamilyFixture.mother] = FamilyFixture.rows(FamilyFixture.mother, [FamilyFixture.date(2027, 1, 19)])
         XCTAssertEqual(line(all, some), "这周，妈妈和外婆练过了")
+        some[FamilyFixture.father] = FamilyFixture.cache[FamilyFixture.father]
+        XCTAssertEqual(line(all, some), "这周，三位长辈都练过了")
         let quiet = boards([all[2]], cache: FamilyFixture.cache.filter { $0.key == FamilyFixture.grandmother },
                            now: FamilyFixture.date(2027, 1, 28))
         XCTAssertEqual(MemberBoard.headline(quiet, failed: false), "外婆那边 9 天没有新消息")
@@ -200,7 +226,7 @@ final class FamilyScreenTests: XCTestCase {
 
     func testCircleIncludesFamilyMembersWhoTrain() throws {
         let rows = boards(FamilyFixture.family, cache: FamilyFixture.cache(shiftedBy: 0))
-        XCTAssertEqual(MemberBoard.headline(rows, failed: false), "这周，四位家人都练过了")
+        XCTAssertTrue(MemberBoard.headline(rows, failed: false).hasPrefix("今天"))
         XCTAssertEqual(RecentSessions.text(try XCTUnwrap(rows[3].recent.first)), "11 分钟，做了一部分")
         XCTAssertEqual(RecentSessions.text(try XCTUnwrap(rows[0].recent.first)), "18 分钟，做完了")
         // A member who only looks is listed, but never counted as someone who did not train.

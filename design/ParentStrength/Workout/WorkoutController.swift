@@ -6,7 +6,7 @@ import SwiftData
 @MainActor
 @Observable
 final class WorkoutController {
-    enum Stage: Equatable { case training, paused, confirmingEnd, resuming }
+    enum Stage: Equatable { case training, paused, confirmingEnd, confirmingUnwell, resuming }
     enum PauseReason { case tapped, left, audioLost }
     enum Outcome { case checkIn, nothingRecorded, discomfort, expired(recorded: Bool) }
 
@@ -45,17 +45,22 @@ final class WorkoutController {
     }
 
     private(set) var program: SessionProgram?
-    func prepare(symptomsResolved: Bool = false) throws {
+    func prepare(symptomsResolved: Bool = false, accompanied: SupportedMove? = nil) throws {
         guard timer.state == .ready else { return }
-        guard person.hasAnsweredAgeQuestion else { throw WorkoutPlan.Failure.reviewRequired }
-        let selection = try person.nextProgram(symptomsResolved: symptomsResolved)
+        guard person.mayTrain else { throw WorkoutPlan.Failure.reviewRequired }
+        let base = try person.nextProgram(symptomsResolved: symptomsResolved)
+        let gate = CompanionGate.read(person, defaults:defaults)
+        let candidate = gate.candidate(for:person,program:base)
+        var move = candidate.flatMap { gate.allows($0) || accompanied == $0 ? $0 : nil }
+        if move == nil && candidate == .sideSteps && gate.taps != nil { move = .toeTaps }
+        let selection = base.replacingBalance(move)
         program = selection
         timer = WorkoutTimer(intervals: selection.intervals)
     }
 
     func start() {
         if program == nil { try? prepare() }
-        guard person.hasAnsweredAgeQuestion, program != nil else { return }
+        guard person.mayTrain, program != nil else { return }
         guard timer.state == .ready else { return }
         startedAt = .now
         lastTick = .now
@@ -67,15 +72,29 @@ final class WorkoutController {
     /// Returns to the paused screen of an interrupted workout. False if it no longer fits the plan.
     func restore(_ progress: WorkoutProgress) -> Bool {
         guard timer.state == .ready, progress.belongs(to: person) else { return false }
-        let selection = progress.program ?? BeginnerV1.program
+        var selection = progress.program ?? BeginnerV1.program
         guard selection.isPlayable else { return false }
+        var snapshot = progress.timer
+        // Never resume an unconfirmed trial without the helper. Keep elapsed time and all other intervals.
+        let fallback = selection.supported.map { !CompanionGate.read(person,defaults:defaults).allows($0) } ?? false
+        if fallback {
+            var intervals = selection.intervals
+            intervals[14] = Interval(phase:.work(round:2,exercise:selection.exercises[0]),seconds:45)
+            selection = SessionProgram(format:selection.format,plan:selection.plan,intervals:intervals,states:selection.states,loads:selection.loads)
+            guard selection.isPlayable else { return false }
+            if snapshot.index == 14 { snapshot.restUntil = nil }
+        }
         var restored = WorkoutTimer(intervals: selection.intervals)
-        guard restored.restore(progress.timer, as: .paused) else { return false }
+        guard restored.restore(snapshot, as: .paused) else { return false }
+        if fallback && snapshot.index == 14 { restored.skip() }
         if let id = progress.sessionID {
             guard let record = try? context.fetch(FetchDescriptor<WorkoutSession>()).first(where: { $0.sessionID == id }),
                   record.person == person, record.endedAt == nil,
                   record.program == progress.program || (record.program == nil && selection == BeginnerV1.program)
             else { return false }
+            if fallback {
+                do { try record.restoreStandardBalance(selection) } catch { return false }
+            }
             session = record
         }
         program = selection
@@ -86,6 +105,7 @@ final class WorkoutController {
         pausedAt = progress.savedAt
         pauseReason = .left
         stage = .paused
+        if fallback { store() }
         return true
     }
 
@@ -142,10 +162,11 @@ final class WorkoutController {
             resumeLeft = .zero
             stage = .training
             timer.resume()
-            if timer.elapsed == 0 && timer.pace == nil { announce(second: 0) }
+            // Includes the first repetition, or the voice would start counting from two.
+            if timer.elapsed == 0 && timer.restUntil == nil { announce(second: 0) }
             return
         }
-        if resumeCount != before, let word = [3: "\u{4e09}", 2: "\u{4e8c}", 1: "\u{4e00}"][resumeCount] {
+        if resumeCount != before, let word = [3: "三", 2: "二", 1: "一"][resumeCount] {
             say(.init(text: word))
         }
     }
@@ -168,15 +189,20 @@ final class WorkoutController {
     }
 
     func resume() {
-        guard person.hasAnsweredAgeQuestion, stage == .paused || stage == .confirmingEnd, !expireIfNeeded() else { return }
+        guard person.mayTrain, stage == .paused || stage == .confirmingEnd, !expireIfNeeded() else { return }
+        clearUndo()
         resumeLeft = .seconds(5)
         lastTick = .now
         stage = .resuming
         say(CoachScript.resume)
     }
 
+    var canRestEarly: Bool {
+        timer.restUntil == nil && timer.pace != nil && timer.pace?.side != .switching
+    }
+
     func restEarly() {
-        guard stage == .training, timer.restUntil == nil else { return }
+        guard stage == .training || stage == .paused, canRestEarly else { return }
         timer.restEarly()
         guard let end = timer.restUntil else { return }
         session?.restedEarly = true
@@ -186,7 +212,10 @@ final class WorkoutController {
     }
 
     func skip() {
-        guard stage == .training, timer.canSkip, let current = timer.current else { return }
+        let paused = stage == .paused
+        guard paused || stage == .training, timer.canSkip, let current = timer.current else { return }
+        if paused { timer.resume() }
+        defer { if paused { timer.pause() } }
         var point = timer.snapshot
         point.restUntil = nil
         if let step = timer.smallMoveIndex {
@@ -202,18 +231,29 @@ final class WorkoutController {
         undoPoint = point
         undoLeft = .seconds(15)
         canUndo = true
+        if paused {
+            timer.pause()
+            say(CoachScript.skippedWhilePaused(timer.placeName))
+            return store()
+        }
         if let phase = timer.current?.phase,
            let line = CoachScript.line(for: phase, second: timer.elapsed, next: timer.upcoming,
-                                       addressPrefix: person.addressPrefix, afterSkip: true, putDown: timer.previousWasWeighted) {
+                                       addressPrefix: person.addressPrefix, afterSkip: true, putDown: timer.previousWasWeighted, moves: timer.current?.moves) {
             say(.init(text: CoachScript.skipped + line.text))
         }
         store()
     }
 
     func undoSkip() {
-        guard stage == .training, canUndo, let undoPoint, timer.restore(undoPoint, as: .running),
+        guard stage == .training || stage == .paused, canUndo, let undoPoint,
+              timer.restore(undoPoint, as: stage == .paused ? .paused : .running),
               let phase = timer.current?.phase else { return }
         clearUndo()
+        if stage == .paused {
+            quietUntil = 0
+            say(CoachScript.undone)
+            return store()
+        }
         // Let this sentence finish before the regular lines continue.
         if timer.pace != nil {
             quietUntil = 0
@@ -233,18 +273,32 @@ final class WorkoutController {
         end(.stopped)
     }
 
-    func reportDiscomfort() {
-        guard outcome == nil else { return }
+    /// First tap: the advice and 120 are already on screen, nothing is recorded yet.
+    func askIfUnwell() {
+        guard outcome == nil, stage == .paused else { return }
+        stage = .confirmingUnwell
         say(CoachScript.discomfort)
+    }
+
+    /// A wrong tap goes back to the pause screen, never straight into moving.
+    func notUnwell() {
+        guard stage == .confirmingUnwell else { return }
+        stage = .paused
+        say(CoachScript.backFromUnwell)
+    }
+
+    func reportDiscomfort() {
+        guard outcome == nil, stage == .confirmingUnwell else { return }
         end(.discomfort)
     }
 
     /// More than 30 minutes away: the body has cooled down, so do not continue.
     @discardableResult
     func expireIfNeeded(now: Date = .now) -> Bool {
-        guard outcome == nil, stage == .paused || stage == .confirmingEnd,
+        guard outcome == nil, stage == .paused || stage == .confirmingEnd || stage == .confirmingUnwell,
               now.timeIntervalSince(pausedAt) > WorkoutProgress.limit else { return false }
-        end(.expired)
+        // They said they felt unwell and never took it back.
+        end(stage == .confirmingUnwell ? .discomfort : .expired)
         return true
     }
 
@@ -264,7 +318,7 @@ final class WorkoutController {
     private func announce(second: Int) -> Bool {
         guard let phase = timer.current?.phase,
               let line = CoachScript.line(for: phase, second: second, next: timer.upcoming, addressPrefix: person.addressPrefix, duration: timer.current?.seconds,
-                                          putDown: timer.previousWasWeighted)
+                                          putDown: timer.previousWasWeighted, moves: timer.current?.moves)
         else { return false }
         say(line)
         return true
@@ -289,6 +343,11 @@ final class WorkoutController {
     private func end(_ reason: WorkoutSession.EndReason) {
         if reason == .completed { say(suggestedCompletion == .stopped ? CoachScript.finishShort : CoachScript.finish) }
         guard let session else {
+            if reason == .discomfort {
+                person.stoppedBeforeTrainingAt = .now
+                pendingOutcome = .discomfort
+                return retrySave()
+            }
             WorkoutProgress.clear(from: defaults)
             outcome = switch reason {
             case .discomfort: .discomfort
@@ -325,7 +384,7 @@ final class WorkoutController {
         outcome = result
     }
 
-    /// Completion choice preselected from what was actually done.
+    /// Timer estimate for the closing cue only. Never saved as feedback.
     var suggestedCompletion: CheckIn.Completion {
         var total = 0, reached = 0
         for (position, interval) in timer.intervals.enumerated() {

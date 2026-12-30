@@ -19,11 +19,12 @@ struct WorkoutTimer {
     private(set) var restUntil: Int?
     var pace: Dose.Moment? {
         guard case let .work(_, exercise) = current?.phase else { return nil }
+        if let move = SupportedMove(rawValue:exercise.id) { return move.moment(elapsed) }
         return exercise.dose?.moment(at: elapsed)
     }
 
     mutating func restEarly() {
-        guard state == .running, let pace, pace.side != .switching else { return }
+        guard state == .running || state == .paused, let pace, pace.side != .switching else { return }
         restUntil = elapsed + pace.remaining
     }
 
@@ -66,14 +67,25 @@ struct WorkoutTimer {
         state = .finished
     }
 
+    // Each work interval contributes one equal share. Skip preserves only time already guided.
+    private(set) var guidedSets = 0.0
+
+    private mutating func credit(_ delta: Duration) {
+        guard let current, case .work = current.phase else { return }
+        let resting = restUntil.map { remaining - .seconds(current.seconds - $0) } ?? .zero
+        guidedSets += max(0, (delta - resting) / .seconds(current.seconds))
+    }
+
     mutating func advance(by elapsed: Duration) {
         guard state == .running, elapsed > .zero else { return }
         var delta = elapsed
         while delta >= remaining {
+            credit(remaining)
             delta -= remaining
             next()
             if state == .finished { return }
         }
+        credit(delta)
         remaining -= delta
         if let restUntil, self.elapsed >= restUntil { self.restUntil = nil }
     }
@@ -98,10 +110,11 @@ extension WorkoutTimer {
         var skippedCount: Int
         var skippedExercises: [SkippedExercise]
         var restUntil: Int?
+        var guidedSets: Double?
     }
 
     var snapshot: Snapshot {
-        Snapshot(index: index, remaining: remaining, skippedCount: skippedCount, skippedExercises: skippedExercises, restUntil: restUntil)
+        Snapshot(index: index, remaining: remaining, skippedCount: skippedCount, skippedExercises: skippedExercises, restUntil: restUntil, guidedSets: guidedSets)
     }
 
     /// Returns false and changes nothing if the snapshot does not fit this plan.
@@ -113,9 +126,11 @@ extension WorkoutTimer {
             let interval = intervals[saved.index]
             let second = interval.seconds - Int((saved.remaining / .seconds(1)).rounded(.up))
             guard case let .work(_, exercise) = interval.phase,
-                  let pace = exercise.dose?.moment(at: second), pace.side != .switching,
+                  let pace = SupportedMove(rawValue:exercise.id)?.moment(second) ?? exercise.dose?.moment(at: second), pace.side != .switching,
                   second + pace.remaining == end else { return false }
         }
+        let prior = intervals.prefix(saved.index).filter { if case .work = $0.phase { true } else { false } }
+        guidedSets = saved.guidedSets ?? Double(max(0, prior.count - saved.skippedExercises.count))
         restUntil = saved.restUntil
         index = saved.index
         remaining = saved.remaining

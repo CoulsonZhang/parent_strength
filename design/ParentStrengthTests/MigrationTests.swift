@@ -102,3 +102,42 @@ final class MigrationTests: XCTestCase {
         XCTAssertNotNil(person.profileID)
     }
 }
+
+private enum EngineeringStore {
+    @Model final class DeviceIdentity {
+        var installationID = UUID()
+        var elderID: UUID?
+        init(_ id: UUID?) { elderID = id }
+    }
+}
+
+extension MigrationTests {
+    @MainActor
+    func testEngineeringIdentityUpgrade() throws {
+        for elder in [false, true] {
+            let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: url) }
+            let config = ModelConfiguration(url: url.appending(path: "default.store"), cloudKitDatabase: .none)
+            let id: UUID? = elder ? UUID() : nil
+            do {
+                let old = try ModelContainer(for: EngineeringStore.DeviceIdentity.self, Person.self, configurations: config)
+                old.mainContext.insert(EngineeringStore.DeviceIdentity(id))
+                if let id {
+                    let person = Person()
+                    person.profileID = id
+                    old.mainContext.insert(person)
+                }
+                try old.mainContext.save()
+            }
+            let db = try ModelContainer(for: DeviceIdentity.self, Person.self, configurations: config)
+            guard case let .phone(role, person) = try DeviceIdentity.resolve(in: db.mainContext) else {
+                return XCTFail("lost phone role")
+            }
+            XCTAssertEqual(role, elder ? .elder : .family)
+            XCTAssertEqual(person?.profileID, id)
+            try DeviceIdentity.change(to: .elder, adding: elder ? nil : Person(), in: db.mainContext)
+            XCTAssertEqual(try db.mainContext.fetchCount(FetchDescriptor<Person>()), 1)
+        }
+    }
+}

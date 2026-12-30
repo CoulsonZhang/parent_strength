@@ -1,81 +1,92 @@
 enum ExerciseLibrary {
     // Frozen for progress written before session snapshots.
     static let original: [Exercise] = [
-        Exercise(id: "chairStand", version: 1, name: "\u{6905}\u{5b50}\u{8d77}\u{7acb}", target: "8\u{2013}12 \u{6b21}",
+        Exercise(id: "chairStand", version: 1, name: "椅子起立", target: "8–12 次",
                  pattern: .squat, equipment: [.chair], contraindications: [.knee],
                  easier: "higher-chair", harder: "slow-descent",
-                 guide: ExerciseGuide(name: "\u{6905}\u{5b50}\u{8d77}\u{7acb}", amount: "8-12 \u{6b21}", hint: "\u{811a}\u{8e29}\u{7a33}\u{ff0c}\u{6162}\u{6162}\u{5750}\u{4e0b}",
-                      setup: "\u{5750}\u{5230}\u{6905}\u{5b50}\u{524d}\u{534a}\u{8fb9}\u{ff0c}\u{811a}\u{8e29}\u{7a33}",
-                      spokenAmount: "\u{505a}\u{516b}\u{5230}\u{5341}\u{4e8c}\u{6b21}\u{ff0c}\u{6162}\u{6162}\u{6765}\u{3002}", spokenHint: "\u{7ad9}\u{8d77}\u{6765}\u{547c}\u{6c14}\u{ff0c}\u{6162}\u{6162}\u{5750}\u{4e0b}\u{3002}",
-                      spokenSetup: "\u{5750}\u{5230}\u{6905}\u{5b50}\u{524d}\u{534a}\u{8fb9}\u{ff0c}\u{811a}\u{8e29}\u{7a33}\u{3002}", image: "01_chair_stand")),
-        Exercise(id: "wallPush", version: 1, name: "\u{5899}\u{9762}/\u{684c}\u{9762}\u{659c}\u{677f}\u{4fef}\u{5367}\u{6491}", target: "8\u{2013}12 \u{6b21}",
+                 guide: ExerciseGuide(name: "椅子起立", amount: "8-12 次", hint: "脚踩稳，慢慢坐下",
+                      setup: "坐到椅子前半边，脚踩稳",
+                      spokenAmount: "做八到十二次，慢慢来。", spokenHint: "站起来呼气，慢慢坐下。",
+                      spokenSetup: "坐到椅子前半边，脚踩稳。", image: "01_chair_stand")),
+        Exercise(id: "wallPush", version: 1, name: "墙面/桌面斜板俯卧撑", target: "8–12 次",
                  pattern: .push, equipment: [.wall], contraindications: [.shoulder],
                  easier: "closer-to-wall", harder: "fixed-counter",
-                 guide: ExerciseGuide(name: "\u{63a8}\u{5899}\u{4fef}\u{5367}\u{6491}", amount: "8-12 \u{6b21}", hint: "\u{8eab}\u{4f53}\u{633a}\u{76f4}\u{ff0c}\u{6162}\u{6162}\u{63a8}",
-                      setup: "\u{9762}\u{5bf9}\u{5899}\u{ff0c}\u{53cc}\u{624b}\u{6276}\u{5899}",
-                      spokenAmount: "\u{505a}\u{516b}\u{5230}\u{5341}\u{4e8c}\u{6b21}\u{ff0c}\u{6162}\u{6162}\u{6765}\u{3002}", spokenHint: "\u{8eab}\u{4f53}\u{633a}\u{76f4}\u{ff0c}\u{6162}\u{6162}\u{9760}\u{8fd1}\u{ff0c}\u{518d}\u{63a8}\u{5f00}\u{3002}",
-                      spokenSetup: "\u{9762}\u{5bf9}\u{5899}\u{ff0c}\u{53cc}\u{624b}\u{6276}\u{5899}\u{3002}", image: "02_wall_pushup")),
-        Exercise(id: "row", version: 1, name: "\u{6276}\u{684c}\u{5355}\u{81c2}\u{54d1}\u{94c3}\u{5212}\u{8239}", target: "\u{6bcf}\u{4fa7} 8\u{2013}12 \u{6b21}",
+                 guide: ExerciseGuide(name: "推墙俯卧撑", amount: "8-12 次", hint: "身体挺直，慢慢推",
+                      setup: "面对墙，双手扶墙",
+                      spokenAmount: "做八到十二次，慢慢来。", spokenHint: "身体挺直，慢慢靠近，再推开。",
+                      spokenSetup: "面对墙，双手扶墙。", image: "02_wall_pushup")),
+        Exercise(id: "row", version: 1, name: "扶桌单臂哑铃划船", target: "每侧 8–12 次",
                  pattern: .pull, equipment: [.table, .dumbbell], contraindications: [.shoulder, .lowerBack],
                  easier: "lighter", harder: "paused-row",
-                 guide: ExerciseGuide(name: "\u{5355}\u{624b}\u{5212}\u{8239}", amount: "\u{6bcf}\u{8fb9}\u{7ea6} 8 \u{6b21}", hint: "\u{6276}\u{7a33}\u{684c}\u{5b50}\u{ff0c}\u{624b}\u{8098}\u{5f80}\u{540e}\u{62c9}",
-                      setup: "\u{62ff}\u{4e00}\u{53ea}\u{54d1}\u{94c3}\u{ff0c}\u{7ad9}\u{5230}\u{684c}\u{8fb9}",
-                      spokenAmount: "\u{6bcf}\u{8fb9}\u{7ea6}\u{516b}\u{6b21}\u{ff0c}\u{6162}\u{6162}\u{6765}\u{3002}", spokenHint: "\u{624b}\u{8098}\u{5f80}\u{540e}\u{62c9}\u{ff0c}\u{522b}\u{8038}\u{80a9}\u{3002}",
-                      spokenSetup: "\u{5de6}\u{624b}\u{6276}\u{684c}\u{ff0c}\u{53f3}\u{624b}\u{62ff}\u{54d1}\u{94c3}\u{3002}", image: "03_dumbbell_row", bothSides: true)),
-        Exercise(id: "hinge", version: 1, name: "\u{9acb}\u{94f0}\u{94fe}/\u{8f7b}\u{54d1}\u{94c3}\u{7f57}\u{9a6c}\u{5c3c}\u{4e9a}\u{786c}\u{62c9}", target: "8\u{2013}12 \u{6b21}",
+                 guide: ExerciseGuide(name: "单手划船", amount: "每边约 8 次", hint: "扶稳桌子，手肘往后拉",
+                      setup: "拿一只哑铃，站到桌边",
+                      spokenAmount: "每边约八次，慢慢来。", spokenHint: "手肘往后拉，别耸肩。",
+                      spokenSetup: "左手扶桌，右手拿哑铃。", image: "03_dumbbell_row", bothSides: true)),
+        Exercise(id: "hinge", version: 1, name: "髋铰链/轻哑铃罗马尼亚硬拉", target: "8–12 次",
                  pattern: .hinge, equipment: [.dumbbell], contraindications: [.lowerBack],
                  easier: "unloaded", harder: "short-range-loaded",
-                 guide: ExerciseGuide(name: "\u{5c41}\u{80a1}\u{5411}\u{540e}\u{63a8}", amount: "8-12 \u{6b21}", hint: "\u{80cc}\u{633a}\u{76f4}\u{ff0c}\u{819d}\u{76d6}\u{5fae}\u{5f2f}",
-                      setup: "\u{53cc}\u{624b}\u{62ff}\u{54d1}\u{94c3}\u{ff0c}\u{4e24}\u{811a}\u{5206}\u{5f00}",
-                      spokenAmount: "\u{505a}\u{516b}\u{5230}\u{5341}\u{4e8c}\u{6b21}\u{ff0c}\u{6162}\u{6162}\u{6765}\u{3002}", spokenHint: "\u{80cc}\u{633a}\u{76f4}\u{ff0c}\u{819d}\u{76d6}\u{5fae}\u{5fae}\u{5f2f}\u{3002}",
-                      spokenSetup: "\u{53cc}\u{624b}\u{62ff}\u{54d1}\u{94c3}\u{ff0c}\u{4e24}\u{811a}\u{5206}\u{5f00}\u{3002}", image: "04_hip_hinge")),
-        Exercise(id: "heelRaise", version: 1, name: "\u{6276}\u{6905}\u{53cc}\u{811a}\u{63d0}\u{8e35}", target: "10\u{2013}15 \u{6b21}",
+                 guide: ExerciseGuide(name: "屁股向后推", amount: "8-12 次", hint: "背挺直，膝盖微弯",
+                      setup: "双手拿哑铃，两脚分开",
+                      spokenAmount: "做八到十二次，慢慢来。", spokenHint: "背挺直，膝盖微微弯。",
+                      spokenSetup: "双手拿哑铃，两脚分开。", image: "04_hip_hinge")),
+        Exercise(id: "heelRaise", version: 1, name: "扶椅双脚提踵", target: "10–15 次",
                  pattern: .ankle, equipment: [.table], contraindications: [],
                  easier: "smaller-rise", harder: "pause-at-top",
-                 guide: ExerciseGuide(name: "\u{6276}\u{7a33}\u{8e2e}\u{811a}", amount: "10-15 \u{6b21}", hint: "\u{6276}\u{4f4f}\u{684c}\u{8fb9}\u{ff0c}\u{6162}\u{8d77}\u{6162}\u{843d}",
-                      setup: "\u{653e}\u{4e0b}\u{54d1}\u{94c3}\u{ff0c}\u{6276}\u{4f4f}\u{684c}\u{8fb9}",
-                      spokenAmount: "\u{505a}\u{5341}\u{5230}\u{5341}\u{4e94}\u{6b21}\u{ff0c}\u{6162}\u{6162}\u{6765}\u{3002}", spokenHint: "\u{6162}\u{6162}\u{8e2e}\u{8d77}\u{6765}\u{ff0c}\u{6162}\u{6162}\u{843d}\u{4e0b}\u{3002}",
-                      spokenSetup: "\u{653e}\u{4e0b}\u{54d1}\u{94c3}\u{ff0c}\u{6276}\u{4f4f}\u{684c}\u{8fb9}\u{3002}", image: "05_heel_raise")),
-        Exercise(id: "suitcase", version: 1, name: "\u{5355}\u{4fa7}\u{6301}\u{91cd}\u{7ad9}\u{7acb}", target: "\u{6bcf}\u{4fa7} 20\u{2013}30 \u{79d2}",
+                 guide: ExerciseGuide(name: "扶稳踮脚", amount: "10-15 次", hint: "扶住桌边，慢起慢落",
+                      setup: "放下哑铃，扶住桌边",
+                      spokenAmount: "做十到十五次，慢慢来。", spokenHint: "慢慢踮起来，慢慢落下。",
+                      spokenSetup: "放下哑铃，扶住桌边。", image: "05_heel_raise")),
+        Exercise(id: "suitcase", version: 1, name: "单侧持重站立", target: "每侧 20–30 秒",
                  pattern: .carry, equipment: [.table, .dumbbell], contraindications: [.lowerBack, .shoulder],
                  easier: "shorter-hold", harder: "light-hold",
-                 guide: ExerciseGuide(name: "\u{63d0}\u{91cd}\u{7ad9}\u{7acb}", amount: "\u{6bcf}\u{8fb9} 20 \u{79d2}", hint: "\u{7ad9}\u{76f4}\u{ff0c}\u{522b}\u{5f80}\u{4e00}\u{8fb9}\u{6b6a}",
-                      setup: "\u{9760}\u{8fd1}\u{684c}\u{5b50}\u{ff0c}\u{53f3}\u{624b}\u{63d0}\u{54d1}\u{94c3}",
-                      spokenAmount: "\u{6bcf}\u{8fb9}\u{4e8c}\u{5341}\u{79d2}\u{3002}", spokenHint: "\u{7ad9}\u{76f4}\u{ff0c}\u{522b}\u{5f80}\u{4e00}\u{8fb9}\u{6b6a}\u{3002}",
-                      spokenSetup: "\u{9760}\u{8fd1}\u{684c}\u{5b50}\u{ff0c}\u{53f3}\u{624b}\u{63d0}\u{54d1}\u{94c3}\u{3002}", image: "06_weighted_stand", bothSides: true)),
+                 guide: ExerciseGuide(name: "提重站立", amount: "每边 20 秒", hint: "站直，别往一边歪",
+                      setup: "靠近桌子，右手提哑铃",
+                      spokenAmount: "每边二十秒。", spokenHint: "站直，别往一边歪。",
+                      spokenSetup: "靠近桌子，右手提哑铃。", image: "06_weighted_stand", bothSides: true)),
     ]
 
     static let current = practice(.introduction)
 
     static func practice(_ stage: PracticeStage) -> [Exercise] {
-        original.map { source in
+        let dose = Dose(.tandem, stage: stage)
+        let setup = "双手扶固定台面，两脚左右留距，右脚在前"
+        let hint = "双手扶稳，换脚不松手"
+        let balance = Exercise(id: "tandem", version: 3, name: "前后脚站", target: dose.target,
+            pattern: .balance, equipment: [.table], contraindications: [], easier: "shorter-hold", harder: "review",
+            guide: ExerciseGuide(name: "前后脚站", amount: dose.target, hint: hint, setup: setup,
+                spokenAmount: "每边最多二十秒。", spokenHint: hint, spokenSetup: setup + "。站不稳就停下。",
+                image: nil, bothSides: true, mirrorOnSwitch: false), dose: dose)
+        return original.filter { $0.id != "suitcase" }.map { source in
             let movement: Dose.Movement
             var guide = source.guide
             var id = source.id
             var equipment = source.equipment
             switch id {
-            case "chairStand": movement = .stand
+            case "chairStand":
+                movement = .stand
+                guide.setup = "坐稳，必要时借助扶手"
+                guide.spokenSetup = "坐稳在靠墙的椅子上，脚踩稳，需要时借助扶手。"
             case "wallPush": movement = .push
             case "row":
                 movement = .row
                 guide.mirrorOnSwitch = false
-                guide.spokenSetup = "左手扶稳桌子，右手拿哑铃。先练右边。"
+                guide.setup = "左手扶稳，头背对齐"
+                guide.spokenSetup = "左手扶稳桌子，右手拿哑铃。头和背成一条线。"
             case "hinge":
                 movement = .hinge
                 id = stage.hinge
                 let wall = id == "wallHinge"
                 equipment = wall ? [.wall] : []
                 let setup = wall ? "空手背对墙，离墙一小步" : "空手站稳，膝盖微弯"
-                let hint = wall ? "背挺直，臀部轻碰墙" : "背挺直，臀部稍向后"
-                guide = ExerciseGuide(name: wall ? "碰墙弯髋" : "空手弯髋", amount: "", hint: hint,
+                let hint = wall ? "背挺直，屁股轻轻碰墙" : "背挺直，屁股慢慢向后"
+                guide = ExerciseGuide(name: wall ? "屁股碰墙" : "屁股向后推", amount: "", hint: hint,
                                       setup: setup, spokenAmount: "", spokenHint: hint,
-                                      spokenSetup: setup + "。" + hint + "。", image: nil)
+                                      spokenSetup: setup + "。" + hint + "。",
+                                      image: wall ? "07_wall_hinge" : "08_free_hinge")
             case "heelRaise":
                 movement = .raise
-                guide.spokenSetup = "双手扶稳桌边，脚掌贴地。"
-            case "suitcase":
-                movement = .stationary
-                guide.spokenSetup = "靠近桌子，右手提哑铃，原地站好，不走动。"
+                guide.setup = "平地扶稳，抽筋就停下坐稳"
+                guide.spokenSetup = "平地上双手扶稳桌边，小腿抽筋就停下，坐稳，勾脚尖。"
             default: preconditionFailure("Missing practice dose")
             }
             let dose = Dose(movement, stage: stage)
@@ -85,33 +96,76 @@ enum ExerciseLibrary {
                             pattern: source.pattern, equipment: equipment,
                             contraindications: source.contraindications, easier: source.easier,
                             harder: "review", guide: guide, dose: dose)
-        }
+        } + [balance]
     }
 
-    // Drafts cannot be scheduled. Promote only after cue and safety review.
-    struct Draft {
+    enum Status { case regular, supplemental, backup, retired, supervised, parked, pending }
+    struct Entry {
         let number: Int
         let id: String
-        let pattern: Pattern
         let name: String
+        let status: Status
+        let note: String
     }
 
-    static let pending = [
-        Draft(number: 7, id: "supportedSquat", pattern: .squat, name: "\u{6276}\u{684c}\u{6d45}\u{8e72}"),
-        Draft(number: 8, id: "splitSquat", pattern: .squat, name: "\u{6276}\u{684c}\u{524d}\u{540e}\u{8e72}"),
-        Draft(number: 10, id: "kickback", pattern: .hinge, name: "\u{6276}\u{684c}\u{540e}\u{62ac}\u{817f}"),
-        Draft(number: 11, id: "counterPush", pattern: .push, name: "\u{63a8}\u{684c}\u{4fef}\u{5367}\u{6491}"),
-        Draft(number: 12, id: "seatedPress", pattern: .push, name: "\u{5750}\u{7740}\u{63a8}\u{4e3e}"),
-        Draft(number: 13, id: "seatedRow", pattern: .pull, name: "\u{5750}\u{7740}\u{5212}\u{8239}"),
-        Draft(number: 14, id: "seatedCurl", pattern: .pull, name: "\u{5750}\u{7740}\u{5f2f}\u{4e3e}"),
-        Draft(number: 16, id: "seatedHeel", pattern: .ankle, name: "\u{5750}\u{7740}\u{8e2e}\u{811a}"),
-        Draft(number: 17, id: "toeRaise", pattern: .ankle, name: "\u{6276}\u{684c}\u{52fe}\u{811a}\u{5c16}"),
-        Draft(number: 18, id: "tandem", pattern: .balance, name: "\u{524d}\u{540e}\u{811a}\u{7ad9}"),
-        Draft(number: 19, id: "singleLeg", pattern: .balance, name: "\u{6276}\u{684c}\u{5355}\u{811a}\u{7ad9}"),
-        Draft(number: 20, id: "sideRaise", pattern: .balance, name: "\u{6276}\u{684c}\u{4fa7}\u{62ac}\u{817f}"),
-        Draft(number: 21, id: "seatedMarch", pattern: .core, name: "\u{5750}\u{7740}\u{62ac}\u{819d}"),
-        Draft(number: 22, id: "wallPlank", pattern: .core, name: "\u{6276}\u{5899}\u{6491}\u{4f4f}"),
-        Draft(number: 23, id: "wallReach", pattern: .mobility, name: "\u{6276}\u{5899}\u{62ac}\u{624b}"),
-        Draft(number: 24, id: "kneeExtension", pattern: .mobility, name: "\u{5750}\u{7740}\u{4f38}\u{817f}"),
+    // IDs, never artwork prefixes or old display numbers, identify stored exercises.
+    static let catalog: [Entry] = [
+        Entry(number: 1, id: "chairStand", name: "椅子起立", status: .regular, note: "稳固椅可带扶手，必要时借力"),
+        Entry(number: 2, id: "wallPush", name: "推墙", status: .regular, note: "只推墙，不改跪撑"),
+        Entry(number: 3, id: "row", name: "单手划船", status: .regular, note: "单手支撑，头背对齐，换手前放稳重量"),
+        Entry(number: 4, id: "hinge", name: "空手弯髋", status: .regular, note: "只借姿势，不据此负重"),
+        Entry(number: 5, id: "heelRaise", name: "扶稳踮脚", status: .regular, note: "抽筋停止，坐稳，不在台阶练"),
+        Entry(number: 6, id: "suitcase", name: "提重站立", status: .backup, note: "留作握力与躯干练习，退出两轮"),
+        Entry(number: 7, id: "supportedSquat", name: "扶桌浅蹲", status: .pending, note: "控制深度，保留椅子目标"),
+        Entry(number: 8, id: "splitSquat", name: "前后蹲", status: .pending, note: "不做深弓步"),
+        Entry(number: 9, id: "wallHinge", name: "碰墙弯髋", status: .regular, note: "用墙提示方向，空手"),
+        Entry(number: 10, id: "kickback", name: "扶桌后抬腿", status: .pending, note: "俯卧改站姿，避免腰代偿，不顶替弯髋"),
+        Entry(number: 11, id: "counterPush", name: "推桌", status: .pending, note: "桌面稳定及负荷未核"),
+        Entry(number: 12, id: "seatedPress", name: "坐推", status: .pending, note: "坐姿范围另审"),
+        Entry(number: 13, id: "seatedRow", name: "坐姿划船", status: .pending, note: "标明改编，躯干控制仍需核实"),
+        Entry(number: 14, id: "seatedCurl", name: "坐姿弯举", status: .pending, note: "只作手臂辅助"),
+        Entry(number: 15, id: "suitcaseWalk", name: "提重慢走", status: .retired, note: "负重行走与甲冲突，仅留历史"),
+        Entry(number: 16, id: "seatedHeel", name: "坐姿踮脚", status: .pending, note: "无站姿平衡计量"),
+        Entry(number: 17, id: "toeRaise", name: "勾脚尖", status: .pending, note: "脚跟着地，和踮脚分开计"),
+        Entry(number: 18, id: "tandem", name: "前后脚站", status: .regular, note: "双手扶固定台面，脚左右留距，换前脚时保持支撑"),
+        Entry(number: 19, id: "singleLeg", name: "单脚站", status: .pending, note: "保留双手支撑，另一脚可点地，不自动进阶"),
+        Entry(number: 20, id: "sideRaise", name: "侧抬腿", status: .pending, note: "练髋外展，不替弯髋"),
+        Entry(number: 21, id: "seatedMarch", name: "坐姿交替抬膝", status: .pending, note: "坐直，左右合计，不照搬后仰"),
+        Entry(number: 22, id: "wallPlank", name: "扶墙静撑", status: .pending, note: "不用力竭目标"),
+        Entry(number: 23, id: "wallReach", name: "扶墙抬手", status: .retired, note: "活动度用途归32，疼痛时不自动替换"),
+        Entry(number: 24, id: "kneeExtension", name: "坐姿伸膝", status: .pending, note: "去踝重，与25配对另审"),
+        Entry(number: 25, id: "supportedKneeCurl", name: "扶桌屈膝", status: .pending, note: "小腿后勾，去踝重"),
+        Entry(number: 26, id: "ballSqueeze", name: "握软球", status: .pending, note: "可选握力，和提重分开"),
+        Entry(number: 27, id: "bedBridge", name: "床上臀桥", status: .pending, note: "不用头颈承重，床面与上下床另审"),
+        Entry(number: 28, id: "railStep", name: "扶栏上阶", status: .pending, note: "需固定台阶和扶栏"),
+        Entry(number: 29, id: "neckBackStretch", name: "坐姿伸上背", status: .supplemental, note: "双手前伸，保持呼吸"),
+        Entry(number: 30, id: "chestOpen", name: "坐姿开胸", status: .supplemental, note: "加坐姿，不强拉肩"),
+        Entry(number: 31, id: "standingHamstring", name: "站姿伸腿后侧", status: .pending, note: "站立俯身暂缓"),
+        Entry(number: 32, id: "fingerMarch", name: "手指上移", status: .supplemental, note: "仅取肩活动部分，可坐姿，接替23"),
+        Entry(number: 33, id: "seatedHamstring", name: "坐姿伸腿后侧", status: .supplemental, note: "固定椅前部坐稳，背伸长，轻折髋，不弹动"),
+        Entry(number: 34, id: "weightShift", name: "左右重心转移", status: .supplemental, note: "双手先扶固定台面，两脚不离地，左右缓移，回中间，不主动失衡"),
+        Entry(number: 35, id: "toeTaps", name: "脚尖点地", status: .supervised, note: "双手扶稳，一脚轻点侧方收回，再换脚，不悬空远探"),
+        Entry(number: 36, id: "sideSteps", name: "扶桌侧步", status: .supervised, note: "双手沿连续台面滑动，小步往返，不交叉，不追速度"),
+        Entry(number: 37, id: "calfStretch", name: "小腿拉伸", status: .supplemental, note: "后脚跟着地，前膝微屈，双手扶固定台面"),
+        Entry(number: 38, id: "seatedTurn", name: "坐姿转体", status: .parked, note: "仅供讨论，小幅主动转动，禁止借力拧到极限"),
     ]
+    static let byID = Dictionary(uniqueKeysWithValues: catalog.map { ($0.id, $0) })
+
+    static func legacyID(number: Int) -> String? {
+        switch number {
+        case 25: "fingerMarch"
+        case 26: "supportedKneeCurl"
+        case 27: "unloadedWalk" // Preparation only. No catalog number.
+        case 28: "neckBackStretch"
+        case 1...24: catalog.first { $0.number == number }?.id
+        default: nil
+        }
+    }
+}
+
+extension ExerciseLibrary {
+    static func allowed(_ id: String, planVersion: Int) -> Bool {
+        guard let entry = byID[id] else { return planVersion == 1 }
+        return entry.status == .regular || (entry.status == .backup && planVersion < 4)
+    }
 }

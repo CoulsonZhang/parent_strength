@@ -17,3 +17,8 @@ __pycache__/
 
 fastlane/report.xml
 fastlane/README.md
+
+# Owner reference only, including mirrored design workspaces
+book-50-60-guide.pdf
+book.b64
+/validation/round26/diff/

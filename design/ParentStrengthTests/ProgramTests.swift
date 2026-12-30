@@ -5,8 +5,8 @@ import XCTest
 final class ProgramTests: XCTestCase {
     func testLibraryAndTemplates() throws {
         XCTAssertEqual(ExerciseLibrary.current.count, 6)
-        XCTAssertFalse(ExerciseLibrary.pending.contains { $0.id == "suitcaseWalk" })
-        XCTAssertEqual(Set(ExerciseLibrary.pending.map(\.id) + ExerciseLibrary.current.map(\.id)).count, 22)
+        XCTAssertFalse(ExerciseLibrary.catalog.filter { $0.status == .pending }.contains { $0.id == "suitcaseWalk" })
+        XCTAssertEqual(Set(ExerciseLibrary.catalog.map(\.id)).count, 38)
         XCTAssertThrowsError(try WorkoutPlan.pendingB.compose())
         for stage in [PracticeStage.introduction, .weekThree, .ongoing] {
             for alternate in [false, true] {
@@ -15,14 +15,15 @@ final class ProgramTests: XCTestCase {
                 XCTAssertTrue(program.isPlayable)
                 XCTAssertEqual(program.exercises.map(\.pattern), plan.slots.map(\.pattern))
                 XCTAssertEqual(program.intervals.reduce(0) { $0 + $1.seconds }, stage == .introduction ? 1080 : 1380)
-                XCTAssertEqual(program.exercises.filter(\.guide.bothSides).map(\.id), ["row", "suitcase"])
+                XCTAssertEqual(program.exercises.filter(\.guide.bothSides).map(\.id), ["tandem", "row"])
                 for item in program.exercises {
                     let dose = try XCTUnwrap(item.dose)
                     if item.pattern == .hinge {
                         XCTAssertFalse(item.equipment.contains(.dumbbell))
                         XCTAssertEqual(item.id, stage == .ongoing ? "hinge" : "wallHinge")
-                    } else { XCTAssertNotNil(item.guide.image) }
-                    if item.id != "suitcase" { XCTAssertEqual(dose.reps, stage == .introduction ? 5 : 8) }
+                    }
+                    if item.id != "tandem" { XCTAssertNotNil(item.guide.image) }
+                    if item.id != "tandem" { XCTAssertEqual(dose.reps, stage == .introduction ? 5 : 8) }
                     XCTAssertFalse(item.guide.spokenSetup.isEmpty)
                     XCTAssertFalse(item.guide.spokenHint.isEmpty)
                 }
@@ -45,7 +46,7 @@ final class ProgramTests: XCTestCase {
         }
         XCTAssertFalse(playable(99, saved.intervals))
         var broken = saved.intervals
-        broken[6] = Interval(phase: broken[6].phase, seconds: 45)
+        broken[8] = Interval(phase: broken[8].phase, seconds: 45)
         XCTAssertFalse(playable(2, broken))
         XCTAssertTrue(BeginnerV1.program.isPlayable)
         var mixed = ExerciseLibrary.current
@@ -85,10 +86,10 @@ final class ProgramTests: XCTestCase {
                                    easier: "easy", harder: "hard", guide: sample.guide, dose: sample.dose)
         let library = current + [replacement]
         var slots = WorkoutPlan.a.slots
-        slots[0] = .init(.squat, "chairStand", "wallPush", "fixture")
+        slots[1] = .init(.squat, "chairStand", "wallPush", "fixture")
         let plan = WorkoutPlan(id: "test", version: 1, slots: slots)
         XCTAssertThrowsError(try WorkoutPlan.a.compose(library: library, pain: [.knee]))
-        XCTAssertEqual(try plan.compose(library: library, pain: [.knee]).exercises.first?.id, "fixture")
+        XCTAssertEqual(try plan.compose(library: library, pain: [.knee]).exercises[1].id, "fixture")
         XCTAssertThrowsError(try plan.compose(library: library, pain: [.knee, .lowerBack]))
         XCTAssertThrowsError(try plan.compose(library: library, pain: [.dizziness]))
         XCTAssertThrowsError(try plan.compose(library: library, equipment: [.table, .dumbbell, .wall]))

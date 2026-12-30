@@ -7,7 +7,7 @@ extension Color {
                   blue: Double(hex & 0xFF) / 255)
     }
 
-    static let page = Color(hex: 0xFAF8F4)
+    static let page = Color(hex: 0xF5F5EF)
     static let ink = Color(hex: 0x1A1A1A)
     static let softInk = Color(hex: 0x4A4A4A)
     static let resting = Color(hex: 0xFFF1CC)
@@ -63,7 +63,7 @@ struct BigButton: ButtonStyle {
     @Environment(\.colorSchemeContrast) private var contrast
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 16)
+        let shape = RoundedRectangle(cornerRadius: 24)
         configuration.label
             .type(size, .semibold, cap: cap)
             .multilineTextAlignment(.center)
@@ -73,6 +73,8 @@ struct BigButton: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: height)
             .background(background, in: shape)
             .overlay { shape.strokeBorder(border, lineWidth: borderWidth) }
+            .overlay { if case .filled = kind { shape.inset(by: 5).stroke(.white.opacity(0.5), lineWidth: 1.5) } }
+            .background { if case let .filled(color) = kind { shape.fill(color == .warning ? Color(hex: 0x5E1010) : .enamelDeep).offset(y: 4) } }
             .overlay { shape.fill(.black.opacity(configuration.isPressed ? 0.22 : 0)) }
             .contentShape(shape)
             .sensoryFeedback(trigger: configuration.isPressed) { _, pressed in
@@ -83,7 +85,8 @@ struct BigButton: ButtonStyle {
     private var foreground: Color {
         switch kind {
         case .filled: .white
-        case .outline, .selected: .ink
+        case .outline: .enamel
+        case .selected: .ink
         case .danger: .warning
         case .inactive: .softInk
         }
@@ -91,7 +94,7 @@ struct BigButton: ButtonStyle {
     private var background: Color {
         switch kind {
         case let .filled(color): color
-        case .outline, .danger: .white
+        case .outline, .danger: .paper
         case .inactive: Color(hex: 0xDEDCD8)
         case .selected: .enamelPale
         }
@@ -99,7 +102,7 @@ struct BigButton: ButtonStyle {
     private var border: Color {
         switch kind {
         case .filled, .inactive: .clear
-        case .outline: contrast == .increased ? .ink : .line
+        case .outline: contrast == .increased ? .ink : .enamel
         case .danger: .warning
         case .selected: .enamel
         }
@@ -110,7 +113,7 @@ struct BigButton: ButtonStyle {
         case .selected: return 5
         default: break
         }
-        return contrast == .increased ? 3 : 2
+        return contrast == .increased ? 4 : 3
     }
 }
 
@@ -136,7 +139,7 @@ struct Page<Content: View, Footer: View>: View {
             if let back {
                 HStack {
                     Button(action: back) {
-                        Label("\u{8fd4}\u{56de}", systemImage: "chevron.left")
+                        Label("返回", systemImage: "chevron.left")
                             .type(24, .semibold, cap: 36)
                             .foregroundStyle(Color.ink)
                             .frame(minWidth: 88, minHeight: 60, alignment: .leading)
@@ -192,16 +195,37 @@ struct MessagePage<Footer: View>: View {
     var title: String
     var text = ""
     var background = Color.page
+    var back: (() -> Void)?
     @ViewBuilder var footer: Footer
 
     var body: some View {
-        Page(background: background) { _ in
+        Page(background: background, back: back) { _ in
             VStack(spacing: 20) {
                 Heading(title)
                 if !text.isEmpty { Note(text) }
             }
-            .padding(.top, 40)
+            .padding(.top, back == nil ? 40 : 12)
         } footer: { footer }
+    }
+}
+
+/// Repeats the answer just given, with a way to change it.
+struct AnswerRow: View {
+    let answer: String
+    let change: () -> Void
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("您选的是").type(20, cap: 26).modifier(SoftText())
+                Text(answer).type(25, .semibold, cap: 34)
+            }
+            Spacer(minLength: 0)
+            Button("改", action: change).buttonStyle(.second(height: 60, size: 25)).frame(width: 84)
+                .accessibilityLabel("改年龄")
+        }
+        .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 8)
+        .background(Color.paper, in: RoundedRectangle(cornerRadius: 24))
+        .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(Color.hairline, lineWidth: 2) }
     }
 }
 

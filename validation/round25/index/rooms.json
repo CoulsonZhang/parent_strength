@@ -1,0 +1,608 @@
+{
+"room_address": {
+"w": 393,
+"h": 340,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+340
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 4098,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_again": {
+"w": 393,
+"h": 450,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+450
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 5071,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_again_se": {
+"w": 375,
+"h": 330,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+375,
+330
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 2758,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_calendar": {
+"w": 393,
+"h": 338,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+338
+],
+"state": "",
+"template": false,
+"opaque": true,
+"bytes": 500,
+"edge": [
+"L",
+"T",
+"R",
+"B"
+]
+},
+"room_calendar_se": {
+"w": 375,
+"h": 240,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+375,
+240
+],
+"state": "",
+"template": false,
+"opaque": true,
+"bytes": 209,
+"edge": [
+"L",
+"T",
+"R",
+"B"
+]
+},
+"room_card": {
+"w": 345,
+"h": 186,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+345,
+186
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 2726,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_card_se": {
+"w": 327,
+"h": 164,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+327,
+164
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 1894,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_cardrole": {
+"w": 345,
+"h": 156,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+345,
+156
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 2445,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_cardrole_se": {
+"w": 327,
+"h": 128,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+327,
+128
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 2417,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_door": {
+"w": 393,
+"h": 545,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+545
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 6097,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_door_curtain": {
+"w": 393,
+"h": 545,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+545
+],
+"state": "in front of chair and table",
+"template": false,
+"opaque": false,
+"bytes": 6914,
+"edge": [
+"L",
+"T",
+"R"
+]
+},
+"room_door_curtain_se": {
+"w": 375,
+"h": 400,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+375,
+400
+],
+"state": "in front of chair and table",
+"template": false,
+"opaque": false,
+"bytes": 3025,
+"edge": [
+"L",
+"T",
+"R"
+]
+},
+"room_door_se": {
+"w": 375,
+"h": 400,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+375,
+400
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 3194,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_home": {
+"w": 393,
+"h": 556,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+556
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 5643,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_home_se": {
+"w": 375,
+"h": 424,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+375,
+424
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 3026,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_lasttime": {
+"w": 393,
+"h": 380,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+380
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 4236,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_lasttime_se": {
+"w": 375,
+"h": 250,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+375,
+250
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 2199,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_pause": {
+"w": 393,
+"h": 330,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+330
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 4064,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_pause_se": {
+"w": 375,
+"h": 214,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+375,
+214
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 2147,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_pick": {
+"w": 393,
+"h": 452,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+452
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 5202,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_pick_se": {
+"w": 375,
+"h": 300,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+375,
+300
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 2610,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_rested": {
+"w": 393,
+"h": 410,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+410
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 4338,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_rested_se": {
+"w": 375,
+"h": 280,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+375,
+280
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 2243,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_things": {
+"w": 393,
+"h": 640,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+640
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 9189,
+"edge": [
+"L",
+"T",
+"R",
+"B"
+]
+},
+"room_things_se": {
+"w": 375,
+"h": 488,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+375,
+488
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 4373,
+"edge": [
+"L",
+"T",
+"R",
+"B"
+]
+},
+"room_train": {
+"w": 393,
+"h": 612,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+612
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 6324,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_train_se": {
+"w": 375,
+"h": 448,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+375,
+448
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 3019,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_unwell": {
+"w": 393,
+"h": 318,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+318
+],
+"state": "",
+"template": false,
+"opaque": false,
+"bytes": 4039,
+"edge": [
+"L",
+"R",
+"B"
+]
+},
+"room_wall": {
+"w": 393,
+"h": 440,
+"scale": 3,
+"x": 0,
+"y": 0,
+"canvas": [
+393,
+440
+],
+"state": "",
+"template": false,
+"opaque": true,
+"bytes": 285,
+"edge": [
+"L",
+"T",
+"R",
+"B"
+]
+},
+"room_wall_se": {
+"w": 375,
+"h": 290,
+"scale": 2,
+"x": 0,
+"y": 0,
+"canvas": [
+375,
+290
+],
+"state": "",
+"template": false,
+"opaque": true,
+"bytes": 148,
+"edge": [
+"L",
+"T",
+"R",
+"B"
+]
+}
+}

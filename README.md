@@ -1,5 +1,7 @@
 # 硬朗 · Parent Strength
 
+Round 21 builds, tests and packages the [MVP](design/ParentStrength.xcodeproj). TestFlight is on hold pending owner approval. See the [validation report](PROCESS.md#round-21).
+
 Open the root [Xcode project](ParentStrength.xcodeproj) for engineering. It includes the workout engine, local storage, family sharing prototype and tests. See [product decisions](PROJECT.md), [engineering history](PROCESS.md) and [device setup](OWNER-CHECKLIST.md).
 
 [Design](design/) preserves the independent SwiftUI prototype with its own project, [mockups](design/mockups/final/), [v3 artwork](design/mockups/v3/), rendering tools and [design history](design/PROCESS.md). Its source diverged from the root app. Run the projects separately with distinct DerivedData paths. Both use the same bundle ID, so installing one may replace the other.
@@ -18,7 +20,7 @@ From the repository root, run each step on a macOS runner. Each command returns 
 ./tools/test.sh
 ```
 
-The build produces an unsigned Release simulator app in `DerivedData/engineering/Build/Products/Release-iphonesimulator/`. Tests use the scheme's test configuration and run serially on iPhone 17 with the latest installed OS. Both steps accept `DERIVED_DATA` and `DESTINATION`. To select another simulator, use its ID from `xcrun simctl list devices available` with the same Xcode selected.
+The build produces an unsigned Release simulator app in `DerivedData/design/Build/Products/Release-iphonesimulator/`. Tests use the scheme's test configuration and run serially on iPhone 17 with the latest installed OS. Both steps accept `DERIVED_DATA` and `DESTINATION`. To select another simulator, use its ID from `xcrun simctl list devices available` with the same Xcode selected.
 
 ```sh
 DESTINATION="platform=iOS Simulator,id=$UDID" ./tools/test.sh
@@ -26,7 +28,7 @@ DESTINATION='generic/platform=iOS' ./tools/build.sh
 APP=design CONFIGURATION=Debug ./tools/build.sh
 ```
 
-Set `APP=design` on any of the three commands for the prototype. Its default build directory is `DerivedData/design`. Use separate simulators to preserve each app's data.
+Set `APP=engineering` to run the older root project in `DerivedData/engineering`. Use separate simulators to preserve each app's data.
 
 The default signing check validates project settings, entitlements and CloudKit identifiers offline. To also verify the signature and entitlements of an exported device app, run `./tools/sign-check.sh /path/to/ParentStrength.app development` or use `production` for a distribution export. See the [owner checklist](OWNER-CHECKLIST.md) for provisioning.
 

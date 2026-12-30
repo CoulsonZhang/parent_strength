@@ -8,8 +8,28 @@ struct ConsentView: View {
     @State private var selected = Set<UUID>()
 
     private var one: Bool { request.audience.count == 1 }
+    private var preview: MemberBoard {
+        #if DEBUG
+        if Demo.reference {
+            // v22 draws a day that was trained.
+            let day = board.calendar.startOfDay(for: Demo.referenceDay)
+            return MemberBoard(member: board.member, state: .active, weeklyCount: 1, days: [day], recent: [],
+                               heardThrough: day, now: Demo.referenceDay, calendar: board.calendar)
+        }
+        #endif
+        return board
+    }
 
     var body: some View {
+        if one, let contact = request.audience.first {
+            WindowPage(id:76,date:preview.now,words:[1:contact.name+"想看您练没练",4:"给"+contact.name+"看"],board:preview) { key in
+                if key == "返回" { decide(nil) }
+                else if key == "先不给看" { decide([]) }
+                else { decide([contact.id]) }
+            }
+        } else { multiple }
+    }
+    private var multiple: some View {
         Page(background: .porcelain) { height in
             let small = height < 520
             VStack(alignment: .leading, spacing: 0) {

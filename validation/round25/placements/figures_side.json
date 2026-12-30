@@ -1,0 +1,1230 @@
+{
+ "note": "Training figures, side view. Points from the top left of the screen (status bar included). Never mirror. Frames 0 to 8, 0 = start, 8 = effort; frame = round(from + (to-from)*u*u*(3-2u)) inside each part.",
+ "order": [
+  "view",
+  "today",
+  "room",
+  "figure",
+  "count"
+ ],
+ "count_circle": {
+  "pro": [
+   302,
+   152,
+   50
+  ],
+  "se": [
+   302,
+   92,
+   46
+  ]
+ },
+ "se_rule": "scale .575/.745 = 0.7718, floor of the picture (y 578) on y 426. x 0: same left edge, and walls stay at the left edge. row_left: 375 - 393*0.7718. hold_left: 48 instead of 71.67, so the head stays clear of the count.",
+ "poses": {
+  "stand": {
+   "pictures": "window_<who>_stand_<0-8>",
+   "prop": "chair, drawn in the picture",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    40,
+    115,
+    265,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 54.1,
+    "se": 90
+   }
+  },
+  "push": {
+   "pictures": "window_<who>_push_<0-8>",
+   "prop": "wall on the left, drawn in the picture",
+   "faces": "left",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    0,
+    0,
+    273,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 83.7,
+    "se": 90
+   }
+  },
+  "hinge": {
+   "pictures": "window_<who>_hinge_<0-8>",
+   "prop": "wall on the left, drawn in the picture",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    0,
+    0,
+    246,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 69.9,
+    "se": 90
+   }
+  },
+  "heel": {
+   "pictures": "window_<who>_heel_<0-8>",
+   "prop": "table, drawn in the picture",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    42,
+    100,
+    327,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "hold": {
+   "pictures": "window_<who>_hold",
+   "prop": "table, drawn in the picture; one dumbbell in the right hand",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    49,
+    115,
+    339,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "march": {
+   "pictures": "window_<who>_march",
+   "prop": "none",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    66,
+    116,
+    260,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "sit": {
+   "pictures": "window_<who>_sit",
+   "prop": "chair, drawn in the picture; mug",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    40,
+    206,
+    264,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "tandem_right": {
+   "pictures": "window_<who>_tandem_right_<0-8>",
+   "prop": "table, drawn in the picture",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    23,
+    112,
+    326,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "tandem_left": {
+   "pictures": "window_<who>_tandem_left_<0-8>",
+   "prop": "table, drawn in the picture",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    23,
+    112,
+    326,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "calfStretch_right": {
+   "pictures": "window_<who>_calfStretch_right_<0-8>",
+   "prop": "table, drawn in the picture",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    14,
+    115,
+    377,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 89.0,
+    "se": 90
+   }
+  },
+  "calfStretch_left": {
+   "pictures": "window_<who>_calfStretch_left_<0-8>",
+   "prop": "table, drawn in the picture",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    14,
+    115,
+    377,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 89.0,
+    "se": 90
+   }
+  },
+  "seatedHamstring_right": {
+   "pictures": "window_<who>_seatedHamstring_right_<0-8>",
+   "prop": "chair, drawn in the picture",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    40,
+    197,
+    344,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "seatedHamstring_left": {
+   "pictures": "window_<who>_seatedHamstring_left_<0-8>",
+   "prop": "chair, drawn in the picture",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    40,
+    197,
+    344,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "neckBackStretch": {
+   "pictures": "window_<who>_neckBackStretch_<0-8>",
+   "prop": "chair, drawn in the picture",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    40,
+    196,
+    274,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "chestOpen": {
+   "pictures": "window_<who>_chestOpen_<0-8>",
+   "prop": "chair, drawn in the picture",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    37,
+    197,
+    264,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "fingerMarch": {
+   "pictures": "window_<who>_fingerMarch_<0-8>",
+   "prop": "wall on the left, drawn in the picture",
+   "faces": "left",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    0,
+    0,
+    210,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "row": {
+   "pictures": "window_<who>_row_<0-8>",
+   "prop": "table, drawn in the picture; one dumbbell in the right hand",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    27,
+    171,
+    371,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 89.9,
+    "se": 90
+   }
+  },
+  "marchStep_right": {
+   "pictures": "window_<who>_marchStep_right_<0-8>",
+   "prop": "none",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    64,
+    116,
+    253,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "marchStep_left": {
+   "pictures": "window_<who>_marchStep_left_<0-8>",
+   "prop": "none",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    66,
+    116,
+    260,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "tableHinge": {
+   "pictures": "window_<who>_tableHinge_<0-8>",
+   "prop": "table, drawn in the picture",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    19,
+    115,
+    350,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 90,
+    "se": 90
+   }
+  },
+  "freeHinge": {
+   "pictures": "window_<who>_freeHinge_<0-8>",
+   "prop": "two dumbbells in the hands",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    54,
+    115,
+    244,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 71.3,
+    "se": 90
+   }
+  },
+  "freeHingeEmpty": {
+   "pictures": "window_<who>_freeHingeEmpty_<0-8>",
+   "prop": "none",
+   "faces": "right",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 0.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    54,
+    115,
+    244,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 71.3,
+    "se": 90
+   }
+  },
+  "hold_left": {
+   "pictures": "window_<who>_hold_left",
+   "prop": "table, drawn in the picture; one dumbbell in the left hand",
+   "faces": "left",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 48.0,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    1,
+    115,
+    265,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 59.7,
+    "se": 67.4
+   }
+  },
+  "row_left": {
+   "pictures": "window_<who>_row_left_<0-8>",
+   "prop": "table, drawn in the picture; one dumbbell in the left hand",
+   "faces": "left",
+   "pro": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 612
+   },
+   "se": {
+    "x": 71.68,
+    "y": -20.11,
+    "w": 303.32,
+    "h": 472.35,
+    "clip": [
+     0,
+     0,
+     375,
+     448
+    ]
+   },
+   "drawn_box_pro_all_who": [
+    22,
+    171,
+    366,
+    590
+   ],
+   "nearest_to_count_pt": {
+    "pro": 73.6,
+    "se": 58.5
+   }
+  }
+ },
+ "motion_note": "[side, from, to, seconds]. row.left and freeHinge are one repetition. Moves not listed here keep mockups/v24/motion.json.",
+ "motion": {
+  "marchStep": [
+   [
+    "right",
+    0,
+    0,
+    1
+   ],
+   [
+    "right",
+    0,
+    8,
+    1
+   ],
+   [
+    "right",
+    8,
+    0,
+    1
+   ],
+   [
+    "left",
+    0,
+    8,
+    1
+   ],
+   [
+    "left",
+    8,
+    0,
+    1
+   ],
+   [
+    "right",
+    0,
+    8,
+    1
+   ],
+   [
+    "right",
+    8,
+    0,
+    1
+   ],
+   [
+    "left",
+    0,
+    8,
+    1
+   ],
+   [
+    "left",
+    8,
+    0,
+    1
+   ],
+   [
+    "right",
+    0,
+    8,
+    1
+   ],
+   [
+    "right",
+    8,
+    0,
+    1
+   ],
+   [
+    "left",
+    0,
+    8,
+    1
+   ],
+   [
+    "left",
+    8,
+    0,
+    1
+   ],
+   [
+    "right",
+    0,
+    8,
+    1
+   ],
+   [
+    "right",
+    8,
+    0,
+    1
+   ],
+   [
+    "left",
+    0,
+    8,
+    1
+   ],
+   [
+    "left",
+    8,
+    0,
+    1
+   ],
+   [
+    "right",
+    0,
+    8,
+    1
+   ],
+   [
+    "right",
+    8,
+    0,
+    1
+   ],
+   [
+    "left",
+    0,
+    8,
+    1
+   ],
+   [
+    "left",
+    8,
+    0,
+    1
+   ],
+   [
+    "right",
+    0,
+    8,
+    1
+   ],
+   [
+    "right",
+    8,
+    0,
+    1
+   ],
+   [
+    "left",
+    0,
+    8,
+    1
+   ],
+   [
+    "left",
+    8,
+    0,
+    1
+   ],
+   [
+    "right",
+    0,
+    8,
+    1
+   ],
+   [
+    "right",
+    8,
+    0,
+    1
+   ],
+   [
+    "left",
+    0,
+    8,
+    1
+   ],
+   [
+    "left",
+    8,
+    0,
+    1
+   ],
+   [
+    "left",
+    0,
+    0,
+    1
+   ]
+  ],
+  "tableHinge": [
+   [
+    "",
+    0,
+    0,
+    2
+   ],
+   [
+    "",
+    0,
+    8,
+    4
+   ],
+   [
+    "",
+    8,
+    8,
+    1
+   ],
+   [
+    "",
+    8,
+    0,
+    2
+   ],
+   [
+    "",
+    0,
+    8,
+    4
+   ],
+   [
+    "",
+    8,
+    8,
+    1
+   ],
+   [
+    "",
+    8,
+    0,
+    2
+   ],
+   [
+    "",
+    0,
+    8,
+    4
+   ],
+   [
+    "",
+    8,
+    8,
+    1
+   ],
+   [
+    "",
+    8,
+    0,
+    2
+   ],
+   [
+    "",
+    0,
+    8,
+    4
+   ],
+   [
+    "",
+    8,
+    8,
+    1
+   ],
+   [
+    "",
+    8,
+    0,
+    2
+   ]
+  ],
+  "slowSitStand": [
+   [
+    "",
+    0,
+    0,
+    2
+   ],
+   [
+    "",
+    0,
+    8,
+    2
+   ],
+   [
+    "",
+    8,
+    8,
+    1
+   ],
+   [
+    "",
+    8,
+    0,
+    4
+   ],
+   [
+    "",
+    0,
+    8,
+    2
+   ],
+   [
+    "",
+    8,
+    8,
+    1
+   ],
+   [
+    "",
+    8,
+    0,
+    4
+   ],
+   [
+    "",
+    0,
+    8,
+    2
+   ],
+   [
+    "",
+    8,
+    8,
+    1
+   ],
+   [
+    "",
+    8,
+    0,
+    4
+   ],
+   [
+    "",
+    0,
+    8,
+    2
+   ],
+   [
+    "",
+    8,
+    8,
+    1
+   ],
+   [
+    "",
+    8,
+    0,
+    4
+   ]
+  ],
+  "freeHinge": [
+   [
+    "",
+    0,
+    8,
+    4
+   ],
+   [
+    "",
+    8,
+    8,
+    1
+   ],
+   [
+    "",
+    8,
+    0,
+    2
+   ]
+  ],
+  "freeHingeEmpty": [
+   [
+    "",
+    0,
+    8,
+    4
+   ],
+   [
+    "",
+    8,
+    8,
+    1
+   ],
+   [
+    "",
+    8,
+    0,
+    2
+   ]
+  ],
+  "row.left": [
+   [
+    "",
+    0,
+    8,
+    2
+   ],
+   [
+    "",
+    8,
+    8,
+    1
+   ],
+   [
+    "",
+    8,
+    0,
+    4
+   ]
+  ]
+ },
+ "motion_pictures": {
+  "marchStep": "window_<who>_marchStep_<side>_<n>",
+  "tableHinge": "window_<who>_tableHinge_<n>",
+  "slowSitStand": "window_<who>_stand_<n>",
+  "freeHinge": "window_<who>_freeHinge_<n>",
+  "freeHingeEmpty": "window_<who>_freeHingeEmpty_<n>",
+  "row.left": "window_<who>_row_left_<n>"
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "group": "figures_back",
+ "name": "window_<who>_<pose>_<frame>",
+ "who": [
+  "lan",
+  "guo",
+  "min",
+  "qiang",
+  "yue",
+  "song",
+  "zhen",
+  "bo"
+ ],
+ "frames": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "canvas": [
+  393,
+  612
+ ],
+ "scale": 3,
+ "placement": {
+  "note": "Whole canvas, not trimmed. Same place as every other training figure: canvas scaled .745, floor at y = 578 of the canvas. Topmost layer of the room, under the text and buttons. Never mirror.",
+  "x": 0,
+  "y": 0,
+  "w": 393,
+  "h": 612
+ },
+ "count": {
+  "centre": [
+   302,
+   152
+  ],
+  "radius": 50
+ },
+ "poses": {
+  "weightShift_right": {
+   "move": "weightShift",
+   "side": "right",
+   "view": "back",
+   "prop": "table",
+   "propInPicture": true,
+   "shadowInPicture": true,
+   "start": 0,
+   "effort": 8,
+   "screenRight": "the person's own right"
+  },
+  "weightShift_left": {
+   "move": "weightShift",
+   "side": "left",
+   "view": "back",
+   "prop": "table",
+   "propInPicture": true,
+   "shadowInPicture": true,
+   "start": 0,
+   "effort": 8,
+   "screenRight": "the person's own right"
+  },
+  "toeTaps_right": {
+   "move": "toeTaps",
+   "side": "right",
+   "view": "back",
+   "prop": "table",
+   "propInPicture": true,
+   "shadowInPicture": true,
+   "start": 0,
+   "effort": 8,
+   "screenRight": "the person's own right"
+  },
+  "toeTaps_left": {
+   "move": "toeTaps",
+   "side": "left",
+   "view": "back",
+   "prop": "table",
+   "propInPicture": true,
+   "shadowInPicture": true,
+   "start": 0,
+   "effort": 8,
+   "screenRight": "the person's own right"
+  },
+  "sideSteps": {
+   "move": "sideSteps",
+   "side": null,
+   "view": "back",
+   "prop": "table",
+   "propInPicture": true,
+   "shadowInPicture": true,
+   "start": 0,
+   "effort": 8,
+   "screenRight": "the person's own right"
+  },
+  "seatedTurn_right": {
+   "move": "seatedTurn",
+   "side": "right",
+   "view": "front",
+   "prop": "chair",
+   "propInPicture": true,
+   "shadowInPicture": true,
+   "start": 0,
+   "effort": 8,
+   "screenRight": "the person's own left"
+  },
+  "seatedTurn_left": {
+   "move": "seatedTurn",
+   "side": "left",
+   "view": "front",
+   "prop": "chair",
+   "propInPicture": true,
+   "shadowInPicture": true,
+   "start": 0,
+   "effort": 8,
+   "screenRight": "the person's own left"
+  }
+ },
+ "timing": "mockups/v24/motion.json"
+}

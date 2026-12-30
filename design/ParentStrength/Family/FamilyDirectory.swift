@@ -237,6 +237,7 @@ enum FamilyFixture {
             session.endedAt = start.addingTimeInterval(1080)
             session.activeSeconds = half ? 660 : 1080
             session.endReason = half ? .stopped : .completed
+            session.recordFeedback(.moderate, [.none], completion: half ? .partial : .full)
             return SessionSummary(session)
         }
     }

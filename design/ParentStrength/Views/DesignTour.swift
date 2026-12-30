@@ -1,0 +1,152 @@
+#if DEBUG
+import SwiftData
+import SwiftUI
+
+/// Walks every designed screen once, presses its real buttons to reach the state in the mockup, and saves what the
+/// window drew. Launch with -demo tour. Pictures land in Documents/tour, without the status bar.
+/// tools/v26/tour.sh runs it and compares the result with the design.
+struct DesignTour: View {
+    struct Step {
+        let file: String
+        let demo: String
+        var options: [String: String] = [:]
+        var taps: [String] = []
+        /// Moves the workout to the moment in the mockup: the words, the number and the picture.
+        var moment: (cue: String, number: Int, pose: String?)?
+
+        @MainActor static var missed: [String] = []
+
+        @MainActor func seek(_ workout: WorkoutController) {
+            guard let moment else { return }
+            for _ in 0..<12_000 where workout.outcome == nil {
+                let scene = PlayerScene(workout.timer)
+                let window = TrainingWindow(timer: workout.timer, scene: scene, showCoach: true, volumeLow: false)
+                if window.cue == moment.cue, (scene.rep ?? workout.timer.visibleCountdown) == moment.number,
+                   moment.pose == nil || window.pose == moment.pose { return }
+                workout.advance(by: .milliseconds(125))
+            }
+            Self.missed.append(file)
+        }
+    }
+
+    static let steps: [Step] = {
+        let today = ["demoToday": "1"], elder = "我是长辈\n我自己练"
+        func train(_ file: String, _ cue: String, _ number: Int, _ pose: String? = nil, _ demo: String = "workout", _ taps: [String] = []) -> Step {
+            Step(file: file, demo: demo, taps: taps, moment: (cue, number, pose))
+        }
+        return [
+            Step(file: "01_first_launch", demo: "setup"),
+            Step(file: "02_volume", demo: "setup", taps: ["没听见"]),
+            Step(file: "03_identity", demo: "setup", taps: ["听得见"]),
+            Step(file: "04_character_pick", demo: "setup", taps: ["听得见", elder]),
+            Step(file: "10_home", demo: "home"),
+            Step(file: "11_prepare_things", demo: "home", taps: ["开始练"]),
+            train("12_get_ready", "坐好，马上开始", 48),
+            Step(file: "13_home_after", demo: "after"),
+            train("20_warmup", "原地踏步", 23, "marchStep_left_8"),
+            train("21_change", "坐到椅子上", 12),
+            train("22_chair_stand", "慢慢坐下", 3, "stand_4"),
+            train("23_wall_push", "慢慢靠近", 2, "push_6"),
+            train("24_row", "右手往后拉", 4, "row_7"),
+            train("25_wall_hinge", "屁股向后", 1, "hinge_8"),
+            train("26_heel_raise", "慢慢踮起", 5, "heel_8"),
+            Step(file: "27_hold", demo: "carry"),
+            train("28_rest", "坐下歇一歇", 30),
+            train("29_low_volume", "站起来", 4, "stand_7", "low"),
+            train("30_pause", "慢慢靠近", 2, nil, "workout", ["暂停"]),
+            train("31_pause_skipped", "慢慢靠近", 2, nil, "workout", ["暂停", "这个不做了"]),
+            train("32_unwell", "慢慢靠近", 2, nil, "workout", ["暂停", "身体不舒服"]),
+            train("33_unwell_rest", "慢慢靠近", 2, nil, "workout", ["暂停", "身体不舒服", "不练了，歇着"]),
+            Step(file: "40_checkin_1", demo: "checkin", taps: ["正好"]),
+            Step(file: "41_checkin_2", demo: "checkin", taps: ["正好", "下一步"]),
+            Step(file: "42_checkin_where", demo: "checkin", taps: ["正好", "下一步", "有", "膝盖"]),
+            Step(file: "43_checkin_3", demo: "checkin", taps: ["正好", "下一步", "没有", "全都做了"]),
+            Step(file: "44_done_seal", demo: "checkin", taps: ["正好", "下一步", "没有", "全都做了", "好了"]),
+            Step(file: "45_done_part", demo: "checkin", taps: ["正好", "下一步", "没有", "做了大半", "好了"]),
+            Step(file: "46_reminder", demo: "reminder", taps: ["上午 9 点"]),
+            Step(file: "50_calendar", demo: "home", options: today, taps: ["日历"]),
+            Step(file: "51_calendar_empty", demo: "calendarEmpty"),
+            Step(file: "60_settings", demo: "home", options: ["demoReminder": "9"], taps: ["设置"]),
+            Step(file: "61_address", demo: "home", taps: ["设置", "怎么叫您\n只说“您”"]),
+            Step(file: "62_role", demo: "home", taps: ["设置", "这部手机给谁用"]),
+            Step(file: "63_again_today", demo: "home", options: today, taps: ["还想练"]),
+            train("64_resume", "慢慢靠近", 2, nil, "resume"),
+            Step(file: "65_last_time", demo: "previousStop"),
+            Step(file: "70_family", demo: "family"),
+            Step(file: "71_family_one", demo: "familyDetail"),
+            Step(file: "72_family_empty", demo: "familyEmpty"),
+            Step(file: "73_family_add", demo: "familySetup"),
+            Step(file: "74_family_invite", demo: "familyInvite"),
+            Step(file: "75_join", demo: "join", taps: ["4", "8", "2", "9"]),
+            Step(file: "76_consent", demo: "oneConsent", options: today),
+            Step(file: "77_who_can_see", demo: "sharing", options: today),
+            Step(file: "80_companion_ask", demo: "gate"),
+            Step(file: "81_companion_after", demo: "stable"),
+            Step(file: "82_table_length", demo: "gate2", taps: ["有人陪着"]),
+            Step(file: "83_companion_settings", demo: "support", taps: ["要人陪的动作"])
+        ]
+    }()
+
+    /// The mockups' family: 妈妈 trained today, 爸爸 on Sunday, 外婆 shares nothing.
+    static func fill(_ directory: FamilyDirectory, _ person: Person) {
+        directory.requester = "张敏"
+        let elders = FamilyFixture.elders
+        if ["family", "familyDetail"].contains(Demo.name) {
+            directory.save(elders[0]); directory.save(elders[1])
+            var silent = elders[2]
+            (silent.owner, silent.profileID) = (nil, nil)
+            directory.save(silent)
+        }
+        if Demo.name == "sharing" {
+            directory.save(FamilyMember(name: "张敏", relation: "", role: .family, joined: true))
+            directory.save(FamilyMember(name: "张强", relation: "", role: .family, joined: true))
+            if let id = person.profileID, let first = directory.joined.first {
+                ConsentLog().record(.granted, for: [CircleContact(id: first.id, name: first.name, role: first.role)], profile: id)
+            }
+        }
+    }
+    static let cache: FamilyCache = {
+        @MainActor func days(_ list: [Int]) -> [Date] { list.map { FamilyFixture.date(2026, 12, $0) } }
+        return [FamilyFixture.mother: FamilyFixture.rows(FamilyFixture.mother, days([1, 4, 8, 15, 18, 22, 29])),
+                FamilyFixture.father: FamilyFixture.rows(FamilyFixture.father, days([6, 13, 23, 27]))]
+    }()
+
+    @State private var index = -1
+    @State private var containers: [ModelContainer] = []
+
+    var body: some View {
+        ZStack {
+            Color.white
+            if index >= 0, let container = containers.last { PhoneView().modelContainer(container).id(index) }
+        }
+        .ignoresSafeArea()
+        .task { await run() }
+    }
+
+    private func run() async {
+        let folder = URL.documentsDirectory.appending(path: "tour")
+        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let only = UserDefaults.standard.string(forKey: "only")?.split(separator: ",").map(String.init)
+        let screen = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first }.first
+        for (i, step) in Self.steps.enumerated() where only == nil || only!.contains(where: step.file.hasPrefix) {
+            guard let window = screen, !(window.bounds.height < 700 && (70...74).contains(Int(step.file.prefix(2))!)) else { continue }
+            Demo.step = step
+            guard let container = Demo.container() else { continue }
+            UserDefaults.standard.set(Int(step.options["demoReminder"] ?? "0"), forKey: "reminderHour")
+            UserDefaults.standard.set(false, forKey: "reminderAsked")
+            containers.append(container)
+            index = i
+            try? await Task.sleep(for: .milliseconds(450))
+            for tap in step.taps {
+                Demo.press?(tap)
+                try? await Task.sleep(for: .milliseconds(330))
+            }
+            try? await Task.sleep(for: .milliseconds(150))
+            let picture = UIGraphicsImageRenderer(bounds: window.bounds).pngData { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }
+            try? picture.write(to: folder.appending(path: step.file + (window.bounds.height < 700 ? "_se" : "_pro") + ".png"))
+        }
+        try? Data(Step.missed.joined(separator: " ").utf8).write(to: folder.appending(path: "done"))
+    }
+}
+#endif

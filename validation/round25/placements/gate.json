@@ -1,0 +1,2303 @@
+{
+ "helper": "yue; qiang when the elder is yue",
+ "screens": {
+  "80_companion_ask": {
+   "pro": {
+    "background": "#F5F5EF",
+    "pictures": [
+     {
+      "z": 1,
+      "name": "window_<who>_toeTaps_right_0",
+      "x": 55.68,
+      "y": -25.97,
+      "w": 305.96,
+      "h": 476.46
+     },
+     {
+      "z": 1,
+      "name": "prop_stand_<helper>",
+      "x": 252.97,
+      "y": 81.46,
+      "w": 104.32,
+      "h": 352.67,
+      "note": "x, y, w, h are for yue; every helper has its own trim offset in the index: x = figureX + 316*s + trim_x*s/.745, y = figureY + trim_y*s/.745"
+     },
+     {
+      "z": 4,
+      "x": 28.5,
+      "y": 77,
+      "w": 26,
+      "h": 26,
+      "name": "icon_back",
+      "colour": "#1D3F72"
+     }
+    ],
+    "boxes": [
+     {
+      "z": 0,
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 457,
+      "fill": null,
+      "radius": 0.0,
+      "border": {
+       "bottom": {
+        "width": 7,
+        "colour": "#1D3F72"
+       }
+      },
+      "clips": true
+     },
+     {
+      "z": 2,
+      "x": 16,
+      "y": 64,
+      "w": 105,
+      "h": 52,
+      "fill": "#FFFEFA",
+      "radius": 18.0,
+      "border": {
+       "width": 2.5,
+       "colour": "#1D3F72"
+      },
+      "button": "返回",
+      "style": "own"
+     },
+     {
+      "z": 7,
+      "x": 20,
+      "y": 608,
+      "w": 353,
+      "h": 96,
+      "fill": "#FFFEFA",
+      "radius": 28.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "今天没有",
+      "style": "b2"
+     },
+     {
+      "z": 9,
+      "x": 20,
+      "y": 718,
+      "w": 353,
+      "h": 96,
+      "fill": "#FFFEFA",
+      "radius": 28.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "有人陪着",
+      "style": "b2"
+     }
+    ],
+    "texts": [
+     {
+      "z": 3,
+      "text": "返回",
+      "font": "PingFang SC",
+      "size": 22,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 56.5,
+      "y": 74.5,
+      "w": 44.0,
+      "h": 31.0,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 16,
+       "y": 64,
+       "w": 105,
+       "h": 52
+      },
+      "lines": [
+       {
+        "text": "返回",
+        "x": 56.5,
+        "y": 74.5,
+        "w": 44,
+        "h": 31,
+        "baseline": 98
+       }
+      ],
+      "inButton": "返回"
+     },
+     {
+      "z": 5,
+      "text": "旁边有人陪吗？",
+      "font": "PingFang SC",
+      "size": 38,
+      "weight": 600,
+      "colour": "#17243A",
+      "x": 63.5,
+      "y": 468,
+      "w": 266.0,
+      "h": 53.5,
+      "lineHeight": "47.5",
+      "align": "center",
+      "box": {
+       "x": 20,
+       "y": 471,
+       "w": 353,
+       "h": 47.5
+      },
+      "lines": [
+       {
+        "text": "旁边有人陪吗？",
+        "x": 63.5,
+        "y": 468,
+        "w": 266,
+        "h": 53.5,
+        "baseline": 508.25
+       }
+      ]
+     },
+     {
+      "z": 6,
+      "text": "伸手就能扶到您",
+      "font": "PingFang SC",
+      "size": 24,
+      "weight": 400,
+      "colour": "#17243A",
+      "x": 112.5,
+      "y": 520.5,
+      "w": 168.0,
+      "h": 33.5,
+      "lineHeight": "33.6",
+      "align": "center",
+      "box": {
+       "x": 20,
+       "y": 520.5,
+       "w": 353,
+       "h": 33.59
+      },
+      "lines": [
+       {
+        "text": "伸手就能扶到您",
+        "x": 112.5,
+        "y": 520.5,
+        "w": 168,
+        "h": 33.5,
+        "baseline": 545.75
+       }
+      ]
+     },
+     {
+      "z": 8,
+      "text": "今天没有",
+      "font": "PingFang SC",
+      "size": 34,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 128.5,
+      "y": 632.25,
+      "w": 136.0,
+      "h": 47.5,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 608,
+       "w": 353,
+       "h": 96
+      },
+      "lines": [
+       {
+        "text": "今天没有",
+        "x": 128.5,
+        "y": 632.25,
+        "w": 136,
+        "h": 47.5,
+        "baseline": 668
+       }
+      ],
+      "inButton": "今天没有"
+     },
+     {
+      "z": 10,
+      "text": "有人陪着",
+      "font": "PingFang SC",
+      "size": 34,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 128.5,
+      "y": 742.25,
+      "w": 136.0,
+      "h": 47.5,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 718,
+       "w": 353,
+       "h": 96
+      },
+      "lines": [
+       {
+        "text": "有人陪着",
+        "x": 128.5,
+        "y": 742.25,
+        "w": 136,
+        "h": 47.5,
+        "baseline": 778
+       }
+      ],
+      "inButton": "有人陪着"
+     }
+    ],
+    "scenery": [
+     {
+      "z": 1,
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 450,
+      "what": "room",
+      "room": {
+       "s": 0.58,
+       "x0": -96,
+       "yF": 410,
+       "W": 393,
+       "H": 450
+      }
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_again_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 300
+     },
+     {
+      "picture": "room_again",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 450
+     }
+    ]
+   },
+   "se": {
+    "background": "#F5F5EF",
+    "pictures": [
+     {
+      "z": 1,
+      "name": "window_<who>_toeTaps_right_0",
+      "x": 70.4,
+      "y": -31.74,
+      "w": 232.11,
+      "h": 361.45
+     },
+     {
+      "z": 1,
+      "name": "prop_stand_<helper>",
+      "x": 220.07,
+      "y": 49.77,
+      "w": 79.14,
+      "h": 267.54,
+      "note": "x, y, w, h are for yue; every helper has its own trim offset in the index: x = figureX + 316*s + trim_x*s/.745, y = figureY + trim_y*s/.745"
+     },
+     {
+      "z": 4,
+      "x": 28.5,
+      "y": 39,
+      "w": 26,
+      "h": 26,
+      "name": "icon_back",
+      "colour": "#1D3F72"
+     }
+    ],
+    "boxes": [
+     {
+      "z": 0,
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 337,
+      "fill": null,
+      "radius": 0.0,
+      "border": {
+       "bottom": {
+        "width": 7,
+        "colour": "#1D3F72"
+       }
+      },
+      "clips": true
+     },
+     {
+      "z": 2,
+      "x": 16,
+      "y": 26,
+      "w": 105,
+      "h": 52,
+      "fill": "#FFFEFA",
+      "radius": 18.0,
+      "border": {
+       "width": 2.5,
+       "colour": "#1D3F72"
+      },
+      "button": "返回",
+      "style": "own"
+     },
+     {
+      "z": 7,
+      "x": 20,
+      "y": 483,
+      "w": 335,
+      "h": 80,
+      "fill": "#FFFEFA",
+      "radius": 28.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "今天没有",
+      "style": "b2"
+     },
+     {
+      "z": 9,
+      "x": 20,
+      "y": 573,
+      "w": 335,
+      "h": 80,
+      "fill": "#FFFEFA",
+      "radius": 28.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "有人陪着",
+      "style": "b2"
+     }
+    ],
+    "texts": [
+     {
+      "z": 3,
+      "text": "返回",
+      "font": "PingFang SC",
+      "size": 22,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 56.5,
+      "y": 36.5,
+      "w": 44.0,
+      "h": 31.0,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 16,
+       "y": 26,
+       "w": 105,
+       "h": 52
+      },
+      "lines": [
+       {
+        "text": "返回",
+        "x": 56.5,
+        "y": 36.5,
+        "w": 44,
+        "h": 31,
+        "baseline": 60
+       }
+      ],
+      "inButton": "返回"
+     },
+     {
+      "z": 5,
+      "text": "旁边有人陪吗？",
+      "font": "PingFang SC",
+      "size": 32,
+      "weight": 600,
+      "colour": "#17243A",
+      "x": 75.5,
+      "y": 342.5,
+      "w": 224.0,
+      "h": 45.0,
+      "lineHeight": "40",
+      "align": "center",
+      "box": {
+       "x": 20,
+       "y": 345,
+       "w": 335,
+       "h": 40
+      },
+      "lines": [
+       {
+        "text": "旁边有人陪吗？",
+        "x": 75.5,
+        "y": 342.5,
+        "w": 224,
+        "h": 45,
+        "baseline": 376.5
+       }
+      ]
+     },
+     {
+      "z": 6,
+      "text": "伸手就能扶到您",
+      "font": "PingFang SC",
+      "size": 22,
+      "weight": 400,
+      "colour": "#17243A",
+      "x": 110.5,
+      "y": 386.5,
+      "w": 154.0,
+      "h": 31.0,
+      "lineHeight": "30.8",
+      "align": "center",
+      "box": {
+       "x": 20,
+       "y": 387,
+       "w": 335,
+       "h": 30.8
+      },
+      "lines": [
+       {
+        "text": "伸手就能扶到您",
+        "x": 110.5,
+        "y": 386.5,
+        "w": 154,
+        "h": 31,
+        "baseline": 410
+       }
+      ]
+     },
+     {
+      "z": 8,
+      "text": "今天没有",
+      "font": "PingFang SC",
+      "size": 30,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 127.5,
+      "y": 502,
+      "w": 120.0,
+      "h": 42,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 483,
+       "w": 335,
+       "h": 80
+      },
+      "lines": [
+       {
+        "text": "今天没有",
+        "x": 127.5,
+        "y": 502,
+        "w": 120,
+        "h": 42,
+        "baseline": 534
+       }
+      ],
+      "inButton": "今天没有"
+     },
+     {
+      "z": 10,
+      "text": "有人陪着",
+      "font": "PingFang SC",
+      "size": 30,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 127.5,
+      "y": 592,
+      "w": 120.0,
+      "h": 42,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 573,
+       "w": 335,
+       "h": 80
+      },
+      "lines": [
+       {
+        "text": "有人陪着",
+        "x": 127.5,
+        "y": 592,
+        "w": 120,
+        "h": 42,
+        "baseline": 624
+       }
+      ],
+      "inButton": "有人陪着"
+     }
+    ],
+    "scenery": [
+     {
+      "z": 1,
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 330,
+      "what": "room",
+      "room": {
+       "s": 0.44,
+       "x0": -160,
+       "yF": 299,
+       "W": 375,
+       "H": 330
+      }
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_again_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 215
+     },
+     {
+      "picture": "room_again_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 330
+     }
+    ]
+   }
+  },
+  "81_companion_after": {
+   "pro": {
+    "background": "#F5F5EF",
+    "pictures": [
+     {
+      "z": 1,
+      "name": "window_<who>_toeTaps_right_8",
+      "x": 55.68,
+      "y": -25.97,
+      "w": 305.96,
+      "h": 476.46
+     },
+     {
+      "z": 1,
+      "name": "prop_stand_<helper>",
+      "x": 252.97,
+      "y": 81.46,
+      "w": 104.32,
+      "h": 352.67,
+      "note": "x, y, w, h are for yue; every helper has its own trim offset in the index: x = figureX + 316*s + trim_x*s/.745, y = figureY + trim_y*s/.745"
+     }
+    ],
+    "boxes": [
+     {
+      "z": 0,
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 457,
+      "fill": null,
+      "radius": 0.0,
+      "border": {
+       "bottom": {
+        "width": 7,
+        "colour": "#1D3F72"
+       }
+      },
+      "clips": true
+     },
+     {
+      "z": 3,
+      "x": 20,
+      "y": 608,
+      "w": 353,
+      "h": 96,
+      "fill": "#FFFEFA",
+      "radius": 28.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "不太稳",
+      "style": "b2"
+     },
+     {
+      "z": 5,
+      "x": 20,
+      "y": 718,
+      "w": 353,
+      "h": 96,
+      "fill": "#FFFEFA",
+      "radius": 28.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "站稳了，家人陪过了",
+      "style": "b2"
+     }
+    ],
+    "texts": [
+     {
+      "z": 2,
+      "text": "点脚的时候\n站得稳吗？",
+      "font": "PingFang SC",
+      "size": 36,
+      "weight": 600,
+      "colour": "#17243A",
+      "x": 106.5,
+      "y": 468.5,
+      "w": 180.0,
+      "h": 95.0,
+      "lineHeight": "45",
+      "align": "center",
+      "box": {
+       "x": 20,
+       "y": 471,
+       "w": 353,
+       "h": 90
+      },
+      "lines": [
+       {
+        "text": "点脚的时候",
+        "x": 106.5,
+        "y": 468.5,
+        "w": 180,
+        "h": 50,
+        "baseline": 506.5
+       },
+       {
+        "text": "站得稳吗？",
+        "x": 106.5,
+        "y": 513.5,
+        "w": 180,
+        "h": 50,
+        "baseline": 551.5
+       }
+      ]
+     },
+     {
+      "z": 4,
+      "text": "不太稳",
+      "font": "PingFang SC",
+      "size": 34,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 145.5,
+      "y": 632.25,
+      "w": 102.0,
+      "h": 47.5,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 608,
+       "w": 353,
+       "h": 96
+      },
+      "lines": [
+       {
+        "text": "不太稳",
+        "x": 145.5,
+        "y": 632.25,
+        "w": 102,
+        "h": 47.5,
+        "baseline": 668
+       }
+      ],
+      "inButton": "不太稳"
+     },
+     {
+      "z": 6,
+      "text": "站稳了，家人陪过了",
+      "font": "PingFang SC",
+      "size": 34,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 43.5,
+      "y": 742.25,
+      "w": 306.0,
+      "h": 47.5,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 718,
+       "w": 353,
+       "h": 96
+      },
+      "lines": [
+       {
+        "text": "站稳了，家人陪过了",
+        "x": 43.5,
+        "y": 742.25,
+        "w": 306,
+        "h": 47.5,
+        "baseline": 778
+       }
+      ],
+      "inButton": "站稳了，家人陪过了"
+     }
+    ],
+    "scenery": [
+     {
+      "z": 1,
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 450,
+      "what": "room",
+      "room": {
+       "s": 0.58,
+       "x0": -96,
+       "yF": 410,
+       "W": 393,
+       "H": 450
+      }
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_again_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 300
+     },
+     {
+      "picture": "room_again",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 450
+     }
+    ]
+   },
+   "se": {
+    "background": "#F5F5EF",
+    "pictures": [
+     {
+      "z": 1,
+      "name": "window_<who>_toeTaps_right_8",
+      "x": 70.4,
+      "y": -31.74,
+      "w": 232.11,
+      "h": 361.45
+     },
+     {
+      "z": 1,
+      "name": "prop_stand_<helper>",
+      "x": 220.07,
+      "y": 49.77,
+      "w": 79.14,
+      "h": 267.54,
+      "note": "x, y, w, h are for yue; every helper has its own trim offset in the index: x = figureX + 316*s + trim_x*s/.745, y = figureY + trim_y*s/.745"
+     }
+    ],
+    "boxes": [
+     {
+      "z": 0,
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 337,
+      "fill": null,
+      "radius": 0.0,
+      "border": {
+       "bottom": {
+        "width": 7,
+        "colour": "#1D3F72"
+       }
+      },
+      "clips": true
+     },
+     {
+      "z": 3,
+      "x": 20,
+      "y": 483,
+      "w": 335,
+      "h": 80,
+      "fill": "#FFFEFA",
+      "radius": 28.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "不太稳",
+      "style": "b2"
+     },
+     {
+      "z": 5,
+      "x": 20,
+      "y": 573,
+      "w": 335,
+      "h": 80,
+      "fill": "#FFFEFA",
+      "radius": 28.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "站稳了，家人陪过了",
+      "style": "b2"
+     }
+    ],
+    "texts": [
+     {
+      "z": 2,
+      "text": "点脚的时候\n站得稳吗？",
+      "font": "PingFang SC",
+      "size": 30,
+      "weight": 600,
+      "colour": "#17243A",
+      "x": 112.5,
+      "y": 342.5,
+      "w": 150.0,
+      "h": 79.5,
+      "lineHeight": "37.5",
+      "align": "center",
+      "box": {
+       "x": 20,
+       "y": 345,
+       "w": 335,
+       "h": 75
+      },
+      "lines": [
+       {
+        "text": "点脚的时候",
+        "x": 112.5,
+        "y": 342.5,
+        "w": 150,
+        "h": 42,
+        "baseline": 374.5
+       },
+       {
+        "text": "站得稳吗？",
+        "x": 112.5,
+        "y": 380,
+        "w": 150,
+        "h": 42,
+        "baseline": 412
+       }
+      ]
+     },
+     {
+      "z": 4,
+      "text": "不太稳",
+      "font": "PingFang SC",
+      "size": 30,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 142.5,
+      "y": 502,
+      "w": 90.0,
+      "h": 42,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 483,
+       "w": 335,
+       "h": 80
+      },
+      "lines": [
+       {
+        "text": "不太稳",
+        "x": 142.5,
+        "y": 502,
+        "w": 90,
+        "h": 42,
+        "baseline": 534
+       }
+      ],
+      "inButton": "不太稳"
+     },
+     {
+      "z": 6,
+      "text": "站稳了，家人陪过了",
+      "font": "PingFang SC",
+      "size": 30,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 52.5,
+      "y": 592,
+      "w": 270.0,
+      "h": 42,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 573,
+       "w": 335,
+       "h": 80
+      },
+      "lines": [
+       {
+        "text": "站稳了，家人陪过了",
+        "x": 52.5,
+        "y": 592,
+        "w": 270,
+        "h": 42,
+        "baseline": 624
+       }
+      ],
+      "inButton": "站稳了，家人陪过了"
+     }
+    ],
+    "scenery": [
+     {
+      "z": 1,
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 330,
+      "what": "room",
+      "room": {
+       "s": 0.44,
+       "x0": -160,
+       "yF": 299,
+       "W": 375,
+       "H": 330
+      }
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_again_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 215
+     },
+     {
+      "picture": "room_again_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 330
+     }
+    ]
+   }
+  },
+  "82_table_length": {
+   "pro": {
+    "background": "#F5F5EF",
+    "pictures": [
+     {
+      "z": 1,
+      "name": "prop_gate_table_<who>",
+      "x": 75.4,
+      "y": -25.97,
+      "w": 305.96,
+      "h": 476.46
+     },
+     {
+      "z": 4,
+      "x": 28.5,
+      "y": 77,
+      "w": 26,
+      "h": 26,
+      "name": "icon_back",
+      "colour": "#1D3F72"
+     }
+    ],
+    "boxes": [
+     {
+      "z": 0,
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 457,
+      "fill": null,
+      "radius": 0.0,
+      "border": {
+       "bottom": {
+        "width": 7,
+        "colour": "#1D3F72"
+       }
+      },
+      "clips": true
+     },
+     {
+      "z": 2,
+      "x": 16,
+      "y": 64,
+      "w": 105,
+      "h": 52,
+      "fill": "#FFFEFA",
+      "radius": 18.0,
+      "border": {
+       "width": 2.5,
+       "colour": "#1D3F72"
+      },
+      "button": "返回",
+      "style": "own"
+     },
+     {
+      "z": 7,
+      "x": 20,
+      "y": 608,
+      "w": 353,
+      "h": 96,
+      "fill": "#FFFEFA",
+      "radius": 28.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "不够长",
+      "style": "b2"
+     },
+     {
+      "z": 9,
+      "x": 20,
+      "y": 718,
+      "w": 353,
+      "h": 96,
+      "fill": "#FFFEFA",
+      "radius": 28.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "够长",
+      "style": "b2"
+     }
+    ],
+    "texts": [
+     {
+      "z": 3,
+      "text": "返回",
+      "font": "PingFang SC",
+      "size": 22,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 56.5,
+      "y": 74.5,
+      "w": 44.0,
+      "h": 31.0,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 16,
+       "y": 64,
+       "w": 105,
+       "h": 52
+      },
+      "lines": [
+       {
+        "text": "返回",
+        "x": 56.5,
+        "y": 74.5,
+        "w": 44,
+        "h": 31,
+        "baseline": 98
+       }
+      ],
+      "inButton": "返回"
+     },
+     {
+      "z": 5,
+      "text": "桌边够走两小步吗？",
+      "font": "PingFang SC",
+      "size": 36,
+      "weight": 600,
+      "colour": "#17243A",
+      "x": 34.5,
+      "y": 468.5,
+      "w": 324.0,
+      "h": 50.0,
+      "lineHeight": "45",
+      "align": "center",
+      "box": {
+       "x": 20,
+       "y": 471,
+       "w": 353,
+       "h": 45
+      },
+      "lines": [
+       {
+        "text": "桌边够走两小步吗？",
+        "x": 34.5,
+        "y": 468.5,
+        "w": 324,
+        "h": 50,
+        "baseline": 506.5
+       }
+      ]
+     },
+     {
+      "z": 6,
+      "text": "手一直扶着，不离桌",
+      "font": "PingFang SC",
+      "size": 24,
+      "weight": 400,
+      "colour": "#17243A",
+      "x": 88.5,
+      "y": 518,
+      "w": 216.0,
+      "h": 33.5,
+      "lineHeight": "33.6",
+      "align": "center",
+      "box": {
+       "x": 20,
+       "y": 518,
+       "w": 353,
+       "h": 33.59
+      },
+      "lines": [
+       {
+        "text": "手一直扶着，不离桌",
+        "x": 88.5,
+        "y": 518,
+        "w": 216,
+        "h": 33.5,
+        "baseline": 543.25
+       }
+      ]
+     },
+     {
+      "z": 8,
+      "text": "不够长",
+      "font": "PingFang SC",
+      "size": 34,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 145.5,
+      "y": 632.25,
+      "w": 102.0,
+      "h": 47.5,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 608,
+       "w": 353,
+       "h": 96
+      },
+      "lines": [
+       {
+        "text": "不够长",
+        "x": 145.5,
+        "y": 632.25,
+        "w": 102,
+        "h": 47.5,
+        "baseline": 668
+       }
+      ],
+      "inButton": "不够长"
+     },
+     {
+      "z": 10,
+      "text": "够长",
+      "font": "PingFang SC",
+      "size": 34,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 162.5,
+      "y": 742.25,
+      "w": 68.0,
+      "h": 47.5,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 718,
+       "w": 353,
+       "h": 96
+      },
+      "lines": [
+       {
+        "text": "够长",
+        "x": 162.5,
+        "y": 742.25,
+        "w": 68,
+        "h": 47.5,
+        "baseline": 778
+       }
+      ],
+      "inButton": "够长"
+     }
+    ],
+    "scenery": [
+     {
+      "z": 1,
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 450,
+      "what": "room",
+      "room": {
+       "s": 0.58,
+       "x0": -130,
+       "yF": 410,
+       "W": 393,
+       "H": 450
+      }
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_again_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 300
+     },
+     {
+      "picture": "room_again",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 450
+     }
+    ]
+   },
+   "se": {
+    "background": "#F5F5EF",
+    "pictures": [
+     {
+      "z": 1,
+      "name": "prop_gate_table_<who>",
+      "x": 88.0,
+      "y": -31.74,
+      "w": 232.11,
+      "h": 361.45
+     },
+     {
+      "z": 4,
+      "x": 28.5,
+      "y": 39,
+      "w": 26,
+      "h": 26,
+      "name": "icon_back",
+      "colour": "#1D3F72"
+     }
+    ],
+    "boxes": [
+     {
+      "z": 0,
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 337,
+      "fill": null,
+      "radius": 0.0,
+      "border": {
+       "bottom": {
+        "width": 7,
+        "colour": "#1D3F72"
+       }
+      },
+      "clips": true
+     },
+     {
+      "z": 2,
+      "x": 16,
+      "y": 26,
+      "w": 105,
+      "h": 52,
+      "fill": "#FFFEFA",
+      "radius": 18.0,
+      "border": {
+       "width": 2.5,
+       "colour": "#1D3F72"
+      },
+      "button": "返回",
+      "style": "own"
+     },
+     {
+      "z": 7,
+      "x": 20,
+      "y": 483,
+      "w": 335,
+      "h": 80,
+      "fill": "#FFFEFA",
+      "radius": 28.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "不够长",
+      "style": "b2"
+     },
+     {
+      "z": 9,
+      "x": 20,
+      "y": 573,
+      "w": 335,
+      "h": 80,
+      "fill": "#FFFEFA",
+      "radius": 28.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "够长",
+      "style": "b2"
+     }
+    ],
+    "texts": [
+     {
+      "z": 3,
+      "text": "返回",
+      "font": "PingFang SC",
+      "size": 22,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 56.5,
+      "y": 36.5,
+      "w": 44.0,
+      "h": 31.0,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 16,
+       "y": 26,
+       "w": 105,
+       "h": 52
+      },
+      "lines": [
+       {
+        "text": "返回",
+        "x": 56.5,
+        "y": 36.5,
+        "w": 44,
+        "h": 31,
+        "baseline": 60
+       }
+      ],
+      "inButton": "返回"
+     },
+     {
+      "z": 5,
+      "text": "桌边够走两小步吗？",
+      "font": "PingFang SC",
+      "size": 30,
+      "weight": 600,
+      "colour": "#17243A",
+      "x": 52.5,
+      "y": 342.5,
+      "w": 270.0,
+      "h": 42.0,
+      "lineHeight": "37.5",
+      "align": "center",
+      "box": {
+       "x": 20,
+       "y": 345,
+       "w": 335,
+       "h": 37.5
+      },
+      "lines": [
+       {
+        "text": "桌边够走两小步吗？",
+        "x": 52.5,
+        "y": 342.5,
+        "w": 270,
+        "h": 42,
+        "baseline": 374.5
+       }
+      ]
+     },
+     {
+      "z": 6,
+      "text": "手一直扶着，不离桌",
+      "font": "PingFang SC",
+      "size": 22,
+      "weight": 400,
+      "colour": "#17243A",
+      "x": 88.5,
+      "y": 384,
+      "w": 198.0,
+      "h": 31,
+      "lineHeight": "30.8",
+      "align": "center",
+      "box": {
+       "x": 20,
+       "y": 384.5,
+       "w": 335,
+       "h": 30.8
+      },
+      "lines": [
+       {
+        "text": "手一直扶着，不离桌",
+        "x": 88.5,
+        "y": 384,
+        "w": 198,
+        "h": 31,
+        "baseline": 407.5
+       }
+      ]
+     },
+     {
+      "z": 8,
+      "text": "不够长",
+      "font": "PingFang SC",
+      "size": 30,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 142.5,
+      "y": 502,
+      "w": 90.0,
+      "h": 42,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 483,
+       "w": 335,
+       "h": 80
+      },
+      "lines": [
+       {
+        "text": "不够长",
+        "x": 142.5,
+        "y": 502,
+        "w": 90,
+        "h": 42,
+        "baseline": 534
+       }
+      ],
+      "inButton": "不够长"
+     },
+     {
+      "z": 10,
+      "text": "够长",
+      "font": "PingFang SC",
+      "size": 30,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 157.5,
+      "y": 592,
+      "w": 60.0,
+      "h": 42,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 573,
+       "w": 335,
+       "h": 80
+      },
+      "lines": [
+       {
+        "text": "够长",
+        "x": 157.5,
+        "y": 592,
+        "w": 60,
+        "h": 42,
+        "baseline": 624
+       }
+      ],
+      "inButton": "够长"
+     }
+    ],
+    "scenery": [
+     {
+      "z": 1,
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 330,
+      "what": "room",
+      "room": {
+       "s": 0.44,
+       "x0": -200,
+       "yF": 299,
+       "W": 375,
+       "H": 330
+      }
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_again_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 215
+     },
+     {
+      "picture": "room_again_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 330
+     }
+    ]
+   }
+  },
+  "83_companion_settings": {
+   "pro": {
+    "background": "#F5F5EF",
+    "pictures": [
+     {
+      "z": 1,
+      "name": "window_<who>_toeTaps_right_8",
+      "x": 92.4,
+      "y": -21.74,
+      "w": 232.11,
+      "h": 361.45
+     },
+     {
+      "z": 1,
+      "name": "prop_stand_<helper>",
+      "x": 242.07,
+      "y": 59.77,
+      "w": 79.14,
+      "h": 267.54,
+      "note": "x, y, w, h are for yue; every helper has its own trim offset in the index: x = figureX + 316*s + trim_x*s/.745, y = figureY + trim_y*s/.745"
+     },
+     {
+      "z": 4,
+      "x": 28.5,
+      "y": 77,
+      "w": 26,
+      "h": 26,
+      "name": "icon_back",
+      "colour": "#1D3F72"
+     }
+    ],
+    "boxes": [
+     {
+      "z": 0,
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 347,
+      "fill": null,
+      "radius": 0.0,
+      "border": {
+       "bottom": {
+        "width": 7,
+        "colour": "#1D3F72"
+       }
+      },
+      "clips": true
+     },
+     {
+      "z": 2,
+      "x": 16,
+      "y": 64,
+      "w": 105,
+      "h": 52,
+      "fill": "#FFFEFA",
+      "radius": 18.0,
+      "border": {
+       "width": 2.5,
+       "colour": "#1D3F72"
+      },
+      "button": "返回",
+      "style": "own"
+     },
+     {
+      "z": 8,
+      "x": 227,
+      "y": 422,
+      "w": 146,
+      "h": 72,
+      "fill": "#1D3F72",
+      "radius": 20.0,
+      "button": "会做",
+      "style": "own"
+     },
+     {
+      "z": 10,
+      "x": 20,
+      "y": 510,
+      "w": 353,
+      "h": 2,
+      "fill": "#C6D3D6",
+      "radius": 0.0
+     },
+     {
+      "z": 13,
+      "x": 227,
+      "y": 528,
+      "w": 146,
+      "h": 72,
+      "fill": "#FFFEFA",
+      "radius": 20.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "先不做",
+      "style": "own"
+     }
+    ],
+    "texts": [
+     {
+      "z": 3,
+      "text": "返回",
+      "font": "PingFang SC",
+      "size": 22,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 56.5,
+      "y": 74.5,
+      "w": 44.0,
+      "h": 31.0,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 16,
+       "y": 64,
+       "w": 105,
+       "h": 52
+      },
+      "lines": [
+       {
+        "text": "返回",
+        "x": 56.5,
+        "y": 74.5,
+        "w": 44,
+        "h": 31,
+        "baseline": 98
+       }
+      ],
+      "inButton": "返回"
+     },
+     {
+      "z": 5,
+      "text": "要人陪的动作",
+      "font": "PingFang SC",
+      "size": 36,
+      "weight": 600,
+      "colour": "#17243A",
+      "x": 88.5,
+      "y": 358.5,
+      "w": 216.0,
+      "h": 50.0,
+      "lineHeight": "45",
+      "align": "center",
+      "box": {
+       "x": 20,
+       "y": 361,
+       "w": 353,
+       "h": 45
+      },
+      "lines": [
+       {
+        "text": "要人陪的动作",
+        "x": 88.5,
+        "y": 358.5,
+        "w": 216,
+        "h": 50,
+        "baseline": 396.5
+       }
+      ]
+     },
+     {
+      "z": 6,
+      "text": "脚尖点地",
+      "font": "PingFang SC",
+      "size": 28,
+      "weight": 600,
+      "colour": "#17243A",
+      "x": 20,
+      "y": 424.33,
+      "w": 112,
+      "h": 39.0,
+      "lineHeight": "35",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 426.33,
+       "w": 112,
+       "h": 35
+      },
+      "lines": [
+       {
+        "text": "脚尖点地",
+        "x": 20,
+        "y": 424.33,
+        "w": 112,
+        "h": 39,
+        "baseline": 453.83
+       }
+      ]
+     },
+     {
+      "z": 7,
+      "text": "家人陪过了",
+      "font": "PingFang SC",
+      "size": 21,
+      "weight": 400,
+      "colour": "#17243A",
+      "x": 20,
+      "y": 460.33,
+      "w": 105,
+      "h": 29.5,
+      "lineHeight": "28.35",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 461.33,
+       "w": 112,
+       "h": 28.34
+      },
+      "lines": [
+       {
+        "text": "家人陪过了",
+        "x": 20,
+        "y": 460.33,
+        "w": 105,
+        "h": 29.5,
+        "baseline": 482.58
+       }
+      ]
+     },
+     {
+      "z": 9,
+      "text": "会做",
+      "font": "PingFang SC",
+      "size": 25,
+      "weight": 600,
+      "colour": "#FFFFFF",
+      "x": 275,
+      "y": 440.5,
+      "w": 50,
+      "h": 35.0,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 227,
+       "y": 422,
+       "w": 146,
+       "h": 72
+      },
+      "lines": [
+       {
+        "text": "会做",
+        "x": 275,
+        "y": 440.5,
+        "w": 50,
+        "h": 35,
+        "baseline": 467
+       }
+      ],
+      "inButton": "会做"
+     },
+     {
+      "z": 11,
+      "text": "扶桌侧步",
+      "font": "PingFang SC",
+      "size": 28,
+      "weight": 600,
+      "colour": "#17243A",
+      "x": 20,
+      "y": 530.33,
+      "w": 112,
+      "h": 39.0,
+      "lineHeight": "35",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 532.33,
+       "w": 147,
+       "h": 35
+      },
+      "lines": [
+       {
+        "text": "扶桌侧步",
+        "x": 20,
+        "y": 530.33,
+        "w": 112,
+        "h": 39,
+        "baseline": 559.83
+       }
+      ]
+     },
+     {
+      "z": 12,
+      "text": "先练稳上面这个",
+      "font": "PingFang SC",
+      "size": 21,
+      "weight": 400,
+      "colour": "#17243A",
+      "x": 20,
+      "y": 566.33,
+      "w": 147,
+      "h": 29.5,
+      "lineHeight": "28.35",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 567.33,
+       "w": 147,
+       "h": 28.34
+      },
+      "lines": [
+       {
+        "text": "先练稳上面这个",
+        "x": 20,
+        "y": 566.33,
+        "w": 147,
+        "h": 29.5,
+        "baseline": 588.58
+       }
+      ]
+     },
+     {
+      "z": 14,
+      "text": "先不做",
+      "font": "PingFang SC",
+      "size": 25,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 262.5,
+      "y": 546.5,
+      "w": 75.0,
+      "h": 35.0,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 227,
+       "y": 528,
+       "w": 146,
+       "h": 72
+      },
+      "lines": [
+       {
+        "text": "先不做",
+        "x": 262.5,
+        "y": 546.5,
+        "w": 75,
+        "h": 35,
+        "baseline": 573
+       }
+      ],
+      "inButton": "先不做"
+     }
+    ],
+    "scenery": [
+     {
+      "z": 1,
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 340,
+      "what": "room",
+      "room": {
+       "s": 0.44,
+       "x0": -210,
+       "yF": 309,
+       "W": 393,
+       "H": 340
+      }
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_address_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 225
+     },
+     {
+      "picture": "room_address",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 340
+     }
+    ]
+   },
+   "se": {
+    "background": "#F5F5EF",
+    "pictures": [
+     {
+      "z": 1,
+      "name": "window_<who>_toeTaps_right_8",
+      "x": 110.2,
+      "y": -23.99,
+      "w": 152.98,
+      "h": 238.23
+     },
+     {
+      "z": 1,
+      "name": "prop_stand_<helper>",
+      "x": 208.85,
+      "y": 29.73,
+      "w": 52.16,
+      "h": 176.34,
+      "note": "x, y, w, h are for yue; every helper has its own trim offset in the index: x = figureX + 316*s + trim_x*s/.745, y = figureY + trim_y*s/.745"
+     },
+     {
+      "z": 4,
+      "x": 28.5,
+      "y": 39,
+      "w": 26,
+      "h": 26,
+      "name": "icon_back",
+      "colour": "#1D3F72"
+     }
+    ],
+    "boxes": [
+     {
+      "z": 0,
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 221,
+      "fill": null,
+      "radius": 0.0,
+      "border": {
+       "bottom": {
+        "width": 7,
+        "colour": "#1D3F72"
+       }
+      },
+      "clips": true
+     },
+     {
+      "z": 2,
+      "x": 16,
+      "y": 26,
+      "w": 105,
+      "h": 52,
+      "fill": "#FFFEFA",
+      "radius": 18.0,
+      "border": {
+       "width": 2.5,
+       "colour": "#1D3F72"
+      },
+      "button": "返回",
+      "style": "own"
+     },
+     {
+      "z": 8,
+      "x": 221,
+      "y": 280.5,
+      "w": 134,
+      "h": 64,
+      "fill": "#1D3F72",
+      "radius": 20.0,
+      "button": "会做",
+      "style": "own"
+     },
+     {
+      "z": 10,
+      "x": 20,
+      "y": 358.5,
+      "w": 335,
+      "h": 2,
+      "fill": "#C6D3D6",
+      "radius": 0.0
+     },
+     {
+      "z": 13,
+      "x": 221,
+      "y": 374.5,
+      "w": 134,
+      "h": 64,
+      "fill": "#FFFEFA",
+      "radius": 20.0,
+      "border": {
+       "width": 3,
+       "colour": "#1D3F72"
+      },
+      "button": "先不做",
+      "style": "own"
+     }
+    ],
+    "texts": [
+     {
+      "z": 3,
+      "text": "返回",
+      "font": "PingFang SC",
+      "size": 22,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 56.5,
+      "y": 36.5,
+      "w": 44.0,
+      "h": 31.0,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 16,
+       "y": 26,
+       "w": 105,
+       "h": 52
+      },
+      "lines": [
+       {
+        "text": "返回",
+        "x": 56.5,
+        "y": 36.5,
+        "w": 44,
+        "h": 31,
+        "baseline": 60
+       }
+      ],
+      "inButton": "返回"
+     },
+     {
+      "z": 5,
+      "text": "要人陪的动作",
+      "font": "PingFang SC",
+      "size": 30,
+      "weight": 600,
+      "colour": "#17243A",
+      "x": 97.5,
+      "y": 226.5,
+      "w": 180.0,
+      "h": 42.0,
+      "lineHeight": "37.5",
+      "align": "center",
+      "box": {
+       "x": 20,
+       "y": 229,
+       "w": 335,
+       "h": 37.5
+      },
+      "lines": [
+       {
+        "text": "要人陪的动作",
+        "x": 97.5,
+        "y": 226.5,
+        "w": 180,
+        "h": 42,
+        "baseline": 258.5
+       }
+      ]
+     },
+     {
+      "z": 6,
+      "text": "脚尖点地",
+      "font": "PingFang SC",
+      "size": 28,
+      "weight": 600,
+      "colour": "#17243A",
+      "x": 20,
+      "y": 278.83,
+      "w": 112,
+      "h": 39.0,
+      "lineHeight": "35",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 280.83,
+       "w": 112,
+       "h": 35
+      },
+      "lines": [
+       {
+        "text": "脚尖点地",
+        "x": 20,
+        "y": 278.83,
+        "w": 112,
+        "h": 39,
+        "baseline": 308.33
+       }
+      ]
+     },
+     {
+      "z": 7,
+      "text": "家人陪过了",
+      "font": "PingFang SC",
+      "size": 21,
+      "weight": 400,
+      "colour": "#17243A",
+      "x": 20,
+      "y": 314.83,
+      "w": 105,
+      "h": 29.5,
+      "lineHeight": "28.35",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 315.83,
+       "w": 112,
+       "h": 28.34
+      },
+      "lines": [
+       {
+        "text": "家人陪过了",
+        "x": 20,
+        "y": 314.83,
+        "w": 105,
+        "h": 29.5,
+        "baseline": 337.08
+       }
+      ]
+     },
+     {
+      "z": 9,
+      "text": "会做",
+      "font": "PingFang SC",
+      "size": 25,
+      "weight": 600,
+      "colour": "#FFFFFF",
+      "x": 263,
+      "y": 295,
+      "w": 50,
+      "h": 35,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 221,
+       "y": 280.5,
+       "w": 134,
+       "h": 64
+      },
+      "lines": [
+       {
+        "text": "会做",
+        "x": 263,
+        "y": 295,
+        "w": 50,
+        "h": 35,
+        "baseline": 321.5
+       }
+      ],
+      "inButton": "会做"
+     },
+     {
+      "z": 11,
+      "text": "扶桌侧步",
+      "font": "PingFang SC",
+      "size": 28,
+      "weight": 600,
+      "colour": "#17243A",
+      "x": 20,
+      "y": 372.83,
+      "w": 112,
+      "h": 39.0,
+      "lineHeight": "35",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 374.83,
+       "w": 147,
+       "h": 35
+      },
+      "lines": [
+       {
+        "text": "扶桌侧步",
+        "x": 20,
+        "y": 372.83,
+        "w": 112,
+        "h": 39,
+        "baseline": 402.33
+       }
+      ]
+     },
+     {
+      "z": 12,
+      "text": "先练稳上面这个",
+      "font": "PingFang SC",
+      "size": 21,
+      "weight": 400,
+      "colour": "#17243A",
+      "x": 20,
+      "y": 408.83,
+      "w": 147,
+      "h": 29.5,
+      "lineHeight": "28.35",
+      "align": "start",
+      "box": {
+       "x": 20,
+       "y": 409.83,
+       "w": 147,
+       "h": 28.34
+      },
+      "lines": [
+       {
+        "text": "先练稳上面这个",
+        "x": 20,
+        "y": 408.83,
+        "w": 147,
+        "h": 29.5,
+        "baseline": 431.08
+       }
+      ]
+     },
+     {
+      "z": 14,
+      "text": "先不做",
+      "font": "PingFang SC",
+      "size": 25,
+      "weight": 600,
+      "colour": "#1D3F72",
+      "x": 250.5,
+      "y": 389,
+      "w": 75.0,
+      "h": 35,
+      "lineHeight": "normal",
+      "align": "start",
+      "box": {
+       "x": 221,
+       "y": 374.5,
+       "w": 134,
+       "h": 64
+      },
+      "lines": [
+       {
+        "text": "先不做",
+        "x": 250.5,
+        "y": 389,
+        "w": 75,
+        "h": 35,
+        "baseline": 415.5
+       }
+      ],
+      "inButton": "先不做"
+     }
+    ],
+    "scenery": [
+     {
+      "z": 1,
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 214,
+      "what": "room",
+      "room": {
+       "s": 0.29,
+       "x0": -380,
+       "yF": 194,
+       "W": 375,
+       "H": 214
+      }
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pause_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 139
+     },
+     {
+      "picture": "room_pause_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 214
+     }
+    ]
+   }
+  }
+ }
+}

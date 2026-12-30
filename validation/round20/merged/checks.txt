@@ -1,0 +1,35 @@
+Test Suite 'All tests' started at 2026-12-29 18:46:36.429.
+	 Executed 86 tests, with 0 failures (0 unexpected) in 1.931 (1.968) seconds
+Test Suite 'All tests' passed at 2026-12-29 18:46:38.397.
+	 Executed 86 tests, with 0 failures (0 unexpected) in 1.931 (1.969) seconds
+** TEST SUCCEEDED **
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project design/ParentStrength.xcodeproj -scheme ParentStrength -configuration Release -destination generic/platform=iOS -derivedDataPath /Users/coulsonz/cz-parent-strength-gpt/parent_strength/DerivedData/design -archivePath /Users/coulsonz/cz-parent-strength-gpt/parent_strength/build/Round20-unsigned.xcarchive CURRENT_PROJECT_VERSION=1 CODE_SIGNING_ALLOWED=NO archive
+** ARCHIVE SUCCEEDED **
+    "Name" : "07_wall_hinge_effort",
+    "Name" : "07_wall_hinge_start",
+    "Name" : "08_free_hinge_effort",
+    "Name" : "08_free_hinge_start",
+    "Name" : "term_00",
+    "Name" : "term_01",
+    "Name" : "term_02",
+    "Name" : "term_03",
+    "Name" : "term_04",
+    "Name" : "term_05",
+    "Name" : "term_06",
+    "Name" : "term_07",
+    "Name" : "term_08",
+    "Name" : "term_09",
+    "Name" : "term_10",
+    "Name" : "term_11",
+    "Name" : "term_12",
+    "Name" : "term_13",
+    "Name" : "term_14",
+    "Name" : "term_15",
+    "Name" : "term_16",
+    "Name" : "term_17",
+    "Name" : "term_18",
+    "Name" : "term_19",
+    "Name" : "term_20",
+    "Name" : "term_21",
+    "Name" : "term_22",
+    "Name" : "term_23",

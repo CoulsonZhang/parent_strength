@@ -1,14 +1,17 @@
 import Foundation
 import SwiftData
 
-/// Whose phone this is. One row per installation, written once at setup. No row means setup is still pending.
+/// Whose phone this is. One row per installation. No row means setup is still pending.
+/// The role can be changed later; the person who trains here cannot be swapped for someone else.
 @Model
 final class DeviceIdentity {
     /// Decides which screen opens first. Either role may train, and either may look at the family.
     enum Role: String, Codable { case elder, family }
 
     private(set) var installationID = UUID()
-    private var roleKey = Role.elder.rawValue
+    // The engineering store had only elderID. Empty roleKey identifies those rows.
+    private var elderID: UUID?
+    private var roleKey = ""
     /// The one person who trains on this phone. Nil only for a family member who just looks.
     private(set) var profileID: UUID?
     var role: Role { Role(rawValue: roleKey) ?? .elder }
@@ -43,6 +46,11 @@ final class DeviceIdentity {
         guard devices.count <= 1 else { throw FamilyError.invalidIdentity }
         let people = try context.fetch(FetchDescriptor<Person>())
         if let device = devices.first {
+            if device.roleKey.isEmpty {
+                device.profileID = device.elderID
+                device.roleKey = (device.elderID == nil ? Role.family : .elder).rawValue
+                do { try context.save() } catch { context.rollback(); throw error }
+            }
             guard let id = device.profileID else {
                 guard device.role == .family else { throw FamilyError.invalidIdentity }
                 return .phone(.family, nil)
@@ -82,6 +90,21 @@ final class DeviceIdentity {
         devices[0].profileID = adopt(person, in: context)
         do { try context.save() } catch { context.rollback(); throw error }
         return .phone(devices[0].role, person)
+    }
+
+    /// A wrong tap at setup is corrected here. Records and sharing choices stay exactly as they were.
+    @discardableResult @MainActor
+    static func change(to role: Role, adding person: Person? = nil, in context: ModelContext) throws -> Destination {
+        let devices = try context.fetch(FetchDescriptor<DeviceIdentity>())
+        guard devices.count == 1 else { throw FamilyError.invalidIdentity }
+        let device = devices[0]
+        if device.profileID == nil, role == .elder {
+            guard let person else { throw FamilyError.invalidIdentity }
+            device.profileID = adopt(person, in: context)
+        } else if person != nil { throw FamilyError.invalidIdentity }
+        device.roleKey = role.rawValue
+        do { try context.save() } catch { context.rollback(); throw error }
+        return try resolve(in: context)
     }
 
     @MainActor

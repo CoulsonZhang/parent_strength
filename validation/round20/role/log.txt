@@ -1,0 +1,2 @@
+ROLE wrong tap fixed, relaunch opens home
+ROLE elder -> family -> elder, still the same person

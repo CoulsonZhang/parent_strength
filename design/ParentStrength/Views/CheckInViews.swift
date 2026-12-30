@@ -9,150 +9,105 @@ struct CheckInView: View {
     @State private var step = 1
     @State private var difficulty: CheckIn.Difficulty?
     @State private var discomforts: Set<CheckIn.Discomfort> = []
-    @State private var completion: CheckIn.Completion
-    @State private var remindToChoose = false
+    @State private var completion: CheckIn.Completion?
     @State private var showDizzyAdvice = false
+    @State private var showEmergency = false
     @State private var saveFailed = false
 
-    init(session: WorkoutSession, suggested: CheckIn.Completion, done: @escaping () -> Void) {
+    init(session: WorkoutSession, done: @escaping () -> Void) {
         self.session = session
         self.done = done
-        _completion = State(initialValue: suggested)
+        #if DEBUG
+        if Demo.name == "symptoms" || Demo.name == "where" {
+            _step = State(initialValue:2)
+            _locations = State(initialValue:Demo.name == "where")
+            _difficulty = State(initialValue:.moderate)
+        }
+        if Demo.reference {
+            if Demo.name == "checkin" { _difficulty = State(initialValue:.moderate) }
+            if Demo.name == "where" { _discomforts = State(initialValue:[.knee]) }
+            if Demo.name == "amount" { _completion = State(initialValue:.full) }
+        }
+        if Demo.name == "amount" {
+            _step = State(initialValue: 3)
+            _difficulty = State(initialValue: .moderate)
+            _discomforts = State(initialValue: [.none])
+        }
+        #endif
     }
 
     var body: some View {
         Group {
-            if showDizzyAdvice {
-                MessagePage(title: "\u{5148}\u{5750}\u{4e0b}\u{6b47}\u{7740}\u{ff0c}\u{522b}\u{6025}\u{7740}\u{8d70}\u{52a8}", text: "\u{4e00}\u{76f4}\u{6655}\u{5c31}\u{544a}\u{8bc9}\u{5bb6}\u{4eba}\u{ff0c}\u{53bb}\u{770b}\u{533b}\u{751f}\u{3002}") {
-                    Button("\u{77e5}\u{9053}\u{4e86}") { showDizzyAdvice = false; step = 3 }.buttonStyle(.main(.enamel))
+            if showEmergency {
+                StopAndRestView(duringWorkout: true, doneTitle: "知道了") { showEmergency = false; step = 3 }
+            } else if showDizzyAdvice {
+                MessagePage(title: "先坐下歇着，别急着走动", text: "一直晕就告诉家人，去看医生。") {
+                    Button("知道了") { showDizzyAdvice = false; step = 3 }.buttonStyle(.main(.enamel))
                 }
             } else {
                 question
             }
         }
-        .id(showDizzyAdvice ? 0 : step)
         .modifier(TapGuard())
-        .id(showDizzyAdvice ? 0 : step)
+        .id(showEmergency ? -1 : showDizzyAdvice ? 0 : step)
     }
 
+    @State private var locations = false
     private var question: some View {
-        Page(back: step > 1 ? { step -= 1; remindToChoose = false } : nil) { _ in
-            VStack(spacing: 16) {
-                switch step {
-                case 1:
-                    Heading("\u{4eca}\u{5929}\u{7ec3}\u{5f97}\u{7d2f}\u{4e0d}\u{7d2f}\u{ff1f}")
-                    choice("\u{8f7b}\u{677e}", difficulty == .easy) { difficulty = .easy }
-                    choice("\u{9002}\u{4e2d}", difficulty == .moderate) { difficulty = .moderate }
-                    choice("\u{504f}\u{96be}", difficulty == .challenging) { difficulty = .challenging }
-                    choice("\u{592a}\u{96be}", difficulty == .tooHard) { difficulty = .tooHard }
-                case 2:
-                    Heading("\u{6709}\u{6ca1}\u{6709}\u{54ea}\u{91cc}\u{4e0d}\u{8212}\u{670d}\u{ff1f}")
-                    symptom("\u{6ca1}\u{6709}", .none)
-                    HStack(spacing: 16) { symptom("\u{819d}\u{76d6}", .knee); symptom("\u{8170}", .lowerBack) }
-                    HStack(spacing: 16) { symptom("\u{80a9}\u{8180}", .shoulder); symptom("\u{5934}\u{6655}", .dizziness) }
-                    symptom("\u{5176}\u{4ed6}\u{5730}\u{65b9}", .other)
-                default:
-                    Heading("\u{4eca}\u{5929}\u{505a}\u{4e86}\u{591a}\u{5c11}\u{ff1f}")
-                    choice("\u{5168}\u{90e8}\u{505a}\u{5b8c}", completion == .full) { completion = .full }
-                    choice("\u{505a}\u{4e86}\u{5927}\u{534a}", completion == .partial) { completion = .partial }
-                    choice("\u{505a}\u{4e86}\u{4e00}\u{70b9}", completion == .stopped) { completion = .stopped }
-                }
-            }
-            .padding(.top, 4)
-        } footer: {
-            if remindToChoose { Text("\u{8bf7}\u{5148}\u{9009}\u{4e00}\u{4e2a}").type(24, .semibold).foregroundStyle(Color.warning) }
-            if saveFailed { Text("\u{8fd8}\u{6ca1}\u{8bb0}\u{597d}\u{ff0c}\u{8bf7}\u{518d}\u{70b9}\u{4e00}\u{6b21}").type(24, .semibold).foregroundStyle(Color.warning) }
-            Button(saveFailed ? "\u{518d}\u{8bd5}\u{4e00}\u{6b21}" : step == 3 ? "\u{5b8c}\u{6210}" : "\u{4e0b}\u{4e00}\u{6b65}", action: next)
-                .buttonStyle(BigButton(kind: answered ? .filled(.enamel) : .inactive))
-        }
+        let effort: [String:CheckIn.Difficulty] = ["轻松":.easy,"正好":.moderate,"有点难":.challenging,"太难了":.tooHard]
+        let whereMap: [String:CheckIn.Discomfort] = ["膝盖":.knee,"腰":.lowerBack,"肩膀":.shoulder,"头晕":.dizziness,"胸口痛\n喘不上气":.chest,"其他地方":.other]
+        let amount: [String:CheckIn.Completion] = ["全都做了":.full,"做了大半":.partial,"做了一点":.stopped]
+        let id = step == 1 ? 40 : step == 3 ? 43 : locations ? 42 : 41
+        let chosen = Set(effort.filter { $0.value == difficulty }.keys)
+            .union(whereMap.filter { discomforts.contains($0.value) }.keys)
+            .union(amount.filter { $0.value == completion }.keys)
+        return WindowPage(id:id,selected:chosen,disabled:answered ? [] : ["下一步","好了"]) { key in
+            if let answer = effort[key] { difficulty = answer }
+            else if let answer = amount[key] { completion = answer }
+            else if let answer = whereMap[key] { discomforts = Self.toggled(answer,in:discomforts) }
+            else if key == "有" { discomforts.remove(.none); locations = true }
+            else if key == "没有" { locations = false; discomforts = [.none]; next() }
+            else if key == "返回" {
+                if step == 2 && locations { locations = false } else { step -= 1 }
+            } else { next() }
+        }.id(id).modifier(TapGuard())
+        .alert("还没记好，请再点一次",isPresented:$saveFailed) { Button("好的") {} }
     }
 
     private var answered: Bool {
         switch step {
         case 1: difficulty != nil
         case 2: !discomforts.isEmpty
-        default: true
+        default: completion != nil
         }
     }
 
     private func next() {
-        guard answered else { remindToChoose = true; return }
-        remindToChoose = false
+        guard answered else { return }
         switch step {
         case 1: step = 2
         case 2:
             // Saved here too, so walking away before question 3 keeps the symptoms.
             guard save() else { return }
-            if discomforts.contains(.dizziness) { showDizzyAdvice = true } else { step = 3 }
+            if discomforts.contains(.chest) { showEmergency = true }
+            else if discomforts.contains(.dizziness) { showDizzyAdvice = true } else { step = 3 }
         default: if save() { done() }
         }
     }
 
     private func save() -> Bool {
         guard let difficulty else { return false }
-        if let checkIn = session.checkIn {
-            checkIn.difficulty = difficulty
-            checkIn.discomforts = discomforts
-            checkIn.completion = completion
-            checkIn.recordedAt = .now
-        } else {
-            session.checkIn = CheckIn(difficulty: difficulty, discomforts: discomforts, completion: completion)
-        }
+        session.recordFeedback(difficulty, discomforts, completion: step == 3 ? completion : nil)
         do { try context.save(); saveFailed = false } catch { saveFailed = true }
         return !saveFailed
     }
 
-    private func symptom(_ title: String, _ value: CheckIn.Discomfort) -> some View {
-        choice(title, discomforts.contains(value)) {
-            discomforts = Self.toggled(value, in: discomforts)
-        }
-    }
-
-    /// "\u{6ca1}\u{6709}" and the symptoms exclude each other.
+    /// "没有" and the symptoms exclude each other.
     static func toggled(_ value: CheckIn.Discomfort, in chosen: Set<CheckIn.Discomfort>) -> Set<CheckIn.Discomfort> {
         if value == .none { return chosen == [.none] ? [] : [.none] }
         return chosen.subtracting([.none]).symmetricDifference([value])
     }
 
-    private func choice(_ title: String, _ selected: Bool, action: @escaping () -> Void) -> some View {
-        Button {
-            action()
-            remindToChoose = false
-        } label: {
-            HStack(spacing: 8) {
-                if selected { Image(systemName: "checkmark").font(.system(size: 24, weight: .heavy)) }
-                Text(title)
-            }
-        }
-        .buttonStyle(BigButton(kind: selected ? .selected : .outline, height: 64, size: 28))
-        .accessibilityLabel(title)
-        .accessibilityValue(selected ? "\u{5df2}\u{9009}\u{4e2d}" : "")
-    }
-}
-
-private struct CompletionMark: View {
-    let ink: Color
-    let completed: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var drawn = false
-
-    var body: some View {
-        Circle()
-            .fill(ink)
-            .overlay {
-                Path { pen in
-                    pen.move(to: CGPoint(x: 25, y: 49))
-                    pen.addQuadCurve(to: CGPoint(x: 41, y: 65), control: CGPoint(x: 34, y: 56))
-                    pen.addQuadCurve(to: CGPoint(x: 72, y: 29), control: CGPoint(x: 55, y: 44))
-                }
-                .trim(from: 0, to: drawn || reduceMotion || !completed ? 1 : 0)
-                .stroke(.white, style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.32).delay(0.1), value: drawn)
-            }
-            .frame(width: 96, height: 96)
-            .accessibilityHidden(true)
-            .onAppear { drawn = true }
-    }
 }
 
 struct CompletionView: View {
@@ -160,26 +115,23 @@ struct CompletionView: View {
     let done: () -> Void
 
     var body: some View {
-        let symptoms = session.checkIn?.discomforts.subtracting([.none, .dizziness]) ?? []
-        Page { _ in
-            VStack(spacing: 20) {
-                CompletionMark(ink: .enamel, completed: session.endReason == .completed)
-                Text(Self.title(session)).type(34, .bold).accessibilityAddTraits(.isHeader)
-                if let person = session.person {
-                    Text("这个月练了 \(TrainingLog(person).count(in: .month, of: session.startedAt)) 次").type(28, .semibold)
-                }
-                if !symptoms.isEmpty { Note("下次动作放轻一点。还疼就先别练，问问医生。").multilineTextAlignment(.leading) }
-            }
-            .multilineTextAlignment(.center)
-            .padding(.top, 48)
-        } footer: {
-            Button("好的", action: done).buttonStyle(.main(.enamel))
-        }
+        let date = session.endedAt ?? session.startedAt
+        let n = max(1,session.person.map { TrainingLog($0).count(in:.month,of:date) } ?? 1)
+        let month = Calendar.current.component(.month,from:date)
+        let name = ["一","二","三","四","五","六","七","八","九","十","十一","十二"][month-1]
+        let symptoms = session.checkIn?.discomforts.subtracting([.none,.chest,.dizziness]) ?? []
+        WindowPage(id:Self.earnedSeal(session) ? 44 : 45,date:date,
+                   words:[1:symptoms.isEmpty ? "\(name)月，第 \(n) 座山" : "这两天放轻一点，还疼就多歇一天。"]) { _ in done() }
+    }
+
+    static func earnedSeal(_ session: WorkoutSession) -> Bool {
+        session.endReason == .completed && !session.mostlySkipped && session.checkIn?.completion == .full &&
+            session.checkIn?.discomforts.subtracting([.none]).isEmpty == true
     }
 
     /// "练完了" only when most of it was really done, by the record and by their own answer.
     static func title(_ session: WorkoutSession) -> String {
-        let finished = session.endReason == .completed && !session.mostlySkipped && session.checkIn?.completion != .stopped
+        let finished = session.endReason == .completed && !session.mostlySkipped && session.checkIn?.completion == .full
         return (session.person?.addressPrefix ?? "") + (finished ? "今天练完了！" : "今天辛苦了！")
     }
 }

@@ -1,7 +1,7 @@
 # 硬朗 · TestFlight
 
 Run from the repository root on macOS with full Xcode. These commands target
-the engineering project only. The design prototype shares its bundle ID.
+the Round 20 app under design/. TestFlight is on hold until owner approval.
 
 ## Local archive
 
@@ -59,9 +59,9 @@ xcodebuild -exportArchive -allowProvisioningUpdates \
 The signed script runs this archive command with the selected team and build.
 
 ```sh
-xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength \
+xcodebuild -project design/ParentStrength.xcodeproj -scheme ParentStrength \
   -configuration Release -destination 'generic/platform=iOS' \
-  -derivedDataPath "$PWD/DerivedData/engineering" \
+  -derivedDataPath "$PWD/DerivedData/design" \
   -archivePath "$PWD/build/ParentStrength-signed.xcarchive" \
   -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM_ID" \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" archive

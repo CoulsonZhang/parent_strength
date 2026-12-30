@@ -32,7 +32,7 @@ extension Person {
 }
 
 struct CharacterPickView: View {
-    /// Nothing is preselected the first time.
+    /// The third companion sits in the room until another is selected.
     @State var selected: Companion?
     var firstTime = false
     var back: (() -> Void)?
@@ -40,52 +40,14 @@ struct CharacterPickView: View {
     @State private var saveFailed = false
 
     var body: some View {
-        Page(background: .porcelain, back: back) { height in
-            VStack(alignment: .leading, spacing: 0) {
-                Text(firstTime ? "选一个您喜欢的" : "换一个人物").type(36, .semibold).accessibilityAddTraits(.isHeader)
-                if firstTime { Text("以后在“设置”里可以换").type(22, cap: 32).padding(.top, 2) }
-                let tile = min(128, max(92, (height - 100) / 4 - 14))
-                LazyVGrid(columns: [GridItem(spacing: 14), GridItem()], spacing: 14) {
-                    ForEach(Companion.allCases, id: \.self) { portrait($0, height: tile) }
-                }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 12)
-            }
-            .foregroundStyle(Color.enamelInk)
-        } footer: {
-            if saveFailed { Text("没能保存，请再点一次").type(22, .semibold, cap: 30).foregroundStyle(Color.warning) }
-            Button(selected == nil ? "先选一位" : "就选这位", action: choose).buttonStyle(.enamel(height: 82)).disabled(selected == nil)
-        }
+        let current = selected ?? .min
+        WindowPage(id:4,who:current.rawValue,selected:[current.rawValue]) { key in
+            if let option = Companion(rawValue:key) { selected = option }
+            else if key == "返回" { back?() }
+            else { do { try save(current) } catch { saveFailed = true } }
+        }.alert("没能保存，请再点一次",isPresented:$saveFailed) { Button("好的") {} }
     }
 
-    private func portrait(_ companion: Companion, height: CGFloat) -> some View {
-        let on = selected == companion
-        let shape = RoundedRectangle(cornerRadius: 22)
-        return Button { selected = companion } label: {
-            Color.clear.frame(height: height)
-                .overlay(alignment: .top) {
-                    Image(on ? companion.selectedPortrait : companion.portrait).resizable().scaledToFill()
-                }
-                .clipShape(shape)
-                .overlay { shape.strokeBorder(Color.hairline, lineWidth: on ? 0 : 1.5) }
-                .overlay { if on { shape.inset(by: -3).stroke(Color.enamel, lineWidth: 6) } }
-                .overlay(alignment: .topTrailing) {
-                    if on {
-                        Image(systemName: "checkmark").font(.system(size: 19, weight: .bold)).foregroundStyle(.white)
-                            .frame(width: 38, height: 38).background(Color.enamel, in: Circle()).padding(8)
-                    }
-                }
-                .contentShape(shape)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(companion.look)
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-
-    private func choose() {
-        guard let selected else { return }
-        do { try save(selected) } catch { saveFailed = true }
-    }
 }
 
 extension Person {

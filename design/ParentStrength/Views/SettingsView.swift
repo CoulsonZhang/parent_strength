@@ -3,6 +3,9 @@ import SwiftUI
 
 struct SettingsView: View {
     let person: Person
+    let role: DeviceIdentity.Role
+    /// Only once somebody is really connected, so it never leads to an unfinished feature.
+    let showsSharing: Bool
     /// How many people may look.
     let watching: Int
     let back: () -> Void
@@ -10,74 +13,81 @@ struct SettingsView: View {
     let editAddress: () -> Void
     let openSharing: () -> Void
     let editAge: () -> Void
-    @Environment(\.modelContext) private var context
-    @State private var saveFailed = false
+    let editRole: () -> Void
+
+    @AppStorage("silentCoach") private var silent = false
+    @AppStorage("reminderHour") private var hour = 0
+    @StateObject private var speech = WorkoutSpeech()
+    @State private var panel = 60
+    @State private var gate = CompanionGate()
+    private var defaults: UserDefaults {
+        #if DEBUG
+        if Demo.isActive { return Demo.defaults }
+        #endif
+        return .standard
+    }
 
     var body: some View {
-        Page(background: .porcelain, back: back) { _ in
-            VStack(alignment: .leading, spacing: 14) {
-                Text("设置").type(38, .semibold).accessibilityAddTraits(.isHeader)
-                VStack(spacing: 0) {
-                    row("您的人物", person.companion.look, action: pickCompanion) {
-                        Image(person.companion.selectedPortrait).resizable().scaledToFill()
+        Group {
+            switch panel {
+            case 46: ReminderPage { panel = 60 }
+            case 2:
+                WindowPage(id:2) { key in
+                    if key == "返回" { panel = 60 }
+                    else if key.hasPrefix("不用") { silent = true; panel = 60 }
+                    else { silent = false; speech.speak(.line("听得见我说话吗？",.normal)) }
+                }.onDisappear { speech.silence() }
+            case 83:
+                WindowPage(id:83,who:person.companion.rawValue,
+                           words:[6:gate.steps == nil ? "先练稳上面这个" : "家人陪过了",7:gate.steps == nil ? "先不做" : "会做"],
+                           disabled:gate.steps == nil ? ["先不做"] : []) { key in
+                    if key != "返回" {
+                        gate.revoke(key == "会做" ? .toeTaps : .sideSteps)
+                        gate.save(person,defaults:defaults)
                     }
-                    line
-                    row("怎么叫您", person.addressForm.isEmpty ? "只说“您”" : person.addressForm, action: editAddress) { icon("speaker.wave.2") }
-                    line
-                    row("动作图", person.showExerciseImages ? "现在显示" : "现在不显示", chevron: false, action: toggleImages) { icon("photo") }
-                    line
-                    row("谁能看我练没练", watching == 0 ? "没有人在看" : "\(watching) 位家里人能看", action: openSharing) { icon("person.2") }
-                    line
-                    row("年龄", age, action: editAge) { icon("person.text.rectangle") }
+                    panel = 60
                 }
-                .background(Color.paper, in: RoundedRectangle(cornerRadius: 26))
-                .clipShape(RoundedRectangle(cornerRadius: 26))
-                .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(Color.enamel, lineWidth: 3) }
-                if saveFailed { Text("没能保存，请再点一次").type(22, .semibold, cap: 30).foregroundStyle(Color.warning) }
+            default:
+                SettingsPage(who: person.companion.rawValue, rows: [
+                    .init(title: "陪您练的人", value: String(person.companion.look.split(separator: "，")[0]), action: pickCompanion),
+                    .init(title: "声音", value: silent ? "不用声音" : "听一听，调大小") { panel = 2 },
+                    .init(title: "提醒", value: hour == 0 ? "不用提醒" : hour < 12 ? "周二、周五 \(hour) 点" : "周二、周五下午 \(hour - 12) 点") { panel = 46 },
+                    .init(title: "怎么叫您", value: person.addressForm.isEmpty ? "只说“您”" : person.addressForm, action: editAddress),
+                    .init(title: "这部手机给谁用", value: role == .elder ? "长辈自己练" : "我是家人", action: editRole)
+                ], extra: extra, back: back)
             }
-            .foregroundStyle(Color.enamelInk)
-        } footer: { EmptyView() }
-    }
-
-    private var age: String {
-        switch person.screening {
-        case nil: "还没回答"
-        case .under69: "还没满 69 岁"
-        case .needsDoctor, .doctorConfirmed: "已满 69 岁"
+        }.id(panel).modifier(TapGuard()).onAppear { gate = .read(person,defaults:defaults)
+            #if DEBUG
+            if Demo.name == "support" && !Demo.touring { panel = 83 }
+            #endif
         }
     }
 
-    private var line: some View { Rectangle().fill(Color.hairline).frame(height: 2) }
-
-    private func icon(_ name: String) -> some View {
-        Color.sky.overlay { Image(systemName: name).font(.system(size: 25, weight: .semibold)).foregroundStyle(Color.enamel) }
+    /// Rows that appear only when they lead somewhere.
+    private var extra: [SettingsPage.Row] {
+        var rows: [SettingsPage.Row] = []
+        if gate.taps != nil { rows.append(.init(title: "要人陪的动作", value: gate.steps == nil ? "1 个" : "2 个") { panel = 83 }) }
+        if showsSharing { rows.append(.init(title: "谁能看我练没练", value: watching == 0 ? "没有人" : "\(watching) 位", action: openSharing)) }
+        if MVP.healthScreening { rows.append(.init(title: "年龄", value: "", action: editAge)) }
+        return rows
     }
+}
 
-    private func row(_ title: String, _ value: String, chevron: Bool = true, action: @escaping () -> Void,
-                     @ViewBuilder art: () -> some View) -> some View {
-        Button(action: action) {
-            HStack(spacing: 15) {
-                art().frame(width: 62, height: 62).clipShape(RoundedRectangle(cornerRadius: 18)).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).type(25, .semibold, cap: 36)
-                    Text(value).type(21, cap: 30).foregroundStyle(Color.enamelSoft)
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                if chevron { Image(systemName: "chevron.right").font(.system(size: 20, weight: .bold)).foregroundStyle(Color.enamel) }
-            }
-            .padding(.horizontal, 14).padding(.vertical, 10)
-            .frame(minHeight: 88)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func toggleImages() {
-        person.showExerciseImages.toggle()
-        do { try context.save(); saveFailed = false } catch {
-            person.showExerciseImages.toggle()
-            saveFailed = true
+struct ReminderPage: View {
+    let done: () -> Void
+    @State private var answer: String? = {
+        #if DEBUG
+        if Demo.reference { return "上午 9 点" }
+        #endif
+        return nil
+    }()
+    @AppStorage("reminderHour") private var hour = 0
+    var body: some View {
+        WindowPage(id:46,selected:answer.map { [$0] } ?? [],disabled:answer == nil ? ["就这样"] : []) { key in
+            guard key == "就这样", let answer else { self.answer = key; return }
+            hour = answer == "不用提醒" ? 0 : answer.hasPrefix("上午") ? 9 : 15
+            if hour == 0 { Reminders.disable() } else { Task { await Reminders.enable(hour:hour) } }
+            done()
         }
     }
 }
@@ -96,66 +106,53 @@ struct AddressView: View {
         _custom = State(initialValue: address)
     }
 
+    @State private var writing = false
     var body: some View {
-        Page(background: .porcelain, back: back) { _ in
-            VStack(alignment: .leading, spacing: 16) {
-                Text("怎么叫您").type(38, .semibold).accessibilityAddTraits(.isHeader)
-                AddressPicker(name: "", choice: $choice, custom: $custom, large: true)
-                if saveFailed { Text("没能保存，请再点一次").type(22, .semibold, cap: 30).foregroundStyle(Color.warning) }
+        let text = choice.address(custom:custom)
+        WindowPage(id:61,words:[3:text.isEmpty ? "自己写" : text],selected:[choice == .you ? "只说“您”" : "自己写"],
+                   disabled:choice == .custom && text.isEmpty ? ["就这样叫"] : []) { key in
+            switch key {
+            case "返回":back()
+            case "只说“您”":choice = .you
+            case "自己写":writing = true
+            default:do { try save(text) } catch { saveFailed = true }
             }
-            .foregroundStyle(Color.enamelInk)
-        } footer: {
-            Button("就这样叫") {
-                do { try save(choice.address(custom: custom)) } catch { saveFailed = true }
-            }
-            .buttonStyle(.enamel())
-            .disabled(choice == .custom && custom.trimmingCharacters(in: .whitespaces).isEmpty)
-        }
+        }.alert("怎么叫您",isPresented:$writing) {
+            TextField("最多六个字",text:$custom)
+            Button("取消",role:.cancel) {}
+            Button("好的") { choice = .custom }
+        }.alert("没能保存，请再点一次",isPresented:$saveFailed) { Button("好的") {} }
     }
+
 }
 
 /// Who may see this person's days. Each member is agreed to one by one, and can be turned off any time.
 struct SharingView: View {
     let person: Person
     let members: [FamilyMember]
+    let date: Date
     let back: () -> Void
-    @State private var granted: Set<UUID> = []
+    @State private var granted: Set<UUID>
 
-    var body: some View {
-        Page(background: .porcelain, back: back) { _ in
-            VStack(alignment: .leading, spacing: 16) {
-                Text(members.isEmpty ? "现在没有人在看" : "谁能看我练没练").type(36, .semibold)
-                    .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                if !members.isEmpty {
-                    Text("打开以后，TA能知道您\(ShareConsent.summary)。").type(24, cap: 36).fixedSize(horizontal: false, vertical: true)
-                    VStack(spacing: 0) {
-                        ForEach(Array(members.enumerated()), id: \.element.id) { index, member in
-                            if index > 0 { Rectangle().fill(Color.hairline).frame(height: 2) }
-                            row(member)
-                        }
-                    }
-                    .background(Color.paper, in: RoundedRectangle(cornerRadius: 26))
-                    .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(Color.enamel, lineWidth: 3) }
-                }
-                Label("哪里不舒服、累不累，谁也看不到，只留在这部手机上。", systemImage: "lock").type(24, cap: 36)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .foregroundStyle(Color.enamelInk)
-        } footer: { EmptyView() }
-            .onAppear(perform: reload)
+    init(person: Person, members: [FamilyMember], date: Date = .now, back: @escaping () -> Void) {
+        self.person = person
+        self.members = members
+        #if DEBUG
+        self.date = Demo.reference ? Demo.referenceDay : date
+        #else
+        self.date = date
+        #endif
+        self.back = back
+        // Read before the first frame, so a curtain only moves when somebody moves it.
+        _granted = State(initialValue: person.profileID.map { ConsentLog().granted($0) } ?? [])
     }
 
-    private func row(_ member: FamilyMember) -> some View {
-        let on = granted.contains(member.id)
-        return Toggle(isOn: Binding(get: { on }, set: { set(member, $0) })) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(member.label).type(27, .semibold, cap: 38)
-                Text(on ? "能看" : "看不到").type(21, cap: 30).foregroundStyle(Color.enamelSoft)
-            }
+    var body: some View {
+        CurtainsPage(viewers: members.map { .init(id: $0.id, name: $0.name.isEmpty ? $0.label : $0.name, open: granted.contains($0.id)) },
+                     trained: TrainingLog(person).trained(on: Today.now), back: back) { id in
+            if let member = members.first(where: { $0.id == id }) { set(member, !granted.contains(id)) }
         }
-        .tint(.enamel)
-        .padding(.horizontal, 18).padding(.vertical, 12)
-        .frame(minHeight: 88)
+        .onAppear(perform: reload)
     }
 
     private func set(_ member: FamilyMember, _ on: Bool) {

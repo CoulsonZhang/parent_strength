@@ -902,3 +902,229 @@ Release uploads and invitations remain disabled. No live iCloud accounts,
 signing or cross-device delivery were tested. Existing server shares still
 require owner cleanup. Prototype member IDs need verified account binding
 before the local consent choices can drive real publication.
+
+## Round 18 · 2026-12-29 · SwiftUI feasibility
+
+[Feasibility review](FEASIBILITY.md) maps all 21 final screens, eight
+pacing variants, later identity and family states, and Claude's three
+culture frames to the engineering target. Reviewed the sibling
+cz-parent-strength-claude culture overview, story and v18 generator
+read-only. Claude's new files remain in that workspace.
+
+SwiftUI, custom paths and layered assets cover the proposed visuals.
+Estimated 26–50 engineer-days across 30 rows plus 8–14 shared, totaling
+34–64 with fixture-backed family screens. Art production and live sharing
+are separate. Resolve sessions versus distinct days before connecting
+the three views. Existing Home JPEGs need transparent window exports.
+
+Checked frame coverage, local links, asset counts and estimate arithmetic.
+Documentation only. No app changes, builds, XCTest, audio playback,
+volume changes or device measurements.
+
+## Round 19 · 2026-12-29 · Elder smartphone usability
+
+[Claude first pass](ELDER-AUDIT.md) → [GPT response to all seven questions](ELDER-AUDIT-GPT.md).
+The first pass is copied verbatim from the sibling cz-parent-strength-claude
+workspace. Its local paths refer to that workspace. [Selected evidence](validation/round19)
+includes the prototype SE log, four screenshots and the culture overview.
+
+Walked the engineering Release route at ec3b647 and compared it with the
+prototype, final mockups, pacing and culture boards. A 70-year-old new
+user taking defaults needs seven taps to reach preparation in engineering
+and nine in Claude’s prototype run. On another day those routes take four
+and three taps respectively. Engineering schedules 60 seconds of preparation
+and 165 of warmup before the first work interval without skips.
+
+Checked the routing, binding, interruption, check-in persistence and
+progression branches, static color ratios, target dimensions and local
+links. GPT used code and existing evidence. No new build, hardware test,
+participant study, playback, volume change or app edit.
+
+[Claude final verdict](ELDER-AUDIT-FINAL.md) was returned by Claude CLI
+with tools disabled after reading both reviews. Hold release. Five ranked
+cuts, twelve P0 checks, P1 and P2 fixes, retained features and a supervised
+first-use gate are listed there. Claude withdrew automatic completion and
+the immediate return from the emergency screen. Five taps on first use
+and three thereafter are design targets only.
+
+## Round 20
+
+2026-12-29 · **TestFlight remains on hold until the owner gives the go-ahead.**
+The MVP is [design/ParentStrength.xcodeproj](design/ParentStrength.xcodeproj).
+The repository's root project remains available via APP=engineering for comparison.
+Both projects use the same bundle ID. Build, test and offline signing checks now
+default to design. The archive script, Fastlane package lane and IPA check target
+the MVP. No signing credentials, provisioning changes, export or upload were used.
+
+### Integrated iPhone 17 screenshots
+
+| 节气色首页 | 设置改身份 | 第四个动作 | 暂停 |
+|---|---|---|---|
+| ![冬至首页](validation/round20/merged/home.png) | ![身份选择](validation/round20/merged/role.png) | ![屁股碰墙](validation/round20/merged/workout.png) | ![暂停操作](validation/round20/merged/paused.png) |
+
+| 不舒服确认 | 上次中止 | 膝盖酸痛 | 主动选择完成量 |
+|---|---|---|---|
+| ![确认或返回](validation/round20/merged/unwellCheck.png) | ![中止复问](validation/round20/merged/previousStop.png) | ![膝盖复问](validation/round20/merged/sore.png) | ![完成量未选](validation/round20/merged/amount.png) |
+
+These are independent muted Debug demo captures. Exercise and pause were
+sampled at different moments. [Claude's handoff](validation/round20/CLAUDE.md),
+[SE walkthrough](validation/round20/00_real_flow_se.png),
+[role changes](validation/round20/00_role.png) and
+[large text](validation/round20/00_se_largest_text.png) predate integration.
+Use the merged images above for the revised pause and check-in screens.
+
+### Changes and decisions
+
+- Integrated Claude's SwiftUI changes and scenery. Preserved the repository's
+  per-recipient consent and publication isolation. Role changes retain the
+  training profile. Added migration for the engineering app's elderID and
+  viewer-only rows. The elder home has no family shortcut.
+- Only 暂停 remains during exercise. While paused, 先歇一歇 marks the rest
+  of the current effort for rest and blocks progression credit. The timer
+  waits for 接着练. Skipping stays paused with undo. Picture visibility is
+  adjustable there. The rep label and cue use the same moment. Exercise 4
+  is 屁股碰墙 with two poses. The later free version also has two poses.
+- 身体不舒服 opens confirmation with immediate access to the call action.
+  A mistaken tap returns to pause. Confirmed stops during preparation or
+  warmup persist on the profile without creating a training day. An unspecified
+  stop prompts a symptom question next time. A positive or uncertain red-flag
+  answer leads to review. Reported chest pain, breathlessness or dizziness
+  take precedence over soreness. Knee, shoulder, back and other aches use
+  the soreness question. The separate age reminder remains.
+- The body check precedes equipment setup and has a voice cue. Age choices
+  have equal weight and the answer can be corrected. Question two persists
+  difficulty and symptoms. Completion remains nil until explicitly confirmed.
+  Pending feedback cannot qualify for progression or generate a family summary.
+  A family fixture that relied on timer-inferred completion failed during
+  testing. It now supplies the sample answer explicitly.
+
+### Verification
+
+- ./tools/test.sh passed all 86 tests on iPhone 17. Coverage includes both
+  engineering roles after on-disk migration, pending feedback in a fresh
+  context, early stops, pause/undo, rest and count consistency across stages.
+- ./tools/sign-check.sh, ruby -c fastlane/Fastfile and git diff --check passed.
+  ARCHIVE_PATH="$PWD/build/Round20-unsigned.xcarchive" ./tools/archive.sh unsigned
+  built the Release device archive locally with code signing disabled.
+  assetutil found 24 distinct term backgrounds and four hinge images in Assets.car.
+- XCTest mute guard and -mute YES -demo were used. No audio playback or
+  system volume changes. The simulator was shut down afterward. No physical
+  device, live call, real sharing, participant trial or clinical review.
+  The cue checks compare generated data. Audible timing remains unverified.
+  The symptom questions and hinge art still need professional review.
+
+## Round 21
+
+2026-12-29 · MVP framework first · [design project](design/ParentStrength.xcodeproj)
+
+**Choose A 窗前 with C’s seasonal seal.** Claude proposed three directions and supplied the art and screening patch. I reviewed the alternatives, agreed with A and implemented the skeleton. The indoor setting fits supported movements, keeps the counter still and lets the mountain grow behind the coach. B put equipment on a summit. C made the person largest but added a stamp row alongside the live count.
+
+[Claude’s three mockups](validation/round21/mockups/training/00_three_directions.png) · [Chosen sequence](validation/round21/mockups/training/01_chosen_flow.png) · [Motion mockup](validation/round21/mockups/training/motion_one_rep.gif) · [Handoff](validation/round21/TRAINING-SCREEN.md) · [Research, feasibility and five engineering answers](TRAINING-SCREEN-GPT.md)
+
+### Integrated iPhone 17 simulator captures
+
+| 热身 | 椅子起立 | 划船 | 屁股碰墙 |
+|---|---|---|---|
+| ![踏步](validation/round21/warm.png) | ![慢慢坐下](validation/round21/chair.png) | ![右边](validation/round21/row.png) | ![向后](validation/round21/hinge.png) |
+
+| 换动作 | 踮脚 | 节气印 | 设置 |
+|---|---|---|---|
+| ![换动作](validation/round21/transition.png) | ![踮脚](validation/round21/heel.png) | ![冬至](validation/round21/seal.png) | ![设置](validation/round21/settings.png) |
+
+Independent muted Debug fixtures. [Pause](validation/round21/paused.png) keeps the previous controls. [Claude’s SE walkthrough](validation/round21/claude-before-integration-se.png) predates the new player.
+
+### Scope and verification
+
+- MVP.healthScreening defaults off. No age entry or reminder on start, restore, resume or settings. Skip routine body and soreness prompts and the preparation checklist. Keep existing answers, dormant screens and engine checks. Equipment setup, the spoken stop cue, the unwell exit and serious symptom or unexplained unwell-stop follow-up remain. No change to the comparison project or sharing consent.
+- Existing Mandarin coaching leads. A live count or countdown, current instruction and one pause button accompany it. The engine tracks guided fractions across pause, skip, early rest and restoration. The mountain measures guided time, not observed movement. A comfortable, confirmed full finish earns a seasonal seal.
+- One shared coach, one winter background. Some warmup and cooldown steps use text. Free hinge retains existing art. Professional pose review, elder comprehension, integrated small-phone and audible timing checks remain open. TestFlight remains on hold.
+- ./tools/test.sh passed 90 tests with zero failures on iPhone 17, iOS 26.2. Added no-age start/resume, pose and progress checks, full-circuit asset loading and seal eligibility. The first asset test omitted the min_ prefix in its lookup. Corrected the test and reran. ./tools/sign-check.sh and git diff --check passed. XCTest mute guard and -mute YES -demo throughout. No sound playback or system volume changes. Shut down the test simulator. No release upload.
+
+## Round 23 · 2026-12-29
+
+[Book audit and two Claude review passes](BOOK-AUDIT.md) · [Disabled v3 review data](library-v3.diff.json)
+
+Reviewed the 33 design entries against Growing Stronger, the 130-page owner scan and the live design MVP. Used local PDFKit and Vision OCR outside the repository and checked the deliberate loss of balance on printed page 69 visually. Claude received design summaries for discussion. No book text, illustration, scan or encoded copy added. Added ignore rules for both source filenames.
+
+Proposed two-hand balance before strength, #6 in reserve, #23 retired and #34–38 recorded with #38 parked. The five rep-based doses remain intact. CZ and professional review outstanding. No app, scheduling, audio, volume, sharing or history changes.
+
+- python3 tools/check_library_v3.py passed for 38 IDs, review flags, source ranges, options, target separation and 1080/1380/1380/300 seconds. The initial check missed the old overlay's separate add array. Fixed the check and reran.
+- ./tools/test.sh passed 90 muted MVP tests including frozen and legacy restore on the simulator after granting CoreSimulator access. Static data validation covers v3. No v3 player, physical trial, QR video review or clinical validation.
+
+## Round 24 · 2026-12-29
+
+CZ approved the book-audit plan for the family MVP. Professional review remains open. [Library v3](design/EXERCISE-LIBRARY.md) · [Swift catalog](design/ParentStrength/Engine/ExerciseLibrary.swift) · [Claude’s handoff](validation/round24/MOTION-V24.md) · [Animation reel](validation/round24/motion_all.gif) · [Pose sheet](validation/round24/00_pose_review.png)
+
+- Implemented the 12 decisions covering 1, 3, 5, 6, 10, 13, 18, 19, 21, 23, 27 and 30. The count includes 6 in reserve and 23 retired. Added 34–38. The disabled review overlay records owner approval separately from professional approval. Swift selects the playable subset. The engineering comparison app is unchanged.
+- Plan revision 4 keeps snapshot format 2. Both rounds begin with 18, supported right foot forward for 20 seconds, 5 seconds to switch while holding on, then left for 20. Five strength movements keep the audit’s five or eight repetitions. Two 345 or 495 second rounds plus 390 seconds give 18 or 23 minutes. Preserved existing stage eligibility and A/B rotation. Saved the new small moves on their intervals. Older snapshots retain the previous small moves and carry. No automatic promotion of 35 or 36. The family confirmation UI is still pending. Keep 38 out pending professional review.
+- Resolved old overlay numbers by ID. Old 25 becomes 32, 26 becomes 25, 27 stays unnumbered preparation and 28 becomes 29. Artwork filenames are independent. Both book-50-60-guide.pdf and book.b64 are ignored at all depths. No PDF or encoded book found in the worktree or Git index.
+- Claude supplied 153 frames for 11 movements, including nine replacement row frames. Used the original window layers and imported the timing sheet. The timer drives frame selection, side changes, reduced motion and cue text. Existing chair and heel art remains. Inactive entries with wording or source changes did not receive new artwork. The free hinge retains its earlier illustration.
+
+### Muted iPhone 17 simulator captures
+
+| 热身 | 平衡右 | 换脚 | 平衡左 |
+|---|---|---|---|
+| ![左右重心转移](validation/round24/weightShift.png) | ![右脚在前](validation/round24/tandemRight.png) | ![扶稳换脚](validation/round24/switchFeet.png) | ![左脚在前](validation/round24/tandemLeft.png) |
+
+| 手指上移 | 划船 | 小腿拉伸 | 坐姿伸腿后侧 |
+|---|---|---|---|
+| ![手指上移](validation/round24/fingerMarch.png) | ![划船](validation/round24/row.png) | ![小腿](validation/round24/calfStretch.png) | ![腿后侧](validation/round24/seatedHamstring.png) |
+
+[B 坐姿伸上背](validation/round24/neckBackStretch.png) · [B 坐姿开胸](validation/round24/chestOpen.png)
+
+The next three screenshots are Debug art previews only. They cannot start or save a workout.
+
+| 脚尖点地 | 扶桌侧步 | 坐姿转体 |
+|---|---|---|
+| ![脚尖点地](validation/round24/toeTaps.png) | ![扶桌侧步](validation/round24/sideSteps.png) | ![坐姿转体](validation/round24/seatedTurn.png) |
+
+For playback use Debug with `-mute YES -demo workout -demoAt 124` or add `-demoPlan B` and use 1270 seconds. For isolated art use `-mute YES -demo motion -motionKey toeTaps`, sideSteps or seatedTurn.right. Add `-demoAt 6` to freeze the preview.
+
+### Verification
+
+The first simulator run flagged three stale expectations for the opening exercise, second warmup move and number of frames. Updated the fixtures and added four regression tests. Final ./tools/test.sh passed all 94 tests on iOS 26.2. Tested previous carry snapshots, both cooldowns, foot switching, mapping and all 13 animation tracks. python3 tools/check_library_v3.py verified the 38 IDs and 1080/1380/1380/300 second budgets. The five-minute option remains hidden. ./tools/sign-check.sh and git diff --check passed. XCTest mute guard and muted demos only. No system volume changes, audible timing check, physical trial or distribution.
+
+## Round 25 · 2026-12-29
+
+[Side-by-side comparison and difference images](validation/round25/index.html) · [Per-screen measurements](validation/round25/pixels.csv) · [iPhone 17 captures](validation/round25/sim) · [References](validation/round25/v22) · [Asset manifest](design/ASSETS.md)
+
+### Local MVP implementation
+
+- Integrated Claude's v25 catalog into the active Xcode target in design. Verified all 5,384 PNG dimensions and byte counts against ASSETS-FULL.csv. Replaced duplicate window_min frames. Kept old assets for earlier screens and fallback paths. The compiled simulator asset file is about 140 MiB. No app download-size measurement.
+- [WindowPage](design/ParentStrength/Views/WindowPage.swift) uses native text, buttons and images at placement coordinates. The compiled data has 49 Pro and 44 SE layouts. Family lists use scrollable SwiftUI rows. Live values include selected character, date, solar term, month, exercise, remaining time, hand, check-in choices, consent, QR and records. Reference PNGs are outside the target. First launch checks sound and defaults to 您. The two reminder times use the existing local notification service. A reminder preference does not prove iOS granted notification access.
+- Player poses follow the saved timer. Left rows and holds have dedicated art. The 23-minute free hinge uses the existing six-second repetition timing with the new frames, so the seven-second art timing does not change the prescribed workout budget. Current plans still open with 前后脚站. Screen 27 comes from a restored legacy carry program.
+- [Confirmation logic](design/ParentStrength/Engine/CompanionGate.swift) is local per profile. The first supported trial replaces only the second balance interval in a 23-minute workout. Confirm presence before a trial, table length for the first side-step trial, and stability after check-in. Missing or malformed confirmation grants no unsupervised access. A suspended unconfirmed trial falls back to the original program, skipping the trial if interrupted mid-move. Settings can revoke confirmation. Discomfort stops and red flags invalidate it. 坐姿转体 remains art-only pending professional review.
+- Used the handoff's seven-day retry and two later completed toe-tap sessions before the B-plan side-step trial. These are provisional product choices without professional validation. For lack of an exercise-level completion sensor, the confirmation prompt requires a full, symptom-free completed session without skips or early rests. This can suppress confirmation after skipping an unrelated movement.
+
+### Pixel review
+
+**Pixel parity is incomplete.** Across all 45 v22 screens, 29.20% of compared pixels differed exactly and 8.53% exceeded the 16-level threshold on average. Mean absolute RGB error was 6.98/255. Across the four v25 gate screens the figures were 25.76%, 3.43% and 2.42/255. Home exceeded the threshold on 4.56%, completion on 1.70%, family overview on 33.99% and sharing permissions on 42.36%.
+
+The reference PNGs include a 106 px surround on every edge. Crop to 786 × 1704 and resample the iPhone 17 screen to that resolution in sRGB. Exclude the top 58 and bottom 34 reference points to avoid system chrome. Exact difference counts even a one-level color change. The second metric counts pixels where at least one channel differs by more than 16/255. The HTML difference layer includes system bars and uses browser resampling. The CSV uses Core Graphics. Neither metric is a design acceptance threshold.
+
+- Largest gaps are dynamic family windows and sharing. The demo has four relatives and three viewers, with one viewer allowed. The mockups have three and two. Rows scroll and change with real status, dates and permission. The QR code is generated from the fixture invitation. Keypad entry starts empty.
+- The check-in and reminder examples show selected answers. The app deliberately starts unanswered. Disabled buttons, the missing checkmark and unfilled rows are visible in the comparison. Date, greeting, weekday, month history and session count use simulator data.
+- Motion frames are discrete, with live progress from the current exercise order. SwiftUI text rasterization, card outlines, shadows, illustration crops and point scaling differ from the design export. The full-screen layout scales each axis separately. Fixed-size placement text does not provide full Dynamic Type reflow. The 375 pt layout was imported but not simulator-tested. Five family layouts have no SE export.
+- Some secondary states retain earlier UI, including multi-contact consent, extended family setup, expired invitations, interrupted or non-skippable pauses, count-in, advice, and error recovery. The new player still falls back during some transitions without a supplied pose. No end-to-end tap automation, real account sharing, device signing, clinical validation or audible test.
+
+### Reproduce
+
+Run from parent_strength with a booted iPhone 17 simulator. The screenshot tool installs the Debug app on the specified simulator. Demos use in-memory records and launch with -mute YES. No system volume or mute changes.
+
+    python3 tools/import_windows.py validation/round25
+    python3 tools/check_library_v3.py
+    ./tools/test.sh
+    UDID="$UDID" bash tools/capture_windows.sh
+    swiftc -O tools/compare_windows.swift -o /tmp/ps25compare
+    /tmp/ps25compare validation/round25 > validation/round25/pixels.csv
+    python3 tools/window_report.py
+
+Final iPhone 17 iOS 26.2 run passed all 97 tests with XCTest speech suppression. Initial testing caught two obsolete frame counts. Added coverage for plan duration and round placement, profile isolation, retry, skipped visits, revocation, malformed records and interrupted trial fallback. The library checker passed all four budgets. git diff --check passed.
+
+## Round 26 · 2026-12-30
+
+Recovered the uncommitted MVP work since ec3b647. Preserved the interrupted run's 49 [simulator captures](validation/round26/sim) and [first pass](validation/round26/pass1.csv). Applied Claude's 15-file fidelity patch to its archived base and merged the renderer, lists, demo tour, family screens and tests into design. Kept standalone reference fixtures. Verified that python3 tools/v26/windows.py produces the merged layout data. The Round 25 import command is obsolete.
+
+The active ParentStrength scheme passed 103 tests with zero failures on iPhone 17. XCTest and the Debug tour suppress speech. Run bash tools/v26/tour.sh with PS-Pro393 and PS-SE booted after a Debug build. The tour exercises live handlers with seeded records and captures the app window without system chrome.
+
+Compared all 93 [captures](validation/round26/app) with [references](validation/round26/ref). Fixed page 76 using wall time instead of the demo date, reran all 103 tests and recaptured both sizes. [Per-screen results](validation/round26/result.json) average 1.10% raw and 1.24% after blur at a channel threshold of 16/255. Exact parity remains open, especially the live QR on 74. No upload.

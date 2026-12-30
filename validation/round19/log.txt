@@ -1,0 +1,84 @@
+ROLE after wrong tap: ["设置", "", "我也一起练、练不练、给不给家里人看，都由您定"]
+ROLE relaunch: still family, question gone
+ROLE after choosing to train, relaunch opens: startButton=false buttons=["设置", "", "去练", "谁能看我练没练"]
+STEPS first launch to preparation: 9 taps
+STEPS preparation to round one with every skip used: 81 s
+PLAYER round one: ["隐藏动作图", "先歇一歇", "暂停", "跳过"]
+REST after 先歇一歇: ["暂停", "跳过"]
+UNWELL buttons: ["拨打 120", "好，不练了"]
+UNWELL home says trained: true
+UNWELL next start blocked by review: true
+AFTER training to home: 7 taps
+KNEE next start blocked by review: true
+DRIFT home 6pt up: works
+DRIFT home 12pt up: works
+DRIFT home 20pt up: works
+DRIFT home 40pt up: works
+DRIFT place 6pt up: works
+DRIFT place 12pt up: works
+DRIFT place 20pt up: works
+DRIFT place 40pt up: works
+DRIFT checkin 6pt up: works
+DRIFT checkin 12pt up: works
+DRIFT checkin 20pt up: works
+DRIFT checkin 40pt up: works
+EDGE calendar: went back=false
+EDGE settings: went back=false
+EDGE body: went back=false
+FRAME home | 设置 | 118x56 @237,24
+FRAME home | 开始练、18 分钟，跟着做 | 335x92 @20,492
+FRAME home | 练习日历 | 161x60 @20,593
+FRAME home | 家里人 | 161x60 @193,593
+FRAME settings | 返回 | 88x60 @20,20
+FRAME settings | 您的人物、银色卷发，豆绿开衫 | 335x88 @20,139
+FRAME settings | 怎么叫您、只说“您” | 335x88 @20,229
+FRAME settings | 动作图、现在显示 | 335x88 @20,319
+FRAME settings | 谁能看我练没练、3 位家里人能看 | 335x88 @20,409
+FRAME settings | 年龄、还没回答 | 335x88 @20,499
+FRAME calendar | 返回 | 88x60 @20,20
+FRAME calendar | 看动作示范视频 | 335x60 @20,591
+FRAME calendar | ‹ 上月 | 100x60 @20,136
+FRAME calendar | 下月 › | 100x60 @255,136
+FRAME sharing | 返回 | 88x60 @20,20
+FRAME sharing | 女儿、能看 | 299x60 @38,226
+FRAME sharing | 老伴、能看 | 299x60 @38,316
+FRAME sharing | 儿子、能看 | 299x60 @38,406
+FRAME sharing |  | 63x28 @276,242
+FRAME sharing |  | 63x28 @276,332
+FRAME sharing |  | 63x28 @276,422
+FRAME body | 返回 | 88x60 @20,20
+FRAME body | 有点不舒服 | 335x64 @20,483
+FRAME body | 没有，开始训练 | 335x80 @20,571
+FRAME checkin | 下一步 | 335x80 @20,571
+FRAME checkin | 轻松 | 335x64 @20,81
+FRAME checkin | 适中 | 335x64 @20,161
+FRAME checkin | 偏难 | 335x64 @20,241
+FRAME checkin | 太难 | 335x64 @20,321
+FRAME pick | 返回 | 88x60 @20,20
+FRAME pick | 先选一位 | 335x82 @20,569
+FRAME pick | 银色卷发，豆绿开衫 | 154x92 @26,163
+FRAME pick | 白短发，蓝外套 | 154x92 @194,163
+FRAME pick | 齐耳短发，柿红毛衣 | 154x92 @26,269
+FRAME pick | 黑短发，橄榄绿衫 | 154x92 @194,269
+FRAME pick | 低马尾，杏黄运动衫 | 154x92 @26,375
+FRAME pick | 运动帽，藏蓝背心 | 154x92 @194,375
+FRAME pick | 发髻，藕紫夹背心 | 154x92 @26,481
+FRAME pick | 光头白须，黛绿对襟衫 | 154x92 @194,481
+FRAME address | 返回 | 88x60 @20,20
+FRAME address | 就这样叫 | 335x84 @20,567
+FRAME address | 只说“您”、“上午好。这周练过 1 次。” | 335x88 @20,141
+FRAME address | 自己写一个、比如街坊平时怎么叫 | 335x88 @20,229
+FRAME family | 添加成员 | 44x46 @273,20
+FRAME family | 设置 | 44x46 @321,20
+FRAME family |  | 44x46 @321,20
+FRAME family | 妈妈、今天练过、1 次、周二练过 | 335x124 @20,269
+FRAME family | 爸爸、12 月 27 日练过、还没有、这周还没有练习记录 | 335x124 @20,394
+FRAME family | 外婆、12 月 26 日以后还没收到消息、还没有、这周还没有练习记录，周一、周二还没收到消息 | 335x143 @20,520
+FRAME family | 哥哥、周一练过、1 次、周一练过 | 335x124 @20,664
+FRAME family | 我也一起练、练不练、给不给家里人看，都由您定 | 335x92 @20,802
+FRAME familyDetail | 我们家 | 76x46 @20,20
+FRAME familyDetail | 打电话 | 128x54 @227,73
+FRAME familyDetail | 上个月 | 44x44 @245,353
+FRAME familyDetail | 下个月 | 44x44 @297,353
+FRAME workout | 隐藏动作图 | 104x60
+FRAME workout | 暂停 | 335x80

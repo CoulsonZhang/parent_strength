@@ -10,6 +10,7 @@ struct Interval: Codable, Equatable {
 
     let phase: Phase
     let seconds: Int
+    var moves: [SmallMove]?
 }
 
 enum Pattern: String, Codable, CaseIterable {
@@ -50,7 +51,7 @@ struct Progression: Codable, Equatable {
             return
         }
         if !exercise.contraindications.isDisjoint(with: check.discomforts)
-            || check.discomforts.contains(.dizziness) || check.discomforts.contains(.other)
+            || !check.discomforts.isDisjoint(with: CheckIn.Discomfort.redFlags) || check.discomforts.contains(.other)
             || session.endReason == .discomfort {
             level = 0
         } else if check.difficulty == .tooHard {
@@ -85,10 +86,11 @@ struct WorkoutPlan: Codable, Equatable {
 
     static func practice(_ stage: PracticeStage, alternate: Bool) -> WorkoutPlan {
         let row = Slot(.pull, "row"), hinge = Slot(.hinge, stage.hinge)
-        return WorkoutPlan(id: alternate ? "B" : "A", version: 3, slots: [
+        return WorkoutPlan(id: alternate ? "B" : "A", version: 4, slots: [
+            Slot(.balance, "tandem"),
             Slot(.squat, "chairStand"), Slot(.push, "wallPush"),
             alternate ? hinge : row, alternate ? row : hinge,
-            Slot(.ankle, "heelRaise"), Slot(.carry, "suitcase")
+            Slot(.ankle, "heelRaise")
         ])
     }
 
@@ -108,14 +110,14 @@ struct WorkoutPlan: Codable, Equatable {
         let legacy = version == 1 && id == "A" && library == ExerciseLibrary.original
         guard slots.count == 6, Set(library.map(\.id)).count == library.count,
               library.allSatisfy({ !$0.id.isEmpty && $0.version > 0 }) else { throw Failure.invalidLibrary }
-        guard pain.isDisjoint(with: [.dizziness, .other]) else { throw Failure.reviewRequired }
+        guard pain.isDisjoint(with: CheckIn.Discomfort.redFlags.union([.other])) else { throw Failure.reviewRequired }
         var selected = [Exercise]()
         var loads = [String: Progression.Load]()
         var starting = [String: Progression]()
         for slot in slots {
             let options = slot.candidates.compactMap { id in library.first { $0.id == id } }
             guard let exercise = options.first(where: {
-                $0.id != "suitcaseWalk" && $0.pattern == slot.pattern && $0.equipment.isSubset(of: equipment)
+                ExerciseLibrary.allowed($0.id, planVersion: version) && $0.pattern == slot.pattern && $0.equipment.isSubset(of: equipment)
                     && $0.contraindications.isDisjoint(with: pain) && loads[$0.id] == nil
             }) else { throw Failure.unavailable(slot.pattern) }
             if !legacy {
@@ -128,7 +130,11 @@ struct WorkoutPlan: Codable, Equatable {
             starting[exercise.id] = state
             loads[exercise.id] = state.load(for: exercise)
         }
-        var intervals = [Interval(phase: .preparation, seconds: 60), Interval(phase: .warmup, seconds: 165)]
+        let revised = version == 4
+        var intervals = [
+            Interval(phase: .preparation, seconds: 60),
+            Interval(phase: .warmup, seconds: 165, moves: revised ? SmallMove.warmupV3 : nil)
+        ]
         for round in 1...2 {
             if round == 2 { intervals.append(Interval(phase: .rest, seconds: 45)) }
             for (index, exercise) in selected.enumerated() {
@@ -136,7 +142,8 @@ struct WorkoutPlan: Codable, Equatable {
                 intervals.append(Interval(phase: .work(round: round, exercise: exercise), seconds: exercise.dose?.seconds ?? 45))
             }
         }
-        intervals.append(Interval(phase: .cooldown, seconds: 120))
+        let cooldown = revised ? SmallMove.cooldownV3(alternate: id == "B") : nil
+        intervals.append(Interval(phase: .cooldown, seconds: 120, moves: cooldown))
         guard intervals.reduce(0, { $0 + $1.seconds }) == stage.minutes * 60 else { throw Failure.invalidLibrary }
         return SessionProgram(format: legacy ? 1 : 2, plan: self, intervals: intervals, states: starting, loads: loads)
     }
@@ -183,10 +190,25 @@ extension Person {
         return elapsed >= 21 && days.count >= 6 ? .ongoing : .weekThree
     }
 
+    enum LastTime: Equatable { case fine, sore(String), review, previousStop }
+
+    /// What the last workout means for this one. Asked before anyone moves a chair.
+    var lastTime: LastTime {
+        let latest = (sessions ?? []).filter { $0.endedAt != nil }.max { $0.startedAt < $1.startedAt }
+        if let stop = stoppedBeforeTrainingAt, stop > (latest?.startedAt ?? .distantPast) { return .previousStop }
+        guard let latest else { return .fine }
+        let symptoms = (latest.checkIn?.discomforts ?? []).subtracting([.none])
+        if !symptoms.isDisjoint(with: CheckIn.Discomfort.redFlags) { return .review }
+        if symptoms.isEmpty { return latest.endReason == .discomfort ? .previousStop : .fine }
+        let order: [CheckIn.Discomfort] = [.knee, .lowerBack, .shoulder]
+        let names = order.filter(symptoms.contains).map(\.name)
+        return .sore(names.isEmpty ? CheckIn.Discomfort.other.name : names.joined(separator: "、"))
+    }
+
     func nextProgram(symptomsResolved: Bool = false, now: Date = .now) throws -> SessionProgram {
         let history = (sessions ?? []).filter { $0.endedAt != nil }.sorted { $0.startedAt > $1.startedAt }
         let latest = history.first
-        if !symptomsResolved && latest?.endReason == .discomfort { throw WorkoutPlan.Failure.reviewRequired }
+        if !symptomsResolved && lastTime != .fine { throw WorkoutPlan.Failure.reviewRequired }
         let symptoms = symptomsResolved ? [] : latest?.checkIn?.discomforts ?? []
         let stage = practiceStage(now: now)
         let last = history.first { $0.endReason == .completed && $0.program?.format == 2 }
@@ -200,6 +222,10 @@ extension SessionProgram {
     var isPlayable: Bool {
         guard intervals.count == 26, intervals.allSatisfy({ (1...3600).contains($0.seconds) }),
               exercises.count == 6 else { return false }
+        guard !intervals.contains(where: {
+            if case let .work(_,e) = $0.phase { return e.id == "seatedTurn" || (format == 1 && SupportedMove(rawValue:e.id) != nil) }
+            return $0.moves?.contains { $0.motion?.hasPrefix("seatedTurn") == true } == true
+        }) else { return false }
         if format == 1 {
             return intervals.allSatisfy { interval in
                 guard case let .work(_, exercise) = interval.phase else { return true }
@@ -209,9 +235,13 @@ extension SessionProgram {
         guard format == 2 else { return false }
         // Validate against the stored first round, preserving its guide and load choices.
         let stage: PracticeStage
-        if exercises.first?.dose?.reps == 5 { stage = .introduction }
+        if exercises.compactMap({ $0.dose?.reps }).first == 5 { stage = .introduction }
         else { stage = exercises.contains { $0.id == "wallHinge" } ? .weekThree : .ongoing }
+        if plan.version == 4 {
+            guard plan == WorkoutPlan.practice(stage, alternate: plan.id == "B"),
+                  exercises.first?.dose?.movement == .tandem else { return false }
+        }
         guard let expected = try? plan.compose(stage: stage, library: exercises, states: states) else { return false }
-        return expected == self
+        return expected.replacingBalance(supported) == self
     }
 }

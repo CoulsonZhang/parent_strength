@@ -34,12 +34,14 @@ struct SessionSummary: Codable, Equatable, Identifiable {
               let end = session.endedAt, end >= session.startedAt,
               let reason = session.endReason, [.completed, .stopped, .discomfort].contains(reason)
         else { return nil }
+        // The wire format has no pending status. Wait for the third answer.
+        if let feedback = session.checkIn, feedback.completion == nil { return nil }
         version = 2
         self.id = id
         profileID = profile
         date = Self.day(in: zone).format(session.startedAt)
         durationSeconds = seconds
-        let full = session.checkIn?.completion.map { $0 == .full } ?? session.skippedExercises.isEmpty
+        let full = session.checkIn?.completion == .full && session.skippedExercises.isEmpty && !session.restedEarly
         status = reason == .completed && full ? .completed : .partial
     }
 

@@ -1,0 +1,1033 @@
+{
+  "schema": "review-overlay/2",
+  "proposedLibraryVersion": 3,
+  "enabled": false,
+  "schedulable": false,
+  "review": "required",
+  "base": "design/archive/EXERCISE-LIBRARY-v2.md",
+  "policy": {
+    "automaticProgression": false,
+    "automaticSubstitution": false,
+    "automaticLoadIncrease": false,
+    "stopSessionOn": [
+      "unsteady",
+      "dizziness",
+      "chestPain",
+      "unusualBreathlessness",
+      "newPain"
+    ],
+    "approvalsRequired": [
+      "CZ",
+      "professional"
+    ],
+    "approvalFields": [
+      "reviewer",
+      "date",
+      "exerciseVersion",
+      "doseRevision",
+      "artRevision"
+    ],
+    "balanceSupport": "bothHandsFixedCounter",
+    "switchMayPause": true,
+    "maximumsOnly": true
+  },
+  "changes": [
+    {
+      "number": 1,
+      "id": "chairStand",
+      "name": "椅子起立",
+      "decision": "change",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 36,
+          "match": "adapted"
+        },
+        {
+          "book": "Guide",
+          "page": 59,
+          "match": "same"
+        }
+      ],
+      "note": "稳固椅可带扶手，必要时借力",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "beatsSeconds": [
+        2,
+        4,
+        1
+      ]
+    },
+    {
+      "number": 2,
+      "id": "wallPush",
+      "name": "推墙",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 38,
+          "match": "same"
+        },
+        {
+          "book": "Guide",
+          "page": 38,
+          "match": "adapted"
+        }
+      ],
+      "note": "只推墙，不改跪撑",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "beatsSeconds": [
+        4,
+        1,
+        4
+      ]
+    },
+    {
+      "number": 3,
+      "id": "row",
+      "name": "单手划船",
+      "decision": "change",
+      "sources": [
+        {
+          "book": "Guide",
+          "page": 46,
+          "match": "adapted"
+        }
+      ],
+      "note": "单手支撑，头背对齐，换手前放稳重量",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "beatsSeconds": [
+        2,
+        4
+      ]
+    },
+    {
+      "number": 4,
+      "id": "hinge",
+      "name": "空手弯髋",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "Guide",
+          "page": 46,
+          "match": "postureOnly"
+        }
+      ],
+      "note": "只借姿势，不据此负重",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "beatsSeconds": [
+        4,
+        2
+      ]
+    },
+    {
+      "number": 5,
+      "id": "heelRaise",
+      "name": "扶稳踮脚",
+      "decision": "change",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 40,
+          "match": "same"
+        },
+        {
+          "book": "Guide",
+          "page": 58,
+          "match": "same"
+        }
+      ],
+      "note": "抽筋停止，坐稳，不在台阶练",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "beatsSeconds": [
+        4,
+        2,
+        4
+      ]
+    },
+    {
+      "number": 6,
+      "id": "suitcase",
+      "name": "提重站立",
+      "decision": "reserve",
+      "sources": [],
+      "note": "留作握力与躯干练习，退出两轮",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 7,
+      "id": "supportedSquat",
+      "name": "扶桌浅蹲",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 37,
+          "match": "adapted"
+        },
+        {
+          "book": "Guide",
+          "page": 18,
+          "match": "adapted"
+        }
+      ],
+      "note": "控制深度，保留椅子目标",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 8,
+      "id": "splitSquat",
+      "name": "前后蹲",
+      "decision": "hold",
+      "sources": [
+        {
+          "book": "Guide",
+          "page": 60,
+          "match": "adapted"
+        }
+      ],
+      "note": "不做深弓步",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 9,
+      "id": "wallHinge",
+      "name": "碰墙弯髋",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 64,
+          "match": "postureOnly"
+        }
+      ],
+      "note": "用墙提示方向，空手",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "beatsSeconds": [
+        4,
+        2
+      ]
+    },
+    {
+      "number": 10,
+      "id": "kickback",
+      "name": "扶桌后抬腿",
+      "decision": "change",
+      "sources": [
+        {
+          "book": "Guide",
+          "page": 57,
+          "match": "adapted"
+        }
+      ],
+      "note": "俯卧改站姿，避免腰代偿，不顶替弯髋",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 11,
+      "id": "counterPush",
+      "name": "推桌",
+      "decision": "hold",
+      "sources": [],
+      "note": "桌面稳定及负荷未核",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 12,
+      "id": "seatedPress",
+      "name": "坐推",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 50,
+          "match": "adapted"
+        },
+        {
+          "book": "Guide",
+          "page": 25,
+          "match": "adapted"
+        }
+      ],
+      "note": "坐姿范围另审",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 13,
+      "id": "seatedRow",
+      "name": "坐姿划船",
+      "decision": "change",
+      "sources": [
+        {
+          "book": "Guide",
+          "page": 46,
+          "match": "adapted"
+        }
+      ],
+      "note": "标明改编，躯干控制仍需核实",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 14,
+      "id": "seatedCurl",
+      "name": "坐姿弯举",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 46,
+          "match": "same"
+        },
+        {
+          "book": "Guide",
+          "page": 29,
+          "match": "adapted"
+        }
+      ],
+      "note": "只作手臂辅助",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 15,
+      "id": "suitcaseWalk",
+      "name": "提重慢走",
+      "decision": "retire",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 54,
+          "match": "conflict"
+        }
+      ],
+      "note": "负重行走与甲冲突，仅留历史",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 16,
+      "id": "seatedHeel",
+      "name": "坐姿踮脚",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 40,
+          "match": "adapted"
+        },
+        {
+          "book": "Guide",
+          "page": 58,
+          "match": "adapted"
+        }
+      ],
+      "note": "无站姿平衡计量",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 17,
+      "id": "toeRaise",
+      "name": "勾脚尖",
+      "decision": "keep",
+      "sources": [],
+      "note": "脚跟着地，和踮脚分开计",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 18,
+      "id": "tandem",
+      "name": "前后脚站",
+      "decision": "change",
+      "sources": [
+        {
+          "book": "Guide",
+          "page": 70,
+          "match": "adapted"
+        }
+      ],
+      "note": "双手扶固定台面，脚左右留距，换前脚时保持支撑",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "windowsSeconds": [
+        20,
+        5,
+        20
+      ],
+      "sideKey": "frontFoot"
+    },
+    {
+      "number": 19,
+      "id": "singleLeg",
+      "name": "单脚站",
+      "decision": "change",
+      "sources": [
+        {
+          "book": "Guide",
+          "page": 66,
+          "match": "adapted"
+        }
+      ],
+      "note": "保留双手支撑，另一脚可点地，不自动进阶",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 20,
+      "id": "sideRaise",
+      "name": "侧抬腿",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 52,
+          "match": "adapted"
+        },
+        {
+          "book": "Guide",
+          "page": 56,
+          "match": "adapted"
+        }
+      ],
+      "note": "练髋外展，不替弯髋",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 21,
+      "id": "seatedMarch",
+      "name": "坐姿交替抬膝",
+      "decision": "change",
+      "sources": [
+        {
+          "book": "Guide",
+          "page": 50,
+          "match": "adapted"
+        }
+      ],
+      "note": "坐直，左右合计，不照搬后仰",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 22,
+      "id": "wallPlank",
+      "name": "扶墙静撑",
+      "decision": "hold",
+      "sources": [
+        {
+          "book": "Guide",
+          "page": 48,
+          "match": "adapted"
+        }
+      ],
+      "note": "不用力竭目标",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 23,
+      "id": "wallReach",
+      "name": "扶墙抬手",
+      "decision": "retire",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 42,
+          "match": "adapted"
+        }
+      ],
+      "note": "活动度用途归32，疼痛时不自动替换",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 24,
+      "id": "kneeExtension",
+      "name": "坐姿伸膝",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 55,
+          "match": "adapted"
+        }
+      ],
+      "note": "去踝重，与25配对另审",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 25,
+      "id": "supportedKneeCurl",
+      "name": "扶桌屈膝",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 56,
+          "match": "adapted"
+        }
+      ],
+      "note": "小腿后勾，去踝重",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 26,
+      "id": "ballSqueeze",
+      "name": "握软球",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 44,
+          "match": "same"
+        },
+        {
+          "book": "Guide",
+          "page": 34,
+          "match": "adapted"
+        }
+      ],
+      "note": "可选握力，和提重分开",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 27,
+      "id": "bedBridge",
+      "name": "床上臀桥",
+      "decision": "change",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 58,
+          "match": "adapted"
+        },
+        {
+          "book": "Guide",
+          "page": 45,
+          "match": "adapted"
+        }
+      ],
+      "note": "不用头颈承重，床面与上下床另审",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 28,
+      "id": "railStep",
+      "name": "扶栏上阶",
+      "decision": "hold",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 48,
+          "match": "same"
+        }
+      ],
+      "note": "需固定台阶和扶栏",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 29,
+      "id": "neckBackStretch",
+      "name": "坐姿伸上背",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 68,
+          "match": "same"
+        }
+      ],
+      "note": "双手前伸，保持呼吸",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "windowsSeconds": [
+        5,
+        20,
+        5
+      ],
+      "sideKey": "both"
+    },
+    {
+      "number": 30,
+      "id": "chestOpen",
+      "name": "坐姿开胸",
+      "decision": "change",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 63,
+          "match": "adapted"
+        },
+        {
+          "book": "Guide",
+          "page": 36,
+          "match": "adapted"
+        }
+      ],
+      "note": "加坐姿，不强拉肩",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "windowsSeconds": [
+        5,
+        20,
+        5
+      ],
+      "sideKey": "both"
+    },
+    {
+      "number": 31,
+      "id": "standingHamstring",
+      "name": "站姿伸腿后侧",
+      "decision": "hold",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 64,
+          "match": "same"
+        },
+        {
+          "book": "Guide",
+          "page": 118,
+          "match": "adapted"
+        }
+      ],
+      "note": "站立俯身暂缓",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 32,
+      "id": "fingerMarch",
+      "name": "手指上移",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 42,
+          "match": "adapted"
+        }
+      ],
+      "note": "仅取肩活动部分，可坐姿，接替23",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": []
+    },
+    {
+      "number": 33,
+      "id": "seatedHamstring",
+      "name": "坐姿伸腿后侧",
+      "decision": "keep",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 64,
+          "match": "adapted"
+        },
+        {
+          "book": "Guide",
+          "page": 116,
+          "match": "adapted"
+        }
+      ],
+      "note": "固定椅前部坐稳，背伸长，轻折髋，不弹动",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "windowsSeconds": [
+        5,
+        20,
+        5
+      ],
+      "sideKey": "eachSide"
+    },
+    {
+      "number": 34,
+      "id": "weightShift",
+      "name": "左右重心转移",
+      "decision": "add",
+      "sources": [
+        {
+          "book": "Guide",
+          "page": 69,
+          "match": "adapted"
+        }
+      ],
+      "note": "双手先扶固定台面，两脚不离地，左右缓移，回中间，不主动失衡",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "seconds": 30,
+      "optionalSeconds": 60
+    },
+    {
+      "number": 35,
+      "id": "toeTaps",
+      "name": "脚尖点地",
+      "decision": "add",
+      "sources": [
+        {
+          "book": "Guide",
+          "page": 62,
+          "match": "adapted"
+        }
+      ],
+      "note": "双手扶稳，一脚轻点侧方收回，再换脚，不悬空远探",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "windowsSeconds": [
+        20,
+        5,
+        20
+      ],
+      "sideKey": "movingFoot",
+      "requires": [
+        "observedReadiness",
+        "watchingCompanionWithinReach"
+      ]
+    },
+    {
+      "number": 36,
+      "id": "sideSteps",
+      "name": "扶桌侧步",
+      "decision": "add",
+      "sources": [
+        {
+          "book": "Guide",
+          "page": 73,
+          "match": "adapted"
+        }
+      ],
+      "note": "双手沿连续台面滑动，小步往返，不交叉，不追速度",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "requires": [
+        "observedReadiness",
+        "watchingCompanionWithinReach",
+        "verifiedClearContinuousCounter",
+        "toeTapsMastered"
+      ],
+      "windowsSeconds": [
+        40,
+        5
+      ],
+      "sideKey": "outAndBackThenSettle"
+    },
+    {
+      "number": 37,
+      "id": "calfStretch",
+      "name": "小腿拉伸",
+      "decision": "add",
+      "sources": [
+        {
+          "book": "GS",
+          "page": 64,
+          "match": "adapted"
+        },
+        {
+          "book": "Guide",
+          "page": 82,
+          "match": "adapted"
+        }
+      ],
+      "note": "后脚跟着地，前膝微屈，双手扶固定台面",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "windowsSeconds": [
+        5,
+        20,
+        5
+      ],
+      "sideKey": "eachSide"
+    },
+    {
+      "number": 38,
+      "id": "seatedTurn",
+      "name": "坐姿转体",
+      "decision": "park",
+      "sources": [
+        {
+          "book": "Guide",
+          "page": 79,
+          "match": "adapted"
+        }
+      ],
+      "note": "仅供讨论，小幅主动转动，禁止借力拧到极限",
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "approvals": [],
+      "windowsSeconds": [
+        5,
+        20,
+        5
+      ],
+      "sideKey": "eachSide"
+    }
+  ],
+  "plans": {
+    "starter18": {
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "totalSeconds": 1080,
+      "prepSeconds": 60,
+      "warmup30": [
+        "marchInPlace",
+        "fingerMarch",
+        "weightShift",
+        "supportedHinge",
+        "easySitStand"
+      ],
+      "setupSeconds": 15,
+      "rounds": [
+        [
+          "tandem",
+          "chairStand",
+          "wallPush",
+          "row",
+          "wallHinge",
+          "heelRaise"
+        ],
+        [
+          "tandem",
+          "chairStand",
+          "wallPush",
+          "row",
+          "wallHinge",
+          "heelRaise"
+        ]
+      ],
+      "reps": 5,
+      "rowSwitchSeconds": 5,
+      "transitionSeconds": 15,
+      "roundRestSeconds": 45,
+      "manualRound2BalanceOptions": [],
+      "manualHingeOption": null,
+      "cooldown30": [
+        "calfStretch.right",
+        "calfStretch.left",
+        "seatedHamstring.right",
+        "seatedHamstring.left"
+      ]
+    },
+    "a23": {
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "totalSeconds": 1380,
+      "prepSeconds": 60,
+      "warmup30": [
+        "marchInPlace",
+        "fingerMarch",
+        "weightShift",
+        "supportedHinge",
+        "easySitStand"
+      ],
+      "setupSeconds": 15,
+      "rounds": [
+        [
+          "tandem",
+          "chairStand",
+          "wallPush",
+          "row",
+          "wallHinge",
+          "heelRaise"
+        ],
+        [
+          "tandem",
+          "chairStand",
+          "wallPush",
+          "row",
+          "wallHinge",
+          "heelRaise"
+        ]
+      ],
+      "reps": 8,
+      "rowSwitchSeconds": 8,
+      "transitionSeconds": 18,
+      "roundRestSeconds": 45,
+      "manualRound2BalanceOptions": [
+        "toeTaps"
+      ],
+      "manualHingeOption": "hinge",
+      "cooldown30": [
+        "calfStretch.right",
+        "calfStretch.left",
+        "seatedHamstring.right",
+        "seatedHamstring.left"
+      ]
+    },
+    "b23": {
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "totalSeconds": 1380,
+      "prepSeconds": 60,
+      "warmup30": [
+        "marchInPlace",
+        "fingerMarch",
+        "weightShift",
+        "supportedHinge",
+        "easySitStand"
+      ],
+      "setupSeconds": 15,
+      "rounds": [
+        [
+          "tandem",
+          "chairStand",
+          "wallPush",
+          "wallHinge",
+          "row",
+          "heelRaise"
+        ],
+        [
+          "tandem",
+          "chairStand",
+          "wallPush",
+          "wallHinge",
+          "row",
+          "heelRaise"
+        ]
+      ],
+      "reps": 8,
+      "rowSwitchSeconds": 8,
+      "transitionSeconds": 18,
+      "roundRestSeconds": 45,
+      "manualRound2BalanceOptions": [
+        "toeTaps",
+        "sideSteps"
+      ],
+      "manualHingeOption": "hinge",
+      "cooldown30": [
+        "neckBackStretch",
+        "chestOpen",
+        "seatedHamstring.right",
+        "seatedHamstring.left"
+      ]
+    },
+    "balance5": {
+      "enabled": false,
+      "schedulable": false,
+      "review": "required",
+      "totalSeconds": 300,
+      "hidden": true,
+      "requires": [
+        "observedReadiness",
+        "watchingCompanionWithinReach"
+      ],
+      "steps": [
+        "weightShift",
+        "tandem",
+        "toeTaps",
+        "tandem",
+        "toeTaps"
+      ],
+      "transitionSeconds": 15
+    }
+  },
+  "implementation": {
+    "catalog": "design/ParentStrength/Engine/ExerciseLibrary.swift",
+    "planVersion": 4,
+    "libraryVersion": 3,
+    "ownerApproval": {
+      "reviewer": "CZ",
+      "date": "2026-12-29",
+      "scope": "book-audit plan for family MVP"
+    },
+    "professionalApproval": null,
+    "artRevision": "A-v24",
+    "doseRevision": "audit-23",
+    "reviewOverlayOnly": true
+  }
+}

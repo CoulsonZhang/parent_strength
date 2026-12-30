@@ -7,14 +7,15 @@ struct PlaceCheckView: View {
     var body: some View {
         Page(back: back) { _ in
             VStack(alignment: .leading, spacing: 28) {
-                Heading("\u{5148}\u{51c6}\u{5907}\u{597d}\u{8fd9}\u{51e0}\u{6837}")
-                row("chair.fill", "\u{6905}\u{5b50}\u{9760}\u{5899}\u{653e}\u{7a33}")
-                row("shoe.fill", "\u{7a7f}\u{9632}\u{6ed1}\u{7684}\u{978b}")
-                row("dumbbell.fill", "\u{54d1}\u{94c3}\u{548c}\u{6c34}\u{653e}\u{5728}\u{684c}\u{4e0a}")
+                Heading("先准备好这几样")
+                row("chair.fill", "椅子靠墙，最好有扶手")
+                row("table.furniture", "台面固定，双手能扶稳")
+                row("shoe.fill", "穿防滑的鞋")
+                row("dumbbell.fill", "哑铃和水放在桌上")
             }
             .padding(.top, 12)
         } footer: {
-            Button("\u{90fd}\u{51c6}\u{5907}\u{597d}\u{4e86}", action: next).buttonStyle(.main(.enamel))
+            Button("都准备好了，开始练", action: next).buttonStyle(.main(.enamel))
         }
     }
 
@@ -36,57 +37,92 @@ struct BodyCheckView: View {
     let minutes: Int
     /// Over 69: the reminder stays in view here, so the full page only has to come once a year.
     var remindDoctor = false
+    /// Set right after the age question, so a wrong tap can be seen and changed.
+    var ageAnswer: String?
+    var changeAge: () -> Void = {}
     let back: () -> Void
     let unwell: () -> Void
-    let start: () -> Void
+    let next: () -> Void
 
     var body: some View {
         Page(back: back) { _ in
-            VStack(spacing: 20) {
+            VStack(spacing: 16) {
+                if let ageAnswer { AnswerRow(answer: ageAnswer, change: changeAge) }
+                Heading("今天身体有没有不舒服？")
+                Note("比如胸口痛、气短、头晕、\n关节特别疼")
                 Note("今天约 \(minutes) 分钟，累了就歇。" + (remindDoctor ? "满 69 岁，建议先问过医生。" : ""))
-                Heading("\u{4eca}\u{5929}\u{8eab}\u{4f53}\u{6709}\u{6ca1}\u{6709}\u{4e0d}\u{8212}\u{670d}\u{ff1f}")
-                Note("\u{6bd4}\u{5982}\u{80f8}\u{53e3}\u{75db}\u{3001}\u{6c14}\u{77ed}\u{3001}\u{5934}\u{6655}\u{3001}\n\u{5173}\u{8282}\u{7279}\u{522b}\u{75bc}")
             }
             .padding(.top, 12)
         } footer: {
-            Button(action: unwell) { Label("\u{6709}\u{70b9}\u{4e0d}\u{8212}\u{670d}", systemImage: "exclamationmark.triangle.fill") }
+            Button(action: unwell) { Label("有点不舒服", systemImage: "exclamationmark.triangle.fill") }
                 .buttonStyle(.danger)
                 .padding(.bottom, 8)
-            Button("\u{6ca1}\u{6709}\u{ff0c}\u{5f00}\u{59cb}\u{8bad}\u{7ec3}", action: start).buttonStyle(.main(.enamel))
+            Button("没有，接着准备", action: next).buttonStyle(.main(.enamel))
         }
     }
+}
+
+/// Shown at once when the red button is tapped. The advice and 120 are here already, so asking never delays help.
+struct UnwellCheckView: View {
+    let confirm: () -> Void
+    let back: () -> Void
+    @Environment(\.openURL) private var openURL
+    @State private var cannotCall = false
+
+    var body: some View {
+        WindowPage(id:32) { key in
+            if key == "拨打 120" {
+                openURL(URL(string:"tel://120")!) { accepted in
+                    if accepted { confirm() } else { cannotCall = true }
+                }
+            } else if key.hasPrefix("点错") { back() } else { confirm() }
+        }.alert("这台设备不能打电话，请用别的电话拨打 120。",isPresented:$cannotCall) { Button("好的") {} }
+    }
+
 }
 
 /// Shown when the user feels unwell, before or during a workout.
 struct StopAndRestView: View {
     let duringWorkout: Bool
+    /// Only before a workout, where nothing has been recorded.
+    var back: (() -> Void)?
+    var doneTitle: String?
     let done: () -> Void
     @Environment(\.openURL) private var openURL
     @State private var cannotCall = false
 
     var body: some View {
-        Page { _ in
+        if duringWorkout && doneTitle == nil {
+            WindowPage(id:33) { key in
+                if key == "拨打 120" { openURL(URL(string:"tel://120")!) { cannotCall = !$0 } }
+                else { done() }
+            }.alert("这台设备不能打电话，请用别的电话拨打 120。",isPresented:$cannotCall) { Button("好的") {} }
+        } else { legacy }
+    }
+
+    private var legacy: some View {
+        Page(back: back) { _ in
             VStack(spacing: 20) {
-                Heading(duringWorkout ? "\u{9a6c}\u{4e0a}\u{505c}\u{4e0b}\u{ff0c}\u{5750}\u{7a33}" : "\u{4eca}\u{5929}\u{5148}\u{4f11}\u{606f}")
+                Heading(duringWorkout ? "马上停下，坐稳" : "今天先休息")
                 // First, so it stays visible at the largest text size on a small phone.
-                Text("\u{5982}\u{679c}\u{80f8}\u{53e3}\u{75db}\u{3001}\u{5598}\u{4e0d}\u{4e0a}\u{6c14}\u{3001}\u{5feb}\u{8981}\u{6655}\u{5012}\u{ff0c}\u{9a6c}\u{4e0a}\u{6253} 120\u{3002}")
+                Text("如果胸口痛、喘不上气、快要晕倒，马上打 120。")
                     .type(28, .semibold)
                     .foregroundStyle(Color.warning)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Note("\u{5750}\u{4e0b}\u{6765}\u{6b47}\u{4e00}\u{6b47}\u{ff0c}\u{544a}\u{8bc9}\u{5bb6}\u{4eba}\u{4e00}\u{58f0}\u{3002}\u{4e0d}\u{8212}\u{670d}\u{4e00}\u{76f4}\u{4e0d}\u{597d}\u{ff0c}\u{8981}\u{53bb}\u{770b}\u{533b}\u{751f}\u{3002}")
-                if cannotCall { Note("\u{8fd9}\u{53f0}\u{8bbe}\u{5907}\u{4e0d}\u{80fd}\u{6253}\u{7535}\u{8bdd}\u{ff0c}\u{8bf7}\u{7528}\u{522b}\u{7684}\u{7535}\u{8bdd}\u{62e8}\u{6253} 120\u{3002}") }
+                Note("坐下来歇一歇，告诉家人一声。不舒服一直不好，要去看医生。")
+                if cannotCall { Note("这台设备不能打电话，请用别的电话拨打 120。") }
             }
-            .padding(.top, 28)
+            .padding(.top, back == nil ? 28 : 4)
         } footer: {
             Button {
                 openURL(URL(string: "tel://120")!) { accepted in cannotCall = !accepted }
             } label: {
-                Label("\u{62e8}\u{6253} 120", systemImage: "phone.fill")
+                Label("拨打 120", systemImage: "phone.fill")
             }
             .buttonStyle(.main(.warning))
             .padding(.bottom, 8)
-            Button(duringWorkout ? "\u{597d}\u{ff0c}\u{4e0d}\u{7ec3}\u{4e86}" : "\u{597d}\u{ff0c}\u{4eca}\u{5929}\u{4e0d}\u{7ec3}", action: done).buttonStyle(.main(.neutral))
+            Button(doneTitle ?? (duringWorkout ? "好，不练了" : "好，今天不练"), action: done).buttonStyle(.second(height: 72))
         }
     }
 }

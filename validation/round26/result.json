@@ -1,0 +1,374 @@
+{
+"01_first_launch_pro": {
+"raw": 1.17,
+"seen": 1.03
+},
+"01_first_launch_se": {
+"raw": 1.31,
+"seen": 1.57
+},
+"02_volume_pro": {
+"raw": 0.9,
+"seen": 1.35
+},
+"02_volume_se": {
+"raw": 1.19,
+"seen": 1.21
+},
+"03_identity_pro": {
+"raw": 0.9,
+"seen": 1.09
+},
+"03_identity_se": {
+"raw": 1.24,
+"seen": 1.21
+},
+"04_character_pick_pro": {
+"raw": 1.42,
+"seen": 1.35
+},
+"04_character_pick_se": {
+"raw": 1.22,
+"seen": 0.84
+},
+"10_home_pro": {
+"raw": 1.12,
+"seen": 1.02
+},
+"10_home_se": {
+"raw": 1.59,
+"seen": 1.47
+},
+"11_prepare_things_pro": {
+"raw": 1.07,
+"seen": 0.99
+},
+"11_prepare_things_se": {
+"raw": 1.61,
+"seen": 1.56
+},
+"12_get_ready_pro": {
+"raw": 0.49,
+"seen": 0.66
+},
+"12_get_ready_se": {
+"raw": 1.14,
+"seen": 1.18
+},
+"13_home_after_pro": {
+"raw": 1.22,
+"seen": 1.1
+},
+"13_home_after_se": {
+"raw": 1.66,
+"seen": 1.37
+},
+"20_warmup_pro": {
+"raw": 0.52,
+"seen": 0.79
+},
+"20_warmup_se": {
+"raw": 1.14,
+"seen": 1.03
+},
+"21_change_pro": {
+"raw": 0.52,
+"seen": 0.81
+},
+"21_change_se": {
+"raw": 1.1,
+"seen": 1.31
+},
+"22_chair_stand_pro": {
+"raw": 0.54,
+"seen": 0.82
+},
+"22_chair_stand_se": {
+"raw": 1.16,
+"seen": 1.27
+},
+"23_wall_push_pro": {
+"raw": 0.58,
+"seen": 0.85
+},
+"23_wall_push_se": {
+"raw": 1.19,
+"seen": 1.08
+},
+"24_row_pro": {
+"raw": 0.55,
+"seen": 0.84
+},
+"24_row_se": {
+"raw": 1.5,
+"seen": 1.38
+},
+"25_wall_hinge_pro": {
+"raw": 0.51,
+"seen": 0.8
+},
+"25_wall_hinge_se": {
+"raw": 0.93,
+"seen": 0.83
+},
+"26_heel_raise_pro": {
+"raw": 0.61,
+"seen": 0.92
+},
+"26_heel_raise_se": {
+"raw": 1.48,
+"seen": 1.46
+},
+"27_hold_pro": {
+"raw": 0.5,
+"seen": 0.71
+},
+"27_hold_se": {
+"raw": 1.26,
+"seen": 1.15
+},
+"28_rest_pro": {
+"raw": 0.51,
+"seen": 0.73
+},
+"28_rest_se": {
+"raw": 1.21,
+"seen": 1.3
+},
+"29_low_volume_pro": {
+"raw": 0.63,
+"seen": 0.79
+},
+"29_low_volume_se": {
+"raw": 1.33,
+"seen": 1.31
+},
+"30_pause_pro": {
+"raw": 1.03,
+"seen": 1.3
+},
+"30_pause_se": {
+"raw": 1.32,
+"seen": 1.35
+},
+"31_pause_skipped_pro": {
+"raw": 1.21,
+"seen": 1.63
+},
+"31_pause_skipped_se": {
+"raw": 1.53,
+"seen": 1.54
+},
+"32_unwell_pro": {
+"raw": 1.22,
+"seen": 1.58
+},
+"32_unwell_se": {
+"raw": 1.53,
+"seen": 1.6
+},
+"33_unwell_rest_pro": {
+"raw": 0.92,
+"seen": 1.21
+},
+"33_unwell_rest_se": {
+"raw": 0.97,
+"seen": 1.1
+},
+"40_checkin_1_pro": {
+"raw": 0.81,
+"seen": 1.03
+},
+"40_checkin_1_se": {
+"raw": 1.01,
+"seen": 0.94
+},
+"41_checkin_2_pro": {
+"raw": 0.59,
+"seen": 0.98
+},
+"41_checkin_2_se": {
+"raw": 0.79,
+"seen": 0.87
+},
+"42_checkin_where_pro": {
+"raw": 0.94,
+"seen": 1.25
+},
+"42_checkin_where_se": {
+"raw": 1.34,
+"seen": 1.26
+},
+"43_checkin_3_pro": {
+"raw": 0.81,
+"seen": 1.02
+},
+"43_checkin_3_se": {
+"raw": 1.04,
+"seen": 0.85
+},
+"44_done_seal_pro": {
+"raw": 0.53,
+"seen": 0.65
+},
+"44_done_seal_se": {
+"raw": 0.68,
+"seen": 0.69
+},
+"45_done_part_pro": {
+"raw": 0.4,
+"seen": 0.59
+},
+"45_done_part_se": {
+"raw": 0.57,
+"seen": 0.64
+},
+"46_reminder_pro": {
+"raw": 1.3,
+"seen": 1.74
+},
+"46_reminder_se": {
+"raw": 1.5,
+"seen": 1.63
+},
+"50_calendar_pro": {
+"raw": 0.72,
+"seen": 1.1
+},
+"50_calendar_se": {
+"raw": 1.15,
+"seen": 1.54
+},
+"51_calendar_empty_pro": {
+"raw": 0.85,
+"seen": 1.29
+},
+"51_calendar_empty_se": {
+"raw": 1.35,
+"seen": 1.8
+},
+"60_settings_pro": {
+"raw": 0.72,
+"seen": 0.91
+},
+"60_settings_se": {
+"raw": 1.25,
+"seen": 1.17
+},
+"61_address_pro": {
+"raw": 0.98,
+"seen": 1.22
+},
+"61_address_se": {
+"raw": 1.24,
+"seen": 1.3
+},
+"62_role_pro": {
+"raw": 0.95,
+"seen": 1.13
+},
+"62_role_se": {
+"raw": 1.24,
+"seen": 1.02
+},
+"63_again_today_pro": {
+"raw": 1.37,
+"seen": 1.6
+},
+"63_again_today_se": {
+"raw": 1.54,
+"seen": 1.59
+},
+"64_resume_pro": {
+"raw": 0.89,
+"seen": 1.21
+},
+"64_resume_se": {
+"raw": 1.14,
+"seen": 1.16
+},
+"65_last_time_pro": {
+"raw": 1.3,
+"seen": 1.83
+},
+"65_last_time_se": {
+"raw": 1.63,
+"seen": 1.55
+},
+"70_family_pro": {
+"raw": 0.6,
+"seen": 0.66
+},
+"71_family_one_pro": {
+"raw": 1.06,
+"seen": 1.71
+},
+"72_family_empty_pro": {
+"raw": 0.86,
+"seen": 1.23
+},
+"73_family_add_pro": {
+"raw": 0.48,
+"seen": 0.48
+},
+"74_family_invite_pro": {
+"raw": 4.97,
+"seen": 6.54
+},
+"75_join_pro": {
+"raw": 0.8,
+"seen": 1.24
+},
+"75_join_se": {
+"raw": 1.17,
+"seen": 1.37
+},
+"76_consent_pro": {
+"raw": 1.09,
+"seen": 1.55
+},
+"76_consent_se": {
+"raw": 1.27,
+"seen": 1.16
+},
+"77_who_can_see_pro": {
+"raw": 0.71,
+"seen": 0.96
+},
+"77_who_can_see_se": {
+"raw": 0.91,
+"seen": 0.84
+},
+"80_companion_ask_pro": {
+"raw": 1.29,
+"seen": 1.34
+},
+"80_companion_ask_se": {
+"raw": 1.64,
+"seen": 1.67
+},
+"81_companion_after_pro": {
+"raw": 1.34,
+"seen": 1.34
+},
+"81_companion_after_se": {
+"raw": 1.76,
+"seen": 1.82
+},
+"82_table_length_pro": {
+"raw": 1.08,
+"seen": 1.3
+},
+"82_table_length_se": {
+"raw": 1.46,
+"seen": 1.34
+},
+"83_companion_settings_pro": {
+"raw": 1.15,
+"seen": 1.2
+},
+"83_companion_settings_se": {
+"raw": 1.56,
+"seen": 1.56
+}
+}

@@ -1,0 +1,6013 @@
+{
+ "notes": {
+  "TT": "two-digit index in ui18.NAMES, 00 = 小寒 ... 23 = 冬至",
+  "order": "layers are listed back to front; points, origin at the screen's top left (393 x 852, or 375 x 667 for se)",
+  "offset": "offset_y = H * 0.5 * 1.04 * (1 - grow), down; clip to the view box; grow 0 = do not draw",
+  "today": "scenes in which the mockups never show red have no today_ picture",
+  "scroll": "n = min(12, sessions this month); 0 sessions: scroll_view_1 without scroll_today (screen 51)",
+  "curtain": "cloth_345x172_0..6 and cloth_327x124_0..6_se: 0 closed (same as cloth_<size>), 6 gathered at the sides. The mockup's open window shows no cloth at all, so remove it after frame 6. Draw above pane_frame.",
+  "page": "the page colour (#F5F5EF, white cards #FFFEFA) is already under the lower part of every room_"
+ },
+ "palette": {
+  "00": {
+   "term": "小寒",
+   "sky": "#D6E1E7",
+   "sun": "#FAFCFB"
+  },
+  "01": {
+   "term": "大寒",
+   "sky": "#F1E4C9",
+   "sun": "#FFF8E3"
+  },
+  "02": {
+   "term": "立春",
+   "sky": "#E6EBDD",
+   "sun": "#FFFDF0"
+  },
+  "03": {
+   "term": "雨水",
+   "sky": "#DCE6E3",
+   "sun": "#F5F8F2"
+  },
+  "04": {
+   "term": "惊蛰",
+   "sky": "#E9EBD3",
+   "sun": "#FFFBE6"
+  },
+  "05": {
+   "term": "春分",
+   "sky": "#F1E6DC",
+   "sun": "#FFF9EE"
+  },
+  "06": {
+   "term": "清明",
+   "sky": "#DDE9E4",
+   "sun": "#FAFCF5"
+  },
+  "07": {
+   "term": "谷雨",
+   "sky": "#DFE8D6",
+   "sun": "#F8FAEC"
+  },
+  "08": {
+   "term": "立夏",
+   "sky": "#E5EDD2",
+   "sun": "#FFFDE9"
+  },
+  "09": {
+   "term": "小满",
+   "sky": "#F0EBC9",
+   "sun": "#FFFBE2"
+  },
+  "10": {
+   "term": "芒种",
+   "sky": "#F5E8BE",
+   "sun": "#FFF8DC"
+  },
+  "11": {
+   "term": "夏至",
+   "sky": "#D9EADF",
+   "sun": "#FFFDEB"
+  },
+  "12": {
+   "term": "小暑",
+   "sky": "#CFE5E2",
+   "sun": "#FBFDF2"
+  },
+  "13": {
+   "term": "大暑",
+   "sky": "#F3E2C0",
+   "sun": "#FFF6DA"
+  },
+  "14": {
+   "term": "立秋",
+   "sky": "#F1E6CC",
+   "sun": "#FFF8E4"
+  },
+  "15": {
+   "term": "处暑",
+   "sky": "#E3E9E0",
+   "sun": "#FFFCEF"
+  },
+  "16": {
+   "term": "白露",
+   "sky": "#E4EAEA",
+   "sun": "#FFFEF6"
+  },
+  "17": {
+   "term": "秋分",
+   "sky": "#F4E3C2",
+   "sun": "#FFF7DF"
+  },
+  "18": {
+   "term": "寒露",
+   "sky": "#EFDDC3",
+   "sun": "#FFF5E2"
+  },
+  "19": {
+   "term": "霜降",
+   "sky": "#ECD9C6",
+   "sun": "#FFF3E4"
+  },
+  "20": {
+   "term": "立冬",
+   "sky": "#E3E3DB",
+   "sun": "#FFFBEF"
+  },
+  "21": {
+   "term": "小雪",
+   "sky": "#DDE4E6",
+   "sun": "#FBFCF8"
+  },
+  "22": {
+   "term": "大雪",
+   "sky": "#D3DDE2",
+   "sun": "#F8FAF9"
+  },
+  "23": {
+   "term": "冬至",
+   "sky": "#EBDFCB",
+   "sun": "#FFF6E0"
+  }
+ },
+ "screens": {
+  "01_first_launch": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "door",
+      "sun": {
+       "cx": 204.36,
+       "cy": 163.5,
+       "r": 62
+      },
+      "grow": 0,
+      "H": 351
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_door_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 351
+     },
+     {
+      "picture": "room_door",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 545
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     },
+     {
+      "picture": "room_door_curtain",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 545
+     }
+    ],
+    "scene": "door",
+    "floor_y": 493,
+    "sill_y": 351,
+    "transform": {
+     "W": 393,
+     "s": 0.745,
+     "x0": 150,
+     "floor_offset": 18.0,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 545,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "door",
+      "sun": {
+       "cx": 195.0,
+       "cy": 120.0,
+       "r": 50
+      },
+      "grow": 0,
+      "H": 250
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_door_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 250
+     },
+     {
+      "picture": "room_door_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 400
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     },
+     {
+      "picture": "room_door_curtain_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 400
+     }
+    ],
+    "scene": "door",
+    "floor_y": 360,
+    "sill_y": 250,
+    "transform": {
+     "W": 375,
+     "s": 0.58,
+     "x0": 150,
+     "floor_offset": 14.013,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 400,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "02_volume": {
+   "pro": {
+    "layers": [
+     {
+      "picture": "room_wall",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 440
+     }
+    ],
+    "rim": {
+     "y": 440,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "layers": [
+     {
+      "picture": "room_wall_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 290
+     }
+    ],
+    "rim": {
+     "y": 290,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "03_identity": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "card",
+      "sun": {
+       "cx": 300.0,
+       "cy": 250.827,
+       "r": 20
+      },
+      "grow": 0,
+      "H": 108
+     },
+     {
+      "scene": "pane_94x112",
+      "n": 3,
+      "sun": {
+       "cx": 98.62,
+       "cy": 553.678,
+       "r": 11.31
+      },
+      "grow": 0.95,
+      "H": 87
+     },
+     {
+      "scene": "pane_94x112",
+      "n": 2,
+      "sun": {
+       "cx": 205.62,
+       "cy": 553.678,
+       "r": 11.31
+      },
+      "grow": 0,
+      "H": 87
+     },
+     {
+      "scene": "pane_94x112",
+      "n": 4,
+      "sun": {
+       "cx": 312.62,
+       "cy": 553.678,
+       "r": 11.31
+      },
+      "grow": 0.95,
+      "H": 87
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_card_<TT>",
+      "group": "scenery_view",
+      "x": 24,
+      "y": 206.188,
+      "w": 345,
+      "h": 108
+     },
+     {
+      "picture": "room_card",
+      "group": "rooms",
+      "x": 24,
+      "y": 206.188,
+      "w": 345,
+      "h": 186
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     },
+     {
+      "picture": "room_wall",
+      "group": "rooms",
+      "x": 24,
+      "y": 486.188,
+      "w": 345,
+      "h": 186,
+      "clip": [
+       24,
+       486.188,
+       345,
+       254
+      ],
+      "clip_corner_radius": 24,
+      "note": "crop, do not scale; plain colour #C5D8DB"
+     },
+     {
+      "picture": "view_pane_94x112_3_<TT>",
+      "group": "panes",
+      "x": 51.5,
+      "y": 530.188,
+      "w": 76,
+      "h": 87
+     },
+     {
+      "picture": "today_pane_94x112_<TT>",
+      "group": "panes",
+      "x": 51.5,
+      "y": 530.188,
+      "w": 76,
+      "h": 87,
+      "clip": [
+       51.5,
+       530.188,
+       76,
+       87
+      ],
+      "grow": 0.95,
+      "H": 87,
+      "offset_y": 2.262,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_94x112",
+      "group": "panes",
+      "x": 37.5,
+      "y": 521.188,
+      "w": 104,
+      "h": 116
+     },
+     {
+      "picture": "view_pane_94x112_2_<TT>",
+      "group": "panes",
+      "x": 158.5,
+      "y": 530.188,
+      "w": 76,
+      "h": 87
+     },
+     {
+      "picture": "pane_frame_94x112",
+      "group": "panes",
+      "x": 144.5,
+      "y": 521.188,
+      "w": 104,
+      "h": 116
+     },
+     {
+      "picture": "view_pane_94x112_4_<TT>",
+      "group": "panes",
+      "x": 265.5,
+      "y": 530.188,
+      "w": 76,
+      "h": 87
+     },
+     {
+      "picture": "today_pane_94x112_<TT>",
+      "group": "panes",
+      "x": 265.5,
+      "y": 530.188,
+      "w": 76,
+      "h": 87,
+      "clip": [
+       265.5,
+       530.188,
+       76,
+       87
+      ],
+      "grow": 0.95,
+      "H": 87,
+      "offset_y": 2.262,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_94x112",
+      "group": "panes",
+      "x": 251.5,
+      "y": 521.188,
+      "w": 104,
+      "h": 116
+     }
+    ],
+    "scene": "card",
+    "floor_y": 371.188,
+    "sill_y": 314.188,
+    "transform": {
+     "W": 345,
+     "s": 0.298,
+     "x0": -20,
+     "floor_offset": 7.19,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      24,
+      206.188
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "clip_of_room": {
+     "rect": [
+      24,
+      206.188,
+      345,
+      254
+     ],
+     "corner_radius": 24,
+     "note": "inside the 4 pt border of the button"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "card",
+      "sun": {
+       "cx": 285.6,
+       "cy": 176.876,
+       "r": 20
+      },
+      "grow": 0,
+      "H": 96
+     },
+     {
+      "scene": "pane_90x88",
+      "n": 3,
+      "sun": {
+       "cx": 93.14,
+       "cy": 439.526,
+       "r": 8.19
+      },
+      "grow": 0.95,
+      "H": 63
+     },
+     {
+      "scene": "pane_90x88",
+      "n": 2,
+      "sun": {
+       "cx": 196.14,
+       "cy": 439.526,
+       "r": 8.19
+      },
+      "grow": 0,
+      "H": 63
+     },
+     {
+      "scene": "pane_90x88",
+      "n": 4,
+      "sun": {
+       "cx": 299.14,
+       "cy": 439.526,
+       "r": 8.19
+      },
+      "grow": 0.95,
+      "H": 63
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_card_<TT>_se",
+      "group": "scenery_view",
+      "x": 24,
+      "y": 137.516,
+      "w": 327,
+      "h": 96
+     },
+     {
+      "picture": "room_card_se",
+      "group": "rooms",
+      "x": 24,
+      "y": 137.516,
+      "w": 327,
+      "h": 164
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     },
+     {
+      "picture": "room_wall_se",
+      "group": "rooms",
+      "x": 24,
+      "y": 377.516,
+      "w": 327,
+      "h": 164,
+      "clip": [
+       24,
+       377.516,
+       327,
+       222
+      ],
+      "clip_corner_radius": 24,
+      "note": "crop, do not scale; plain colour #C5D8DB"
+     },
+     {
+      "picture": "view_pane_90x88_3_<TT>_se",
+      "group": "panes",
+      "x": 48.5,
+      "y": 422.516,
+      "w": 72,
+      "h": 63
+     },
+     {
+      "picture": "today_pane_90x88_<TT>_se",
+      "group": "panes",
+      "x": 48.5,
+      "y": 422.516,
+      "w": 72,
+      "h": 63,
+      "clip": [
+       48.5,
+       422.516,
+       72,
+       63
+      ],
+      "grow": 0.95,
+      "H": 63,
+      "offset_y": 1.638,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_90x88_se",
+      "group": "panes",
+      "x": 34.5,
+      "y": 413.516,
+      "w": 100,
+      "h": 92
+     },
+     {
+      "picture": "view_pane_90x88_2_<TT>_se",
+      "group": "panes",
+      "x": 151.5,
+      "y": 422.516,
+      "w": 72,
+      "h": 63
+     },
+     {
+      "picture": "pane_frame_90x88_se",
+      "group": "panes",
+      "x": 137.5,
+      "y": 413.516,
+      "w": 100,
+      "h": 92
+     },
+     {
+      "picture": "view_pane_90x88_4_<TT>_se",
+      "group": "panes",
+      "x": 254.5,
+      "y": 422.516,
+      "w": 72,
+      "h": 63
+     },
+     {
+      "picture": "today_pane_90x88_<TT>_se",
+      "group": "panes",
+      "x": 254.5,
+      "y": 422.516,
+      "w": 72,
+      "h": 63,
+      "clip": [
+       254.5,
+       422.516,
+       72,
+       63
+      ],
+      "grow": 0.95,
+      "H": 63,
+      "offset_y": 1.638,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_90x88_se",
+      "group": "panes",
+      "x": 240.5,
+      "y": 413.516,
+      "w": 100,
+      "h": 92
+     }
+    ],
+    "scene": "card",
+    "floor_y": 283.516,
+    "sill_y": 233.516,
+    "transform": {
+     "W": 327,
+     "s": 0.262,
+     "x0": -20,
+     "floor_offset": 6.34,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      24,
+      137.516
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "clip_of_room": {
+     "rect": [
+      24,
+      137.516,
+      327,
+      222
+     ],
+     "corner_radius": 24,
+     "note": "inside the 4 pt border of the button"
+    }
+   }
+  },
+  "04_character_pick": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "pick",
+      "sun": {
+       "cx": 310.47,
+       "cy": 106.56,
+       "r": 49.933
+      },
+      "grow": 0,
+      "H": 296
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pick_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 296
+     },
+     {
+      "picture": "room_pick",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 452
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "pick",
+    "floor_y": 410,
+    "sill_y": 296,
+    "transform": {
+     "W": 393,
+     "s": 0.6,
+     "x0": 80,
+     "floor_offset": 14.497,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 452,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "pick",
+      "sun": {
+       "cx": 296.25,
+       "cy": 69.48,
+       "r": 34.121
+      },
+      "grow": 0,
+      "H": 193
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pick_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 193
+     },
+     {
+      "picture": "room_pick_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 300
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "pick",
+    "floor_y": 271,
+    "sill_y": 193,
+    "transform": {
+     "W": 375,
+     "s": 0.41,
+     "x0": -90,
+     "floor_offset": 9.906,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 300,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "10_home": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "home",
+      "sun": {
+       "cx": 265.275,
+       "cy": 142,
+       "r": 42
+      },
+      "grow": 0,
+      "H": 392
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_home_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 392
+     },
+     {
+      "picture": "today_home_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 392,
+      "clip": [
+       0,
+       0,
+       393,
+       392
+      ],
+      "grow": 0,
+      "H": 392,
+      "offset_y": 203.84,
+      "hidden": true
+     },
+     {
+      "picture": "room_home",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 556
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "home",
+    "floor_y": 512,
+    "sill_y": 392,
+    "transform": {
+     "W": 393,
+     "s": 0.63,
+     "x0": 176,
+     "floor_offset": 15.221,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 556,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "home",
+      "sun": {
+       "cx": 253.125,
+       "cy": 88,
+       "r": 34
+      },
+      "grow": 0,
+      "H": 294
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_home_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 294
+     },
+     {
+      "picture": "today_home_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 294,
+      "clip": [
+       0,
+       0,
+       375,
+       294
+      ],
+      "grow": 0,
+      "H": 294,
+      "offset_y": 152.88,
+      "hidden": true
+     },
+     {
+      "picture": "room_home_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 424
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "home",
+    "floor_y": 389,
+    "sill_y": 294,
+    "transform": {
+     "W": 375,
+     "s": 0.5,
+     "x0": 176,
+     "floor_offset": 12.081,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 424,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "11_prepare_things": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "things",
+      "sun": {
+       "cx": 235.8,
+       "cy": 170,
+       "r": 56
+      },
+      "grow": 0,
+      "H": 453
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_things_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 453
+     },
+     {
+      "picture": "room_things",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 640
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "things",
+    "floor_y": 590,
+    "sill_y": 453,
+    "transform": {
+     "W": 393,
+     "s": 0.72,
+     "x0": 160,
+     "floor_offset": 17.396,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 640,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "things",
+      "sun": {
+       "cx": 225.0,
+       "cy": 92,
+       "r": 40
+      },
+      "grow": 0,
+      "H": 346
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_things_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 346
+     },
+     {
+      "picture": "room_things_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 488
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "things",
+    "floor_y": 450,
+    "sill_y": 346,
+    "transform": {
+     "W": 375,
+     "s": 0.55,
+     "x0": 160,
+     "floor_offset": 13.289,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 488,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "12_get_ready": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 152,
+       "r": 62
+      },
+      "grow": 0,
+      "H": 418
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418
+     },
+     {
+      "picture": "today_train_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418,
+      "clip": [
+       0,
+       0,
+       393,
+       418
+      ],
+      "grow": 0,
+      "H": 418,
+      "offset_y": 217.36,
+      "hidden": true
+     },
+     {
+      "picture": "room_train",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 612
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 560,
+    "sill_y": 418,
+    "transform": {
+     "W": 393,
+     "s": 0.745,
+     "x0": 150,
+     "floor_offset": 18,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 612,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 92,
+       "r": 52
+      },
+      "grow": 0,
+      "H": 314
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314
+     },
+     {
+      "picture": "today_train_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314,
+      "clip": [
+       0,
+       0,
+       375,
+       314
+      ],
+      "grow": 0,
+      "H": 314,
+      "offset_y": 163.28,
+      "hidden": true
+     },
+     {
+      "picture": "room_train_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 448
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 414,
+    "sill_y": 314,
+    "transform": {
+     "W": 375,
+     "s": 0.575,
+     "x0": 150,
+     "floor_offset": 12,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 448,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "13_home_after": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "home",
+      "sun": {
+       "cx": 265.275,
+       "cy": 142,
+       "r": 42
+      },
+      "grow": 0.96,
+      "H": 392
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_home_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 392
+     },
+     {
+      "picture": "today_home_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 392,
+      "clip": [
+       0,
+       0,
+       393,
+       392
+      ],
+      "grow": 0.96,
+      "H": 392,
+      "offset_y": 8.154,
+      "hidden": false
+     },
+     {
+      "picture": "room_home",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 556
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "home",
+    "floor_y": 512,
+    "sill_y": 392,
+    "transform": {
+     "W": 393,
+     "s": 0.63,
+     "x0": 176,
+     "floor_offset": 15.221,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 556,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "home",
+      "sun": {
+       "cx": 253.125,
+       "cy": 88,
+       "r": 34
+      },
+      "grow": 0.96,
+      "H": 294
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_home_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 294
+     },
+     {
+      "picture": "today_home_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 294,
+      "clip": [
+       0,
+       0,
+       375,
+       294
+      ],
+      "grow": 0.96,
+      "H": 294,
+      "offset_y": 6.115,
+      "hidden": false
+     },
+     {
+      "picture": "room_home_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 424
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "home",
+    "floor_y": 389,
+    "sill_y": 294,
+    "transform": {
+     "W": 375,
+     "s": 0.5,
+     "x0": 176,
+     "floor_offset": 12.081,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 424,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "20_warmup": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 152,
+       "r": 62
+      },
+      "grow": 0,
+      "H": 418
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418
+     },
+     {
+      "picture": "today_train_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418,
+      "clip": [
+       0,
+       0,
+       393,
+       418
+      ],
+      "grow": 0,
+      "H": 418,
+      "offset_y": 217.36,
+      "hidden": true
+     },
+     {
+      "picture": "room_train",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 612
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 560,
+    "sill_y": 418,
+    "transform": {
+     "W": 393,
+     "s": 0.745,
+     "x0": 110,
+     "floor_offset": 18,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 612,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 92,
+       "r": 52
+      },
+      "grow": 0,
+      "H": 314
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314
+     },
+     {
+      "picture": "today_train_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314,
+      "clip": [
+       0,
+       0,
+       375,
+       314
+      ],
+      "grow": 0,
+      "H": 314,
+      "offset_y": 163.28,
+      "hidden": true
+     },
+     {
+      "picture": "room_train_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 448
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 414,
+    "sill_y": 314,
+    "transform": {
+     "W": 375,
+     "s": 0.575,
+     "x0": 110,
+     "floor_offset": 12,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 448,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "21_change": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 152,
+       "r": 62
+      },
+      "grow": 0.0,
+      "H": 418
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418
+     },
+     {
+      "picture": "today_train_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418,
+      "clip": [
+       0,
+       0,
+       393,
+       418
+      ],
+      "grow": 0.0,
+      "H": 418,
+      "offset_y": 217.36,
+      "hidden": true
+     },
+     {
+      "picture": "room_train",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 612
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 560,
+    "sill_y": 418,
+    "transform": {
+     "W": 393,
+     "s": 0.745,
+     "x0": 150,
+     "floor_offset": 18,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 612,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 92,
+       "r": 52
+      },
+      "grow": 0.0,
+      "H": 314
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314
+     },
+     {
+      "picture": "today_train_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314,
+      "clip": [
+       0,
+       0,
+       375,
+       314
+      ],
+      "grow": 0.0,
+      "H": 314,
+      "offset_y": 163.28,
+      "hidden": true
+     },
+     {
+      "picture": "room_train_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 448
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 414,
+    "sill_y": 314,
+    "transform": {
+     "W": 375,
+     "s": 0.575,
+     "x0": 150,
+     "floor_offset": 12,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 448,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "22_chair_stand": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 152,
+       "r": 62
+      },
+      "grow": 0.28,
+      "H": 418
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418
+     },
+     {
+      "picture": "today_train_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418,
+      "clip": [
+       0,
+       0,
+       393,
+       418
+      ],
+      "grow": 0.28,
+      "H": 418,
+      "offset_y": 156.499,
+      "hidden": false
+     },
+     {
+      "picture": "room_train",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 612
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 560,
+    "sill_y": 418,
+    "transform": {
+     "W": 393,
+     "s": 0.745,
+     "x0": 150,
+     "floor_offset": 18,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 612,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 92,
+       "r": 52
+      },
+      "grow": 0.28,
+      "H": 314
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314
+     },
+     {
+      "picture": "today_train_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314,
+      "clip": [
+       0,
+       0,
+       375,
+       314
+      ],
+      "grow": 0.28,
+      "H": 314,
+      "offset_y": 117.562,
+      "hidden": false
+     },
+     {
+      "picture": "room_train_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 448
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 414,
+    "sill_y": 314,
+    "transform": {
+     "W": 375,
+     "s": 0.575,
+     "x0": 150,
+     "floor_offset": 12,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 448,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "23_wall_push": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 152,
+       "r": 62
+      },
+      "grow": 0.37,
+      "H": 418
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418
+     },
+     {
+      "picture": "today_train_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418,
+      "clip": [
+       0,
+       0,
+       393,
+       418
+      ],
+      "grow": 0.37,
+      "H": 418,
+      "offset_y": 136.937,
+      "hidden": false
+     },
+     {
+      "picture": "room_train",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 612
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 560,
+    "sill_y": 418,
+    "transform": {
+     "W": 393,
+     "s": 0.745,
+     "x0": 134.483,
+     "floor_offset": 18,
+     "mirrored": true,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + W - (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "side_wall": "drawn in the figure pictures of this move",
+    "rim": {
+     "y": 612,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 92,
+       "r": 52
+      },
+      "grow": 0.37,
+      "H": 314
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314
+     },
+     {
+      "picture": "today_train_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314,
+      "clip": [
+       0,
+       0,
+       375,
+       314
+      ],
+      "grow": 0.37,
+      "H": 314,
+      "offset_y": 102.866,
+      "hidden": false
+     },
+     {
+      "picture": "room_train_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 448
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 414,
+    "sill_y": 314,
+    "transform": {
+     "W": 375,
+     "s": 0.575,
+     "x0": 9.826,
+     "floor_offset": 12,
+     "mirrored": true,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + W - (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "side_wall": "drawn in the figure pictures of this move",
+    "rim": {
+     "y": 448,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "24_row": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 152,
+       "r": 62
+      },
+      "grow": 0.45,
+      "H": 418
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418
+     },
+     {
+      "picture": "today_train_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418,
+      "clip": [
+       0,
+       0,
+       393,
+       418
+      ],
+      "grow": 0.45,
+      "H": 418,
+      "offset_y": 119.548,
+      "hidden": false
+     },
+     {
+      "picture": "room_train",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 612
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 560,
+    "sill_y": 418,
+    "transform": {
+     "W": 393,
+     "s": 0.745,
+     "x0": 195,
+     "floor_offset": 18,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 612,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 92,
+       "r": 52
+      },
+      "grow": 0.45,
+      "H": 314
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314
+     },
+     {
+      "picture": "today_train_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314,
+      "clip": [
+       0,
+       0,
+       375,
+       314
+      ],
+      "grow": 0.45,
+      "H": 314,
+      "offset_y": 89.804,
+      "hidden": false
+     },
+     {
+      "picture": "room_train_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 448
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 414,
+    "sill_y": 314,
+    "transform": {
+     "W": 375,
+     "s": 0.575,
+     "x0": 195,
+     "floor_offset": 12,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 448,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "25_wall_hinge": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 152,
+       "r": 62
+      },
+      "grow": 0.52,
+      "H": 418
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418
+     },
+     {
+      "picture": "today_train_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418,
+      "clip": [
+       0,
+       0,
+       393,
+       418
+      ],
+      "grow": 0.52,
+      "H": 418,
+      "offset_y": 104.333,
+      "hidden": false
+     },
+     {
+      "picture": "room_train",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 612
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 560,
+    "sill_y": 418,
+    "transform": {
+     "W": 393,
+     "s": 0.745,
+     "x0": 195,
+     "floor_offset": 18,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "side_wall": "drawn in the figure pictures of this move",
+    "rim": {
+     "y": 612,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 92,
+       "r": 52
+      },
+      "grow": 0.52,
+      "H": 314
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314
+     },
+     {
+      "picture": "today_train_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314,
+      "clip": [
+       0,
+       0,
+       375,
+       314
+      ],
+      "grow": 0.52,
+      "H": 314,
+      "offset_y": 78.374,
+      "hidden": false
+     },
+     {
+      "picture": "room_train_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 448
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 414,
+    "sill_y": 314,
+    "transform": {
+     "W": 375,
+     "s": 0.575,
+     "x0": 195,
+     "floor_offset": 12,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "side_wall": "drawn in the figure pictures of this move",
+    "rim": {
+     "y": 448,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "26_heel_raise": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 152,
+       "r": 62
+      },
+      "grow": 0.58,
+      "H": 418
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418
+     },
+     {
+      "picture": "today_train_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418,
+      "clip": [
+       0,
+       0,
+       393,
+       418
+      ],
+      "grow": 0.58,
+      "H": 418,
+      "offset_y": 91.291,
+      "hidden": false
+     },
+     {
+      "picture": "room_train",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 612
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 560,
+    "sill_y": 418,
+    "transform": {
+     "W": 393,
+     "s": 0.745,
+     "x0": 160,
+     "floor_offset": 18,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 612,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 92,
+       "r": 52
+      },
+      "grow": 0.58,
+      "H": 314
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314
+     },
+     {
+      "picture": "today_train_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314,
+      "clip": [
+       0,
+       0,
+       375,
+       314
+      ],
+      "grow": 0.58,
+      "H": 314,
+      "offset_y": 68.578,
+      "hidden": false
+     },
+     {
+      "picture": "room_train_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 448
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 414,
+    "sill_y": 314,
+    "transform": {
+     "W": 375,
+     "s": 0.575,
+     "x0": 160,
+     "floor_offset": 12,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 448,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "27_hold": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 152,
+       "r": 62
+      },
+      "grow": 0.62,
+      "H": 418
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418
+     },
+     {
+      "picture": "today_train_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418,
+      "clip": [
+       0,
+       0,
+       393,
+       418
+      ],
+      "grow": 0.62,
+      "H": 418,
+      "offset_y": 82.597,
+      "hidden": false
+     },
+     {
+      "picture": "room_train",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 612
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 560,
+    "sill_y": 418,
+    "transform": {
+     "W": 393,
+     "s": 0.745,
+     "x0": 150,
+     "floor_offset": 18,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 612,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 92,
+       "r": 52
+      },
+      "grow": 0.62,
+      "H": 314
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314
+     },
+     {
+      "picture": "today_train_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314,
+      "clip": [
+       0,
+       0,
+       375,
+       314
+      ],
+      "grow": 0.62,
+      "H": 314,
+      "offset_y": 62.046,
+      "hidden": false
+     },
+     {
+      "picture": "room_train_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 448
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 414,
+    "sill_y": 314,
+    "transform": {
+     "W": 375,
+     "s": 0.575,
+     "x0": 150,
+     "floor_offset": 12,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 448,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "28_rest": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 152,
+       "r": 62
+      },
+      "grow": 0.63,
+      "H": 418
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418
+     },
+     {
+      "picture": "today_train_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418,
+      "clip": [
+       0,
+       0,
+       393,
+       418
+      ],
+      "grow": 0.63,
+      "H": 418,
+      "offset_y": 80.423,
+      "hidden": false
+     },
+     {
+      "picture": "room_train",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 612
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 560,
+    "sill_y": 418,
+    "transform": {
+     "W": 393,
+     "s": 0.745,
+     "x0": 150,
+     "floor_offset": 18,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 612,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 92,
+       "r": 52
+      },
+      "grow": 0.63,
+      "H": 314
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314
+     },
+     {
+      "picture": "today_train_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314,
+      "clip": [
+       0,
+       0,
+       375,
+       314
+      ],
+      "grow": 0.63,
+      "H": 314,
+      "offset_y": 60.414,
+      "hidden": false
+     },
+     {
+      "picture": "room_train_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 448
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 414,
+    "sill_y": 314,
+    "transform": {
+     "W": 375,
+     "s": 0.575,
+     "x0": 150,
+     "floor_offset": 12,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 448,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "29_low_volume": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 152,
+       "r": 62
+      },
+      "grow": 0.3,
+      "H": 418
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418
+     },
+     {
+      "picture": "today_train_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 418,
+      "clip": [
+       0,
+       0,
+       393,
+       418
+      ],
+      "grow": 0.3,
+      "H": 418,
+      "offset_y": 152.152,
+      "hidden": false
+     },
+     {
+      "picture": "room_train",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 612
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 560,
+    "sill_y": 418,
+    "transform": {
+     "W": 393,
+     "s": 0.745,
+     "x0": 150,
+     "floor_offset": 18,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 612,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "train",
+      "sun": {
+       "cx": 302,
+       "cy": 92,
+       "r": 52
+      },
+      "grow": 0.3,
+      "H": 314
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_train_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314
+     },
+     {
+      "picture": "today_train_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 314,
+      "clip": [
+       0,
+       0,
+       375,
+       314
+      ],
+      "grow": 0.3,
+      "H": 314,
+      "offset_y": 114.296,
+      "hidden": false
+     },
+     {
+      "picture": "room_train_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 448
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "train",
+    "floor_y": 414,
+    "sill_y": 314,
+    "transform": {
+     "W": 375,
+     "s": 0.575,
+     "x0": 150,
+     "floor_offset": 12,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 448,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "30_pause": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "pause",
+      "sun": {
+       "cx": 310.47,
+       "cy": 77.4,
+       "r": 36.617
+      },
+      "grow": 0.52,
+      "H": 215
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pause_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 215
+     },
+     {
+      "picture": "today_pause_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 215,
+      "clip": [
+       0,
+       0,
+       393,
+       215
+      ],
+      "grow": 0.52,
+      "H": 215,
+      "offset_y": 53.664,
+      "hidden": false
+     },
+     {
+      "picture": "room_pause",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 330
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "pause",
+    "floor_y": 299,
+    "sill_y": 215,
+    "transform": {
+     "W": 393,
+     "s": 0.44,
+     "x0": 150,
+     "floor_offset": 10.631,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 330,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "pause",
+      "sun": {
+       "cx": 296.25,
+       "cy": 50.04,
+       "r": 24.134
+      },
+      "grow": 0.52,
+      "H": 139
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pause_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 139
+     },
+     {
+      "picture": "today_pause_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 139,
+      "clip": [
+       0,
+       0,
+       375,
+       139
+      ],
+      "grow": 0.52,
+      "H": 139,
+      "offset_y": 34.694,
+      "hidden": false
+     },
+     {
+      "picture": "room_pause_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 214
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "pause",
+    "floor_y": 194,
+    "sill_y": 139,
+    "transform": {
+     "W": 375,
+     "s": 0.29,
+     "x0": 150,
+     "floor_offset": 7.007,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 214,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "31_pause_skipped": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "pause",
+      "sun": {
+       "cx": 310.47,
+       "cy": 77.4,
+       "r": 36.617
+      },
+      "grow": 0.52,
+      "H": 215
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pause_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 215
+     },
+     {
+      "picture": "today_pause_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 215,
+      "clip": [
+       0,
+       0,
+       393,
+       215
+      ],
+      "grow": 0.52,
+      "H": 215,
+      "offset_y": 53.664,
+      "hidden": false
+     },
+     {
+      "picture": "room_pause",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 330
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "pause",
+    "floor_y": 299,
+    "sill_y": 215,
+    "transform": {
+     "W": 393,
+     "s": 0.44,
+     "x0": 150,
+     "floor_offset": 10.631,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 330,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "pause",
+      "sun": {
+       "cx": 296.25,
+       "cy": 50.04,
+       "r": 24.134
+      },
+      "grow": 0.52,
+      "H": 139
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pause_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 139
+     },
+     {
+      "picture": "today_pause_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 139,
+      "clip": [
+       0,
+       0,
+       375,
+       139
+      ],
+      "grow": 0.52,
+      "H": 139,
+      "offset_y": 34.694,
+      "hidden": false
+     },
+     {
+      "picture": "room_pause_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 214
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "pause",
+    "floor_y": 194,
+    "sill_y": 139,
+    "transform": {
+     "W": 375,
+     "s": 0.29,
+     "x0": 150,
+     "floor_offset": 7.007,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 214,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "32_unwell": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "unwell",
+      "sun": {
+       "cx": 310.47,
+       "cy": 73.08,
+       "r": 36.617
+      },
+      "grow": 0.52,
+      "H": 203
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_unwell_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 203
+     },
+     {
+      "picture": "today_unwell_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 203,
+      "clip": [
+       0,
+       0,
+       393,
+       203
+      ],
+      "grow": 0.52,
+      "H": 203,
+      "offset_y": 50.669,
+      "hidden": false
+     },
+     {
+      "picture": "room_unwell",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 318
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "unwell",
+    "floor_y": 287,
+    "sill_y": 203,
+    "transform": {
+     "W": 393,
+     "s": 0.44,
+     "x0": 150,
+     "floor_offset": 10.631,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 318,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "pause",
+      "sun": {
+       "cx": 296.25,
+       "cy": 50.04,
+       "r": 24.134
+      },
+      "grow": 0.52,
+      "H": 139
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pause_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 139
+     },
+     {
+      "picture": "today_pause_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 139,
+      "clip": [
+       0,
+       0,
+       375,
+       139
+      ],
+      "grow": 0.52,
+      "H": 139,
+      "offset_y": 34.694,
+      "hidden": false
+     },
+     {
+      "picture": "room_pause_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 214
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "pause",
+    "floor_y": 194,
+    "sill_y": 139,
+    "transform": {
+     "W": 375,
+     "s": 0.29,
+     "x0": 150,
+     "floor_offset": 7.007,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 214,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "33_unwell_rest": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "rested",
+      "sun": {
+       "cx": 310.47,
+       "cy": 106.2,
+       "r": 36.617
+      },
+      "grow": 0.52,
+      "H": 295
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_rested_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 295
+     },
+     {
+      "picture": "today_rested_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 295,
+      "clip": [
+       0,
+       0,
+       393,
+       295
+      ],
+      "grow": 0.52,
+      "H": 295,
+      "offset_y": 73.632,
+      "hidden": false
+     },
+     {
+      "picture": "room_rested",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 410
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "rested",
+    "floor_y": 379,
+    "sill_y": 295,
+    "transform": {
+     "W": 393,
+     "s": 0.44,
+     "x0": 150,
+     "floor_offset": 10.631,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 410,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "rested",
+      "sun": {
+       "cx": 296.25,
+       "cy": 73.8,
+       "r": 24.134
+      },
+      "grow": 0.52,
+      "H": 205
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_rested_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 205
+     },
+     {
+      "picture": "today_rested_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 205,
+      "clip": [
+       0,
+       0,
+       375,
+       205
+      ],
+      "grow": 0.52,
+      "H": 205,
+      "offset_y": 51.168,
+      "hidden": false
+     },
+     {
+      "picture": "room_rested_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 280
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "rested",
+    "floor_y": 260,
+    "sill_y": 205,
+    "transform": {
+     "W": 375,
+     "s": 0.29,
+     "x0": 150,
+     "floor_offset": 7.007,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 280,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "40_checkin_1": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "ask1",
+      "sun": {
+       "cx": 310.47,
+       "cy": 96.48,
+       "r": 46
+      },
+      "grow": 1.0,
+      "H": 268
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_ask1_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 268
+     },
+     {
+      "picture": "today_ask1_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 268,
+      "clip": [
+       0,
+       0,
+       393,
+       268
+      ],
+      "grow": 1.0,
+      "H": 268,
+      "offset_y": 0.0,
+      "hidden": false
+     }
+    ],
+    "scene": "ask1",
+    "rim": {
+     "y": 268,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "ask1",
+      "sun": {
+       "cx": 296.25,
+       "cy": 63.36,
+       "r": 34
+      },
+      "grow": 1.0,
+      "H": 176
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_ask1_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 176
+     },
+     {
+      "picture": "today_ask1_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 176,
+      "clip": [
+       0,
+       0,
+       375,
+       176
+      ],
+      "grow": 1.0,
+      "H": 176,
+      "offset_y": 0.0,
+      "hidden": false
+     }
+    ],
+    "scene": "ask1",
+    "rim": {
+     "y": 176,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "41_checkin_2": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "ask2",
+      "sun": {
+       "cx": 310.47,
+       "cy": 169.2,
+       "r": 46
+      },
+      "grow": 1.0,
+      "H": 470
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_ask2_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 470
+     },
+     {
+      "picture": "today_ask2_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 470,
+      "clip": [
+       0,
+       0,
+       393,
+       470
+      ],
+      "grow": 1.0,
+      "H": 470,
+      "offset_y": 0.0,
+      "hidden": false
+     }
+    ],
+    "scene": "ask2",
+    "rim": {
+     "y": 470,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "ask2",
+      "sun": {
+       "cx": 296.25,
+       "cy": 118.8,
+       "r": 34
+      },
+      "grow": 1.0,
+      "H": 330
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_ask2_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 330
+     },
+     {
+      "picture": "today_ask2_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 330,
+      "clip": [
+       0,
+       0,
+       375,
+       330
+      ],
+      "grow": 1.0,
+      "H": 330,
+      "offset_y": 0.0,
+      "hidden": false
+     }
+    ],
+    "scene": "ask2",
+    "rim": {
+     "y": 330,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "42_checkin_where": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "ask1",
+      "sun": {
+       "cx": 310.47,
+       "cy": 96.48,
+       "r": 46
+      },
+      "grow": 1.0,
+      "H": 268
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_ask1_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 268
+     },
+     {
+      "picture": "today_ask1_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 268,
+      "clip": [
+       0,
+       0,
+       393,
+       268
+      ],
+      "grow": 1.0,
+      "H": 268,
+      "offset_y": 0.0,
+      "hidden": false
+     }
+    ],
+    "scene": "ask1",
+    "rim": {
+     "y": 268,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "ask1",
+      "sun": {
+       "cx": 296.25,
+       "cy": 63.36,
+       "r": 34
+      },
+      "grow": 1.0,
+      "H": 176
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_ask1_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 176
+     },
+     {
+      "picture": "today_ask1_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 176,
+      "clip": [
+       0,
+       0,
+       375,
+       176
+      ],
+      "grow": 1.0,
+      "H": 176,
+      "offset_y": 0.0,
+      "hidden": false
+     }
+    ],
+    "scene": "ask1",
+    "rim": {
+     "y": 176,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "43_checkin_3": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "ask3",
+      "sun": {
+       "cx": 310.47,
+       "cy": 117.36,
+       "r": 46
+      },
+      "grow": 1.0,
+      "H": 326
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_ask3_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 326
+     },
+     {
+      "picture": "today_ask3_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 326,
+      "clip": [
+       0,
+       0,
+       393,
+       326
+      ],
+      "grow": 1.0,
+      "H": 326,
+      "offset_y": 0.0,
+      "hidden": false
+     }
+    ],
+    "scene": "ask3",
+    "rim": {
+     "y": 326,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "ask3",
+      "sun": {
+       "cx": 296.25,
+       "cy": 77.04,
+       "r": 34
+      },
+      "grow": 1.0,
+      "H": 214
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_ask3_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 214
+     },
+     {
+      "picture": "today_ask3_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 214,
+      "clip": [
+       0,
+       0,
+       375,
+       214
+      ],
+      "grow": 1.0,
+      "H": 214,
+      "offset_y": 0.0,
+      "hidden": false
+     }
+    ],
+    "scene": "ask3",
+    "rim": {
+     "y": 214,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "44_done_seal": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "done",
+      "sun": {
+       "cx": 290.82,
+       "cy": 168,
+       "r": 54
+      },
+      "grow": 1,
+      "H": 610
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_done_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 610
+     },
+     {
+      "picture": "today_done_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 610,
+      "clip": [
+       0,
+       0,
+       393,
+       610
+      ],
+      "grow": 1,
+      "H": 610,
+      "offset_y": 0.0,
+      "hidden": false
+     }
+    ],
+    "scene": "done",
+    "rim": {
+     "y": 610,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "done",
+      "sun": {
+       "cx": 277.5,
+       "cy": 118,
+       "r": 42
+      },
+      "grow": 1,
+      "H": 470
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_done_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 470
+     },
+     {
+      "picture": "today_done_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 470,
+      "clip": [
+       0,
+       0,
+       375,
+       470
+      ],
+      "grow": 1,
+      "H": 470,
+      "offset_y": 0.0,
+      "hidden": false
+     }
+    ],
+    "scene": "done",
+    "rim": {
+     "y": 470,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "45_done_part": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "done",
+      "sun": {
+       "cx": 290.82,
+       "cy": 168,
+       "r": 54
+      },
+      "grow": 0.5,
+      "H": 610
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_done_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 610
+     },
+     {
+      "picture": "today_done_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 610,
+      "clip": [
+       0,
+       0,
+       393,
+       610
+      ],
+      "grow": 0.5,
+      "H": 610,
+      "offset_y": 158.6,
+      "hidden": false
+     }
+    ],
+    "scene": "done",
+    "rim": {
+     "y": 610,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "done",
+      "sun": {
+       "cx": 277.5,
+       "cy": 118,
+       "r": 42
+      },
+      "grow": 0.5,
+      "H": 470
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_done_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 470
+     },
+     {
+      "picture": "today_done_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 470,
+      "clip": [
+       0,
+       0,
+       375,
+       470
+      ],
+      "grow": 0.5,
+      "H": 470,
+      "offset_y": 122.2,
+      "hidden": false
+     }
+    ],
+    "scene": "done",
+    "rim": {
+     "y": 470,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "46_reminder": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "pause",
+      "sun": {
+       "cx": 310.47,
+       "cy": 77.4,
+       "r": 36.617
+      },
+      "grow": 0.96,
+      "H": 215
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pause_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 215
+     },
+     {
+      "picture": "today_pause_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 215,
+      "clip": [
+       0,
+       0,
+       393,
+       215
+      ],
+      "grow": 0.96,
+      "H": 215,
+      "offset_y": 4.472,
+      "hidden": false
+     },
+     {
+      "picture": "room_pause",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 330
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "pause",
+    "floor_y": 299,
+    "sill_y": 215,
+    "transform": {
+     "W": 393,
+     "s": 0.44,
+     "x0": 150,
+     "floor_offset": 10.631,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 330,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "pause",
+      "sun": {
+       "cx": 296.25,
+       "cy": 50.04,
+       "r": 24.134
+      },
+      "grow": 0.96,
+      "H": 139
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pause_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 139
+     },
+     {
+      "picture": "today_pause_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 139,
+      "clip": [
+       0,
+       0,
+       375,
+       139
+      ],
+      "grow": 0.96,
+      "H": 139,
+      "offset_y": 2.891,
+      "hidden": false
+     },
+     {
+      "picture": "room_pause_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 214
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "pause",
+    "floor_y": 194,
+    "sill_y": 139,
+    "transform": {
+     "W": 375,
+     "s": 0.29,
+     "x0": 150,
+     "floor_offset": 7.007,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 214,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "50_calendar": {
+   "pro": {
+    "layers": [
+     {
+      "picture": "room_calendar",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 338
+     },
+     {
+      "picture": "scroll_paper",
+      "group": "scrolls",
+      "x": 16,
+      "y": 132,
+      "w": 361,
+      "h": 188
+     },
+     {
+      "picture": "scroll_view_<n>_<TT>",
+      "group": "scrolls",
+      "x": 50,
+      "y": 149,
+      "w": 271,
+      "h": 154
+     },
+     {
+      "picture": "scroll_today_<n>_<TT>",
+      "group": "scrolls",
+      "x": 50,
+      "y": 149,
+      "w": 271,
+      "h": 154,
+      "hidden": false,
+      "when": "only if the newest session is today's; same n, no offset"
+     },
+     {
+      "slot": "month text",
+      "by": "app",
+      "font": "Songti SC Black 22",
+      "color": "#17243A",
+      "x_center": 341,
+      "baselines": [
+       208.0,
+       233.0,
+       258.0
+      ]
+     }
+    ],
+    "n": 7,
+    "rim": {
+     "y": 338,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "layers": [
+     {
+      "picture": "room_calendar_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 240
+     },
+     {
+      "picture": "scroll_paper_se",
+      "group": "scrolls",
+      "x": 16,
+      "y": 94,
+      "w": 343,
+      "h": 128
+     },
+     {
+      "picture": "scroll_view_<n>_<TT>_se",
+      "group": "scrolls",
+      "x": 50,
+      "y": 111,
+      "w": 253,
+      "h": 94
+     },
+     {
+      "picture": "scroll_today_<n>_<TT>_se",
+      "group": "scrolls",
+      "x": 50,
+      "y": 111,
+      "w": 253,
+      "h": 94,
+      "hidden": false,
+      "when": "only if the newest session is today's; same n, no offset"
+     },
+     {
+      "slot": "month text",
+      "by": "app",
+      "font": "Songti SC Black 22",
+      "color": "#17243A",
+      "x_center": 323,
+      "baselines": [
+       140.0,
+       165.0,
+       190.0
+      ]
+     }
+    ],
+    "n": 7,
+    "rim": {
+     "y": 240,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "51_calendar_empty": {
+   "pro": {
+    "layers": [
+     {
+      "picture": "room_calendar",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 338
+     },
+     {
+      "picture": "scroll_paper",
+      "group": "scrolls",
+      "x": 16,
+      "y": 132,
+      "w": 361,
+      "h": 188
+     },
+     {
+      "picture": "scroll_view_<n>_<TT>",
+      "group": "scrolls",
+      "x": 50,
+      "y": 149,
+      "w": 271,
+      "h": 154
+     },
+     {
+      "picture": "scroll_today_<n>_<TT>",
+      "group": "scrolls",
+      "x": 50,
+      "y": 149,
+      "w": 271,
+      "h": 154,
+      "hidden": true,
+      "when": "only if the newest session is today's; same n, no offset"
+     },
+     {
+      "slot": "month text",
+      "by": "app",
+      "font": "Songti SC Black 22",
+      "color": "#17243A",
+      "x_center": 341,
+      "baselines": [
+       208.0,
+       233.0,
+       258.0
+      ]
+     }
+    ],
+    "n": 1,
+    "rim": {
+     "y": 338,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "layers": [
+     {
+      "picture": "room_calendar_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 240
+     },
+     {
+      "picture": "scroll_paper_se",
+      "group": "scrolls",
+      "x": 16,
+      "y": 94,
+      "w": 343,
+      "h": 128
+     },
+     {
+      "picture": "scroll_view_<n>_<TT>_se",
+      "group": "scrolls",
+      "x": 50,
+      "y": 111,
+      "w": 253,
+      "h": 94
+     },
+     {
+      "picture": "scroll_today_<n>_<TT>_se",
+      "group": "scrolls",
+      "x": 50,
+      "y": 111,
+      "w": 253,
+      "h": 94,
+      "hidden": true,
+      "when": "only if the newest session is today's; same n, no offset"
+     },
+     {
+      "slot": "month text",
+      "by": "app",
+      "font": "Songti SC Black 22",
+      "color": "#17243A",
+      "x_center": 323,
+      "baselines": [
+       140.0,
+       165.0,
+       190.0
+      ]
+     }
+    ],
+    "n": 1,
+    "rim": {
+     "y": 240,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "60_settings": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "settings",
+      "sun": {
+       "cx": 310.47,
+       "cy": 74.16,
+       "r": 46
+      },
+      "grow": 0,
+      "H": 206
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_settings_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 206
+     }
+    ],
+    "scene": "settings",
+    "rim": {
+     "y": 206,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "layers": [
+     {
+      "fill": "palette[TT].sky",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 100
+     }
+    ],
+    "rim": {
+     "y": 100,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "61_address": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "address",
+      "sun": {
+       "cx": 310.47,
+       "cy": 81.0,
+       "r": 36.617
+      },
+      "grow": 0,
+      "H": 225
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_address_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 225
+     },
+     {
+      "picture": "room_address",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 340
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "address",
+    "floor_y": 309,
+    "sill_y": 225,
+    "transform": {
+     "W": 393,
+     "s": 0.44,
+     "x0": -60,
+     "floor_offset": 10.631,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 340,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "pause",
+      "sun": {
+       "cx": 296.25,
+       "cy": 50.04,
+       "r": 24.134
+      },
+      "grow": 0,
+      "H": 139
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pause_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 139
+     },
+     {
+      "picture": "today_pause_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 139,
+      "clip": [
+       0,
+       0,
+       375,
+       139
+      ],
+      "grow": 0,
+      "H": 139,
+      "offset_y": 72.28,
+      "hidden": true
+     },
+     {
+      "picture": "room_pause_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 214
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "pause",
+    "floor_y": 194,
+    "sill_y": 139,
+    "transform": {
+     "W": 375,
+     "s": 0.29,
+     "x0": -230,
+     "floor_offset": 7.007,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 214,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "62_role": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "cardrole",
+      "sun": {
+       "cx": 300.0,
+       "cy": 230.518,
+       "r": 20
+      },
+      "grow": 0,
+      "H": 92
+     },
+     {
+      "scene": "pane_94x112",
+      "n": 3,
+      "sun": {
+       "cx": 98.62,
+       "cy": 495.568,
+       "r": 11.31
+      },
+      "grow": 0.95,
+      "H": 87
+     },
+     {
+      "scene": "pane_94x112",
+      "n": 2,
+      "sun": {
+       "cx": 205.62,
+       "cy": 495.568,
+       "r": 11.31
+      },
+      "grow": 0,
+      "H": 87
+     },
+     {
+      "scene": "pane_94x112",
+      "n": 4,
+      "sun": {
+       "cx": 312.62,
+       "cy": 495.568,
+       "r": 11.31
+      },
+      "grow": 0.95,
+      "H": 87
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_cardrole_<TT>",
+      "group": "scenery_view",
+      "x": 24,
+      "y": 193.078,
+      "w": 345,
+      "h": 92
+     },
+     {
+      "picture": "room_cardrole",
+      "group": "rooms",
+      "x": 24,
+      "y": 193.078,
+      "w": 345,
+      "h": 156
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     },
+     {
+      "picture": "room_wall",
+      "group": "rooms",
+      "x": 24,
+      "y": 443.078,
+      "w": 345,
+      "h": 156,
+      "clip": [
+       24,
+       443.078,
+       345,
+       224
+      ],
+      "clip_corner_radius": 24,
+      "note": "crop, do not scale; plain colour #C5D8DB"
+     },
+     {
+      "picture": "view_pane_94x112_3_<TT>",
+      "group": "panes",
+      "x": 51.5,
+      "y": 472.078,
+      "w": 76,
+      "h": 87
+     },
+     {
+      "picture": "today_pane_94x112_<TT>",
+      "group": "panes",
+      "x": 51.5,
+      "y": 472.078,
+      "w": 76,
+      "h": 87,
+      "clip": [
+       51.5,
+       472.078,
+       76,
+       87
+      ],
+      "grow": 0.95,
+      "H": 87,
+      "offset_y": 2.262,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_94x112",
+      "group": "panes",
+      "x": 37.5,
+      "y": 463.078,
+      "w": 104,
+      "h": 116
+     },
+     {
+      "picture": "view_pane_94x112_2_<TT>",
+      "group": "panes",
+      "x": 158.5,
+      "y": 472.078,
+      "w": 76,
+      "h": 87
+     },
+     {
+      "picture": "pane_frame_94x112",
+      "group": "panes",
+      "x": 144.5,
+      "y": 463.078,
+      "w": 104,
+      "h": 116
+     },
+     {
+      "picture": "view_pane_94x112_4_<TT>",
+      "group": "panes",
+      "x": 265.5,
+      "y": 472.078,
+      "w": 76,
+      "h": 87
+     },
+     {
+      "picture": "today_pane_94x112_<TT>",
+      "group": "panes",
+      "x": 265.5,
+      "y": 472.078,
+      "w": 76,
+      "h": 87,
+      "clip": [
+       265.5,
+       472.078,
+       76,
+       87
+      ],
+      "grow": 0.95,
+      "H": 87,
+      "offset_y": 2.262,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_94x112",
+      "group": "panes",
+      "x": 251.5,
+      "y": 463.078,
+      "w": 104,
+      "h": 116
+     }
+    ],
+    "scene": "cardrole",
+    "floor_y": 332.078,
+    "sill_y": 285.078,
+    "transform": {
+     "W": 345,
+     "s": 0.25,
+     "x0": -20,
+     "floor_offset": 6.031,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      24,
+      193.078
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "clip_of_room": {
+     "rect": [
+      24,
+      193.078,
+      345,
+      224
+     ],
+     "corner_radius": 24,
+     "note": "inside the 4 pt border of the button"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "cardrole",
+      "sun": {
+       "cx": 285.6,
+       "cy": 159.111,
+       "r": 20
+      },
+      "grow": 0,
+      "H": 73
+     },
+     {
+      "scene": "pane_90x88",
+      "n": 3,
+      "sun": {
+       "cx": 93.14,
+       "cy": 376.401,
+       "r": 8.19
+      },
+      "grow": 0.95,
+      "H": 63
+     },
+     {
+      "scene": "pane_90x88",
+      "n": 2,
+      "sun": {
+       "cx": 196.14,
+       "cy": 376.401,
+       "r": 8.19
+      },
+      "grow": 0,
+      "H": 63
+     },
+     {
+      "scene": "pane_90x88",
+      "n": 4,
+      "sun": {
+       "cx": 299.14,
+       "cy": 376.401,
+       "r": 8.19
+      },
+      "grow": 0.95,
+      "H": 63
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_cardrole_<TT>_se",
+      "group": "scenery_view",
+      "x": 24,
+      "y": 128.391,
+      "w": 327,
+      "h": 73
+     },
+     {
+      "picture": "room_cardrole_se",
+      "group": "rooms",
+      "x": 24,
+      "y": 128.391,
+      "w": 327,
+      "h": 128
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     },
+     {
+      "picture": "room_wall_se",
+      "group": "rooms",
+      "x": 24,
+      "y": 332.391,
+      "w": 327,
+      "h": 128,
+      "clip": [
+       24,
+       332.391,
+       327,
+       186
+      ],
+      "clip_corner_radius": 24,
+      "note": "crop, do not scale; plain colour #C5D8DB"
+     },
+     {
+      "picture": "view_pane_90x88_3_<TT>_se",
+      "group": "panes",
+      "x": 48.5,
+      "y": 359.391,
+      "w": 72,
+      "h": 63
+     },
+     {
+      "picture": "today_pane_90x88_<TT>_se",
+      "group": "panes",
+      "x": 48.5,
+      "y": 359.391,
+      "w": 72,
+      "h": 63,
+      "clip": [
+       48.5,
+       359.391,
+       72,
+       63
+      ],
+      "grow": 0.95,
+      "H": 63,
+      "offset_y": 1.638,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_90x88_se",
+      "group": "panes",
+      "x": 34.5,
+      "y": 350.391,
+      "w": 100,
+      "h": 92
+     },
+     {
+      "picture": "view_pane_90x88_2_<TT>_se",
+      "group": "panes",
+      "x": 151.5,
+      "y": 359.391,
+      "w": 72,
+      "h": 63
+     },
+     {
+      "picture": "pane_frame_90x88_se",
+      "group": "panes",
+      "x": 137.5,
+      "y": 350.391,
+      "w": 100,
+      "h": 92
+     },
+     {
+      "picture": "view_pane_90x88_4_<TT>_se",
+      "group": "panes",
+      "x": 254.5,
+      "y": 359.391,
+      "w": 72,
+      "h": 63
+     },
+     {
+      "picture": "today_pane_90x88_<TT>_se",
+      "group": "panes",
+      "x": 254.5,
+      "y": 359.391,
+      "w": 72,
+      "h": 63,
+      "clip": [
+       254.5,
+       359.391,
+       72,
+       63
+      ],
+      "grow": 0.95,
+      "H": 63,
+      "offset_y": 1.638,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_90x88_se",
+      "group": "panes",
+      "x": 240.5,
+      "y": 350.391,
+      "w": 100,
+      "h": 92
+     }
+    ],
+    "scene": "cardrole",
+    "floor_y": 240.391,
+    "sill_y": 201.391,
+    "transform": {
+     "W": 327,
+     "s": 0.205,
+     "x0": -20,
+     "floor_offset": 4.948,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      24,
+      128.391
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "clip_of_room": {
+     "rect": [
+      24,
+      128.391,
+      327,
+      186
+     ],
+     "corner_radius": 24,
+     "note": "inside the 4 pt border of the button"
+    }
+   }
+  },
+  "63_again_today": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "again",
+      "sun": {
+       "cx": 310.47,
+       "cy": 108.0,
+       "r": 48.268
+      },
+      "grow": 0.96,
+      "H": 300
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_again_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 300
+     },
+     {
+      "picture": "today_again_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 300,
+      "clip": [
+       0,
+       0,
+       393,
+       300
+      ],
+      "grow": 0.96,
+      "H": 300,
+      "offset_y": 6.24,
+      "hidden": false
+     },
+     {
+      "picture": "room_again",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 450
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "again",
+    "floor_y": 410,
+    "sill_y": 300,
+    "transform": {
+     "W": 393,
+     "s": 0.58,
+     "x0": 150,
+     "floor_offset": 14.013,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 450,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "again",
+      "sun": {
+       "cx": 296.25,
+       "cy": 77.4,
+       "r": 36.617
+      },
+      "grow": 0.96,
+      "H": 215
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_again_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 215
+     },
+     {
+      "picture": "today_again_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 215,
+      "clip": [
+       0,
+       0,
+       375,
+       215
+      ],
+      "grow": 0.96,
+      "H": 215,
+      "offset_y": 4.472,
+      "hidden": false
+     },
+     {
+      "picture": "room_again_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 330
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "again",
+    "floor_y": 299,
+    "sill_y": 215,
+    "transform": {
+     "W": 375,
+     "s": 0.44,
+     "x0": 150,
+     "floor_offset": 10.631,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 330,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "64_resume": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "again",
+      "sun": {
+       "cx": 310.47,
+       "cy": 108.0,
+       "r": 48.268
+      },
+      "grow": 0.37,
+      "H": 300
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_again_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 300
+     },
+     {
+      "picture": "today_again_<TT>",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 300,
+      "clip": [
+       0,
+       0,
+       393,
+       300
+      ],
+      "grow": 0.37,
+      "H": 300,
+      "offset_y": 98.28,
+      "hidden": false
+     },
+     {
+      "picture": "room_again",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 450
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "again",
+    "floor_y": 410,
+    "sill_y": 300,
+    "transform": {
+     "W": 393,
+     "s": 0.58,
+     "x0": 150,
+     "floor_offset": 14.013,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 450,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "again",
+      "sun": {
+       "cx": 296.25,
+       "cy": 77.4,
+       "r": 36.617
+      },
+      "grow": 0.37,
+      "H": 215
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_again_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 215
+     },
+     {
+      "picture": "today_again_<TT>_se",
+      "group": "scenery_today",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 215,
+      "clip": [
+       0,
+       0,
+       375,
+       215
+      ],
+      "grow": 0.37,
+      "H": 215,
+      "offset_y": 70.434,
+      "hidden": false
+     },
+     {
+      "picture": "room_again_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 330
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "again",
+    "floor_y": 299,
+    "sill_y": 215,
+    "transform": {
+     "W": 375,
+     "s": 0.44,
+     "x0": 150,
+     "floor_offset": 10.631,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 330,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "65_last_time": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "lasttime",
+      "sun": {
+       "cx": 310.47,
+       "cy": 95.4,
+       "r": 36.617
+      },
+      "grow": 0,
+      "H": 265
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_lasttime_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 265
+     },
+     {
+      "picture": "room_lasttime",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 380
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "lasttime",
+    "floor_y": 349,
+    "sill_y": 265,
+    "transform": {
+     "W": 393,
+     "s": 0.44,
+     "x0": -20,
+     "floor_offset": 10.631,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 380,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "lasttime",
+      "sun": {
+       "cx": 296.25,
+       "cy": 63.0,
+       "r": 24.134
+      },
+      "grow": 0,
+      "H": 175
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_lasttime_<TT>_se",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 175
+     },
+     {
+      "picture": "room_lasttime_se",
+      "group": "rooms",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 250
+     },
+     {
+      "slot": "shadow, furniture, person",
+      "by": "other sessions"
+     }
+    ],
+    "scene": "lasttime",
+    "floor_y": 230,
+    "sill_y": 175,
+    "transform": {
+     "W": 375,
+     "s": 0.29,
+     "x0": -20,
+     "floor_offset": 7.007,
+     "mirrored": false,
+     "figure_floor": 725,
+     "origin": [
+      0,
+      0
+     ],
+     "x": "origin.x + (X - x0)*s",
+     "y": "floor_y + floor_offset + (Y - figure_floor)*s"
+    },
+    "rim": {
+     "y": 250,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "70_family": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "pane_345x134",
+      "n": 4,
+      "sun": {
+       "cx": 231.74,
+       "cy": 157.43,
+       "r": 14.17
+      },
+      "grow": 0.95,
+      "H": 109
+     },
+     {
+      "scene": "pane_345x134",
+      "n": 3,
+      "sun": {
+       "cx": 231.74,
+       "cy": 359.43,
+       "r": 14.17
+      },
+      "grow": 0,
+      "H": 109
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pane_345x134_4_<TT>",
+      "group": "panes",
+      "x": 29,
+      "y": 128,
+      "w": 327,
+      "h": 109
+     },
+     {
+      "picture": "today_pane_345x134_<TT>",
+      "group": "panes",
+      "x": 29,
+      "y": 128,
+      "w": 327,
+      "h": 109,
+      "clip": [
+       29,
+       128,
+       327,
+       109
+      ],
+      "grow": 0.95,
+      "H": 109,
+      "offset_y": 2.834,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_345x134",
+      "group": "panes",
+      "x": 15,
+      "y": 119,
+      "w": 355,
+      "h": 138
+     },
+     {
+      "picture": "view_pane_345x134_3_<TT>",
+      "group": "panes",
+      "x": 29,
+      "y": 330,
+      "w": 327,
+      "h": 109
+     },
+     {
+      "picture": "pane_frame_345x134",
+      "group": "panes",
+      "x": 15,
+      "y": 321,
+      "w": 355,
+      "h": 138
+     },
+     {
+      "picture": "pane_frame_345x134",
+      "group": "panes",
+      "x": 15,
+      "y": 523,
+      "w": 355,
+      "h": 138
+     },
+     {
+      "picture": "cloth_345x134",
+      "group": "panes",
+      "x": 29,
+      "y": 532,
+      "w": 327,
+      "h": 109,
+      "note": "covers the middle bar"
+     }
+    ]
+   }
+  },
+  "71_family_one": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "pane_345x224",
+      "n": 4,
+      "sun": {
+       "cx": 231.74,
+       "cy": 169.73,
+       "r": 25.87
+      },
+      "grow": 0.95,
+      "H": 199
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pane_345x224_4_<TT>",
+      "group": "panes",
+      "x": 29,
+      "y": 116,
+      "w": 327,
+      "h": 199
+     },
+     {
+      "picture": "today_pane_345x224_<TT>",
+      "group": "panes",
+      "x": 29,
+      "y": 116,
+      "w": 327,
+      "h": 199,
+      "clip": [
+       29,
+       116,
+       327,
+       199
+      ],
+      "grow": 0.95,
+      "H": 199,
+      "offset_y": 5.174,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_345x224",
+      "group": "panes",
+      "x": 15,
+      "y": 107,
+      "w": 355,
+      "h": 228
+     }
+    ]
+   }
+  },
+  "72_family_empty": {
+   "pro": {
+    "layers": [
+     {
+      "picture": "pane_ghost",
+      "group": "panes",
+      "x": 20,
+      "y": 132.109,
+      "w": 345,
+      "h": 300
+     }
+    ]
+   }
+  },
+  "73_family_add": {
+   "pro": {
+    "layers": [
+     {
+      "picture": "pane_frame_345x206",
+      "group": "panes",
+      "x": 15,
+      "y": 115,
+      "w": 355,
+      "h": 210
+     },
+     {
+      "picture": "cloth_345x206",
+      "group": "panes",
+      "x": 29,
+      "y": 124,
+      "w": 327,
+      "h": 181,
+      "note": "covers the middle bar"
+     }
+    ]
+   }
+  },
+  "74_family_invite": {
+   "pro": {
+    "layers": []
+   }
+  },
+  "75_join": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "join",
+      "sun": {
+       "cx": 310.47,
+       "cy": 66.96,
+       "r": 46
+      },
+      "grow": 0,
+      "H": 186
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_join_<TT>",
+      "group": "scenery_view",
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 186
+     }
+    ],
+    "scene": "join",
+    "rim": {
+     "y": 186,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   },
+   "se": {
+    "layers": [
+     {
+      "fill": "palette[TT].sky",
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 84
+     }
+    ],
+    "rim": {
+     "y": 84,
+     "h": 7,
+     "color": "#1D3F72"
+    }
+   }
+  },
+  "76_consent": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "pane_345x250",
+      "n": 4,
+      "sun": {
+       "cx": 235.74,
+       "cy": 269.0,
+       "r": 29.25
+      },
+      "grow": 0.95,
+      "H": 225
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pane_345x250_4_<TT>",
+      "group": "panes",
+      "x": 33,
+      "y": 208.25,
+      "w": 327,
+      "h": 225
+     },
+     {
+      "picture": "today_pane_345x250_<TT>",
+      "group": "panes",
+      "x": 33,
+      "y": 208.25,
+      "w": 327,
+      "h": 225,
+      "clip": [
+       33,
+       208.25,
+       327,
+       225
+      ],
+      "grow": 0.95,
+      "H": 225,
+      "offset_y": 5.85,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_345x250",
+      "group": "panes",
+      "x": 19,
+      "y": 199.25,
+      "w": 355,
+      "h": 254
+     }
+    ]
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "pane_327x176",
+      "n": 4,
+      "sun": {
+       "cx": 224.58,
+       "cy": 181.77,
+       "r": 19.63
+      },
+      "grow": 0.95,
+      "H": 151
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pane_327x176_4_<TT>_se",
+      "group": "panes",
+      "x": 33,
+      "y": 141,
+      "w": 309,
+      "h": 151
+     },
+     {
+      "picture": "today_pane_327x176_<TT>_se",
+      "group": "panes",
+      "x": 33,
+      "y": 141,
+      "w": 309,
+      "h": 151,
+      "clip": [
+       33,
+       141,
+       309,
+       151
+      ],
+      "grow": 0.95,
+      "H": 151,
+      "offset_y": 3.926,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_327x176_se",
+      "group": "panes",
+      "x": 19,
+      "y": 132,
+      "w": 337,
+      "h": 180
+     }
+    ]
+   }
+  },
+  "77_who_can_see": {
+   "pro": {
+    "landscapes": [
+     {
+      "scene": "pane_345x172",
+      "n": 4,
+      "sun": {
+       "cx": 231.74,
+       "cy": 245.768,
+       "r": 19.11
+      },
+      "grow": 0.95,
+      "H": 147
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pane_345x172_4_<TT>",
+      "group": "panes",
+      "x": 29,
+      "y": 206.078,
+      "w": 327,
+      "h": 147
+     },
+     {
+      "picture": "today_pane_345x172_<TT>",
+      "group": "panes",
+      "x": 29,
+      "y": 206.078,
+      "w": 327,
+      "h": 147,
+      "clip": [
+       29,
+       206.078,
+       327,
+       147
+      ],
+      "grow": 0.95,
+      "H": 147,
+      "offset_y": 3.822,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_345x172",
+      "group": "panes",
+      "x": 15,
+      "y": 197.078,
+      "w": 355,
+      "h": 176
+     },
+     {
+      "picture": "pane_frame_345x172",
+      "group": "panes",
+      "x": 15,
+      "y": 489.078,
+      "w": 355,
+      "h": 176
+     },
+     {
+      "picture": "cloth_345x172",
+      "group": "panes",
+      "x": 29,
+      "y": 498.078,
+      "w": 327,
+      "h": 147,
+      "note": "covers the middle bar"
+     }
+    ]
+   },
+   "se": {
+    "landscapes": [
+     {
+      "scene": "pane_327x124",
+      "n": 4,
+      "sun": {
+       "cx": 220.58,
+       "cy": 164.121,
+       "r": 12.87
+      },
+      "grow": 0.95,
+      "H": 99
+     }
+    ],
+    "layers": [
+     {
+      "picture": "view_pane_327x124_4_<TT>_se",
+      "group": "panes",
+      "x": 29,
+      "y": 137.391,
+      "w": 309,
+      "h": 99
+     },
+     {
+      "picture": "today_pane_327x124_<TT>_se",
+      "group": "panes",
+      "x": 29,
+      "y": 137.391,
+      "w": 309,
+      "h": 99,
+      "clip": [
+       29,
+       137.391,
+       309,
+       99
+      ],
+      "grow": 0.95,
+      "H": 99,
+      "offset_y": 2.574,
+      "hidden": false
+     },
+     {
+      "picture": "pane_frame_327x124_se",
+      "group": "panes",
+      "x": 15,
+      "y": 128.391,
+      "w": 337,
+      "h": 128
+     },
+     {
+      "picture": "pane_frame_327x124_se",
+      "group": "panes",
+      "x": 15,
+      "y": 346.391,
+      "w": 337,
+      "h": 128
+     },
+     {
+      "picture": "cloth_327x124_se",
+      "group": "panes",
+      "x": 29,
+      "y": 355.391,
+      "w": 309,
+      "h": 99,
+      "note": "covers the middle bar"
+     }
+    ]
+   }
+  }
+ }
+}

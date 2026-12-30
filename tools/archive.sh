@@ -9,8 +9,8 @@ case "${1:-unsigned}" in
 esac
 build=${BUILD_NUMBER:-1}
 [[ $build =~ ^[1-9][0-9]*$ ]] || { echo "Expected positive integer BUILD_NUMBER" >&2; exit 2; }
-exec xcodebuild -project ParentStrength.xcodeproj -scheme ParentStrength \
+exec xcodebuild -project design/ParentStrength.xcodeproj -scheme ParentStrength \
     -configuration Release -destination 'generic/platform=iOS' \
-    -derivedDataPath "$PWD/DerivedData/engineering" \
-    -archivePath "$PWD/build/ParentStrength-${1:-unsigned}.xcarchive" \
+    -derivedDataPath "$PWD/DerivedData/design" \
+    -archivePath "${ARCHIVE_PATH:-$PWD/build/ParentStrength-${1:-unsigned}.xcarchive}" \
     CURRENT_PROJECT_VERSION="$build" "${options[@]}" archive

@@ -154,13 +154,17 @@ struct MemberBoard: Identifiable {
 
     var countText: String {
         switch state {
-        case .active: weeklyCount == 0 ? "还没有" : "\(weeklyCount) 次"
-        default: ""
+        case .active:
+            if weeklyCount > 0 { return "这周 \(weeklyCount) 次" }
+            let before = weeks(2).first?.count ?? 0
+            return before > 0 ? "上周 \(before) 次" : "还没有"
+        default: return ""
         }
     }
 
     private func name(of date: Date) -> String {
-        if calendar.isDate(date, equalTo: now, toGranularity: .weekOfYear) {
+        // Within the last six days a weekday can only mean one date.
+        if let gap = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: today).day, (0..<7).contains(gap) {
             return "周" + WeekStrip.names[(calendar.component(.weekday, from: date) + 5) % 7]
         }
         let parts = calendar.dateComponents([.month, .day], from: date)
@@ -177,6 +181,8 @@ struct MemberBoard: Identifiable {
         if let quiet = connected.first(where: { $0.state == .active && ($0.silentDays ?? 0) > 7 }) {
             return "\(quiet.member.label)那边 \(quiet.silentDays!) 天没有新消息"
         }
+        let today = connected.filter { $0.day($0.now) == .trained }
+        if (1...2).contains(today.count) { return "今天\(today.map(\.member.label).joined(separator: "和"))练过了" }
         let trained = connected.filter { $0.weeklyCount > 0 }
         if trained.isEmpty { return "这周还没有新的练习" }
         if connected.count == 1 { return "\(connected[0].member.label)这周练过了" }

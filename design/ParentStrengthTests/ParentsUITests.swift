@@ -1,4 +1,5 @@
 import SwiftData
+import UIKit
 import XCTest
 @testable import ParentStrength
 
@@ -33,10 +34,91 @@ final class ParentsUITests: XCTestCase {
         (try? store.mainContext.fetch(FetchDescriptor<WorkoutSession>())) ?? []
     }
 
+    func testUnconfirmedTrialRestoresOnStandardProgram() throws {
+        let base = try WorkoutPlan.practice(.weekThree,alternate:false).compose(stage:.weekThree)
+        let trial = base.replacingBalance(.toeTaps)
+        var timer = WorkoutTimer(intervals:trial.intervals)
+        timer.start()
+        timer.advance(by:.seconds(100))
+        let progress = WorkoutProgress(timer:timer.snapshot,startedAt:.now,savedAt:.now,program:trial,profileID:person.profileID)
+        let workout = WorkoutController(person:person,context:store.mainContext,defaults:defaults,say:{ _ in },hush:{})
+        XCTAssertTrue(workout.restore(progress))
+        XCTAssertEqual(workout.program,base)
+        XCTAssertEqual(workout.timer.countdown,timer.countdown)
+        XCTAssertEqual(workout.stage,.paused)
+    }
+
+    func testMVPStartAndResumeWithoutAge() throws {
+        XCTAssertFalse(MVP.healthScreening)
+        let workout = WorkoutController(person: person, context: store.mainContext, defaults: defaults,
+                                        say: { _ in }, hush: {})
+        try workout.prepare()
+        workout.start()
+        XCTAssertEqual(workout.timer.state, .running)
+        workout.pause()
+        workout.resume()
+        XCTAssertEqual(workout.stage, .resuming)
+        XCTAssertNil(person.screening)
+    }
+
+    func testWindowPoseAndMountain() throws {
+        var timer = WorkoutTimer(intervals: try person.nextProgram().intervals)
+        timer.start()
+        timer.advance(by: .seconds(224))
+        XCTAssertEqual(timer.mountain, 0)
+        timer.advance(by: .seconds(62))
+        XCTAssertEqual(timer.pose(reduced: false), "stand_4")
+        XCTAssertEqual(timer.pose(reduced: true), "stand_8")
+        timer.advance(by: .seconds(1))
+        XCTAssertEqual(timer.pose(reduced: false), "stand_8")
+        timer.advance(by: .seconds(4))
+        XCTAssertEqual(timer.pose(reduced: false), "stand_0")
+        let height = timer.mountain
+        XCTAssertGreaterThan(height, 0.25)
+        timer.skip()
+        XCTAssertEqual(timer.mountain, height)
+        let snapshot = timer.snapshot
+        timer.advance(by: .seconds(20))
+        XCTAssertGreaterThan(timer.mountain, height)
+        XCTAssertTrue(timer.restore(snapshot, as: .running))
+        XCTAssertEqual(timer.mountain, height)
+        timer.advance(by: .seconds(15))
+        timer.restEarly()
+        timer.advance(by: .seconds(45))
+        XCTAssertEqual(timer.mountain, height, accuracy: 0.00001)
+    }
+
+    func testAllWindowFramesLoadAndMountainReachesSummit() throws {
+        var timer = WorkoutTimer(intervals: try person.nextProgram().intervals)
+        timer.start()
+        var names: Set<String> = []
+        while timer.state == .running {
+            if let pose = timer.pose(reduced: false) { names.insert("min_" + pose) }
+            timer.advance(by: .milliseconds(100))
+        }
+        XCTAssertEqual(timer.mountain, 1, accuracy: 0.00001)
+        XCTAssertEqual(names.count, 163)
+        for name in names.union(["room", "view", "today"]) {
+            XCTAssertNotNil(UIImage(named: "window_" + name), name)
+        }
+    }
+
+    func testSeasonSealRequiresConfirmedComfortableFinish() {
+        let session = WorkoutSession(person: person)
+        session.endReason = .completed
+        XCTAssertFalse(CompletionView.earnedSeal(session))
+        session.checkIn = CheckIn(difficulty: .moderate, discomforts: [.none], completion: .full)
+        XCTAssertTrue(CompletionView.earnedSeal(session))
+        session.endReason = .discomfort
+        XCTAssertFalse(CompletionView.earnedSeal(session))
+    }
+
     func testAgeReminderAllowsStartAndResumeWithoutDoctorConfirmation() throws {
         let workout = WorkoutController(person: person, context: store.mainContext, defaults: defaults,
                                         say: { _ in }, hush: {})
-        XCTAssertThrowsError(try workout.prepare())
+        // Round 21: the age answer no longer stands between anyone and training. Turning the switch on brings it back.
+        XCTAssertEqual(workout.person.mayTrain, !MVP.healthScreening)
+        if MVP.healthScreening { XCTAssertThrowsError(try workout.prepare()) }
         workout.person.screening = .needsDoctor
         try store.mainContext.save()
         try workout.prepare()
@@ -57,7 +139,7 @@ final class ParentsUITests: XCTestCase {
     }
 
     func testRestAndRestoreAtRowSwitch() throws {
-        let workout = controller(at: 340)
+        let workout = controller(at: 400)
         XCTAssertEqual(workout.timer.visibleCountdown, 25)
         workout.restEarly()
         workout.pause()
@@ -108,10 +190,10 @@ final class ParentsUITests: XCTestCase {
         XCTAssertEqual(spoken.last, CoachScript.finish.text)
         XCTAssertEqual(spoken.filter { $0 == "1，起" }.count, 2)
         XCTAssertEqual(spoken.filter { $0 == "5，拉" }.count, 4)
-        XCTAssertEqual(spoken.filter { $0 == "放稳哑铃，再换左边。" }.count, 4)
+        XCTAssertEqual(spoken.filter { $0 == "放稳哑铃，再换左边。" }.count, 2)
         XCTAssertEqual(spoken.filter { $0 == "三、二、一。" }.count, 12)
         XCTAssertTrue(spoken.contains("慢慢收好。下一个，推墙俯卧撑。面对墙，双手扶墙。"))
-        XCTAssertTrue(spoken.contains("\u{70ed}\u{8eab}\u{505a}\u{5b8c}\u{4e86}\u{3002}\u{7b2c}\u{4e00}\u{4e2a}\u{52a8}\u{4f5c}\u{ff0c}\u{6905}\u{5b50}\u{8d77}\u{7acb}\u{3002}\u{5750}\u{5230}\u{6905}\u{5b50}\u{524d}\u{534a}\u{8fb9}\u{ff0c}\u{811a}\u{8e29}\u{7a33}\u{3002}"))
+        XCTAssertTrue(spoken.contains { $0.hasPrefix("热身做完了。第一个动作，前后脚站") })
         guard case .checkIn = workout.outcome else { return XCTFail("no check-in") }
         XCTAssertEqual(workout.session?.activeSeconds, 1080)
         XCTAssertEqual(workout.session?.endReason, .completed)
@@ -147,6 +229,7 @@ final class ParentsUITests: XCTestCase {
 
         let counted = controller(at: 226)
         counted.pause()
+        counted.askIfUnwell()
         counted.reportDiscomfort()
         guard case .discomfort = counted.outcome else { return XCTFail("wrong outcome") }
         XCTAssertEqual(sessions.first?.endReason, .discomfort)
@@ -154,7 +237,7 @@ final class ParentsUITests: XCTestCase {
     }
 
     func testSkipCanBeUndoneFromTheStart() {
-        let workout = controller(at: 240)
+        let workout = controller(at: 300)
         workout.skip()
         XCTAssertTrue(workout.canUndo)
         XCTAssertEqual(workout.session?.skippedExercises.count, 1)
@@ -172,7 +255,7 @@ final class ParentsUITests: XCTestCase {
         let workout = controller(at: 70)
         workout.skip()
         XCTAssertEqual(workout.timer.current?.phase, .warmup)
-        XCTAssertEqual(workout.timer.placeName, "\u{8f6c}\u{8f6c}\u{80a9}\u{8180}")
+        XCTAssertEqual(workout.timer.placeName, "手指上移")
         XCTAssertEqual(workout.timer.visibleCountdown, 30)
         workout.undoSkip()
         XCTAssertEqual(workout.timer.placeName, "\u{539f}\u{5730}\u{8e0f}\u{6b65}")
@@ -200,7 +283,7 @@ final class ParentsUITests: XCTestCase {
         let second = WorkoutController(person: person, context: store.mainContext, defaults: defaults,
                                        say: { _ in }, hush: {})
         XCTAssertTrue(second.restore(progress))
-        XCTAssertEqual(second.timer.placeName, "\u{6905}\u{5b50}\u{8d77}\u{7acb}")
+        XCTAssertEqual(second.timer.placeName, "前后脚站")
         XCTAssertFalse(second.expireIfNeeded(now: progress.savedAt.addingTimeInterval(1799)))
         XCTAssertTrue(second.expireIfNeeded(now: progress.savedAt.addingTimeInterval(1801)))
         XCTAssertEqual(sessions.count, 1)
@@ -246,6 +329,8 @@ final class ParentsUITests: XCTestCase {
 
         person.addressForm = "王老师"
         let whole = controller(at: 1080)
+        XCTAssertEqual(CompletionView.title(whole.session!), "王老师，今天辛苦了！")
+        whole.session?.recordFeedback(.easy, [.none], completion: .full)
         XCTAssertEqual(CompletionView.title(whole.session!), "王老师，今天练完了！")
         whole.session?.checkIn = CheckIn(difficulty: .easy, discomforts: [], completion: .stopped)
         XCTAssertEqual(CompletionView.title(whole.session!), "王老师，今天辛苦了！")
@@ -263,11 +348,175 @@ final class ParentsUITests: XCTestCase {
         XCTAssertTrue(person.needsAgeCheck(now: FamilyFixture.date(2026, 12, 1), calendar: calendar), "clock moved back")
     }
 
+    /// The number spoken and the number shown are the same at every second of every plan.
+    func testTheScreenCountsWithTheVoice() throws {
+        for stage in [PracticeStage.introduction, .weekThree, .ongoing] {
+            var timer = WorkoutTimer(intervals: try WorkoutPlan.practice(stage, alternate: false).compose(stage: stage).intervals)
+            timer.start()
+            var counted = 0
+            while timer.state == .running {
+                let scene = PlayerScene(timer)
+                if case let .work(_, exercise) = timer.current?.phase {
+                    XCTAssertEqual(scene.rep == nil, exercise.dose?.reps == nil || timer.pace?.side == .switching)
+                    if let cue = timer.pace?.cue, let spoken = cue.split(separator: "，").first.flatMap({ Int($0) }) {
+                        XCTAssertEqual(scene.rep, spoken)
+                        counted += 1
+                    }
+                } else { XCTAssertNil(scene.rep) }
+                timer.advance(by: .seconds(1))
+            }
+            XCTAssertEqual(counted, 2 * 6 * (stage == .introduction ? 5 : 8))
+        }
+    }
+
+    func testSkipOnThePauseScreenStaysPausedAndCanBeTakenBack() {
+        let workout = controller(at: 300)
+        workout.pause()
+        workout.skip()
+        XCTAssertEqual(workout.stage, .paused)
+        XCTAssertEqual(workout.timer.state, .paused)
+        XCTAssertEqual(workout.session?.skippedExercises.map(\.exerciseID), ["chairStand"])
+        workout.advance(by: .seconds(60))
+        XCTAssertTrue(workout.canUndo, "no 15 second rush")
+        workout.undoSkip()
+        XCTAssertEqual(workout.stage, .paused)
+        XCTAssertEqual(workout.session?.skippedExercises.count, 0)
+        workout.resume()
+        workout.advance(by: .seconds(5))
+        XCTAssertEqual(spoken.last, "1，起", "the voice starts from one, like the screen")
+        XCTAssertEqual(PlayerScene(workout.timer).rep, 1)
+        workout.pause()
+        workout.skip()
+        workout.resume()
+        XCTAssertFalse(workout.canUndo)
+    }
+
+    func testWarmupSkipWhilePaused() {
+        let workout = controller(at: 70)
+        workout.pause()
+        workout.skip()
+        XCTAssertEqual(workout.stage, .paused)
+        XCTAssertEqual(workout.timer.state, .paused)
+        XCTAssertEqual(workout.timer.placeName, "手指上移")
+    }
+
+    func testUnwellCanBeTakenBackUntilConfirmed() throws {
+        let workout = controller(at: 240)
+        workout.pause()
+        workout.askIfUnwell()
+        XCTAssertEqual(workout.stage, .confirmingUnwell)
+        XCTAssertEqual(spoken.last, CoachScript.discomfort.text)
+        XCTAssertNil(workout.session?.endReason)
+        workout.notUnwell()
+        XCTAssertEqual(workout.stage, .paused)
+        XCTAssertNil(workout.outcome)
+        XCTAssertEqual(person.lastTime, .fine)
+        workout.askIfUnwell()
+        workout.reportDiscomfort()
+        guard case .discomfort = workout.outcome else { return XCTFail("not stopped") }
+        XCTAssertEqual(person.lastTime, .previousStop)
+    }
+
+    func testAnUnansweredUnwellIsKeptAsUnwell() {
+        let workout = controller(at: 240)
+        workout.pause()
+        workout.askIfUnwell()
+        XCTAssertTrue(workout.expireIfNeeded(now: .now.addingTimeInterval(1801)))
+        XCTAssertEqual(workout.session?.endReason, .discomfort)
+    }
+
+    func testOnlyRedFlagsLeadToTheDoctorPage() throws {
+        let workout = controller(at: 1080)
+        let session = try XCTUnwrap(workout.session)
+        func after(_ symptoms: Set<CheckIn.Discomfort>) -> Person.LastTime {
+            session.checkIn = CheckIn(difficulty: .moderate, discomforts: symptoms, completion: .full)
+            return person.lastTime
+        }
+        XCTAssertEqual(after([.none]), .fine)
+        XCTAssertEqual(after([.knee]), .sore("膝盖"))
+        XCTAssertEqual(after([.shoulder, .knee, .lowerBack]), .sore("膝盖、腰、肩膀"))
+        XCTAssertEqual(after([.other]), .sore("有地方"))
+        XCTAssertEqual(after([.dizziness]), .review)
+        XCTAssertEqual(after([.knee, .chest]), .review)
+        // Nothing starts until they have answered, and then it does.
+        _ = after([.knee])
+        XCTAssertThrowsError(try person.nextProgram())
+        XCTAssertNoThrow(try person.nextProgram(symptomsResolved: true))
+    }
+
+    func testSolarTermsFollowTheBeijingDate() {
+        func term(_ month: Int, _ day: Int, _ year: Int = 2027) -> String {
+            SolarTerm.line(SolarTerm.beijing.date(from: DateComponents(year: year, month: month, day: day, hour: 9))!)
+        }
+        XCTAssertEqual(term(12, 29, 2026), "冬至时节")
+        XCTAssertEqual(term(1, 4), "冬至时节")
+        XCTAssertEqual(term(1, 5), "今天小寒")
+        XCTAssertEqual(term(1, 20), "今天大寒")
+        XCTAssertEqual(term(3, 21), "今天春分")
+        XCTAssertEqual(term(8, 8), "今天立秋")
+        XCTAssertEqual(term(12, 21), "大雪时节")
+        for index in 0..<24 { XCTAssertNotNil(UIImage(named: String(format: "term_%02d", index))) }
+    }
+
     func testNothingCanMakeSoundUnderTest() { XCTAssertTrue(WorkoutSpeech.muted) }
 
     func testNoneExcludesSymptoms() {
         XCTAssertEqual(CheckInView.toggled(.knee, in: [.none]), [.knee])
         XCTAssertEqual(CheckInView.toggled(.none, in: [.knee, .other]), [.none])
         XCTAssertEqual(CheckInView.toggled(.knee, in: [.knee]), [])
+    }
+}
+
+extension ParentsUITests {
+    func testPendingFeedbackPersistsWithoutCompletion() throws {
+        let workout = controller(at: 1080)
+        let session = try XCTUnwrap(workout.session)
+        session.recordFeedback(.moderate, [.knee], completion: nil)
+        try store.mainContext.save()
+        let fresh = ModelContext(store)
+        let saved = try XCTUnwrap(try fresh.fetch(FetchDescriptor<CheckIn>()).first)
+        XCTAssertEqual(saved.discomforts, [.knee])
+        XCTAssertNil(saved.completion)
+        XCTAssertNil(SessionSummary(session))
+        XCTAssertEqual(person.lastTime, .sore("膝盖"))
+        session.recordFeedback(.easy, [.none], completion: .partial)
+        try store.mainContext.save()
+        XCTAssertEqual(try ModelContext(store).fetch(FetchDescriptor<CheckIn>()).map(\.completion), [.partial])
+    }
+
+    func testEarlyDiscomfortSurvivesWithoutCountingTraining() throws {
+        for second in [10, 100] {
+            person.stoppedBeforeTrainingAt = nil
+            let workout = controller(at: second)
+            workout.pause()
+            workout.reportDiscomfort()
+            XCTAssertNil(workout.outcome)
+            workout.askIfUnwell()
+            workout.reportDiscomfort()
+            let fresh = ModelContext(store)
+            let saved = try XCTUnwrap(try fresh.fetch(FetchDescriptor<Person>()).first)
+            XCTAssertEqual(saved.lastTime, .previousStop)
+            XCTAssertTrue(TrainingLog(saved).days.isEmpty)
+            XCTAssertThrowsError(try saved.nextProgram())
+            XCTAssertNoThrow(try saved.nextProgram(symptomsResolved: true))
+            XCTAssertNil(WorkoutProgress.load(from: defaults))
+        }
+    }
+
+    func testEarlyRestWaitsForManualResume() throws {
+        let workout = controller(at: 225)
+        workout.pause()
+        workout.restEarly()
+        XCTAssertTrue(workout.session?.restedEarly == true)
+        XCTAssertNotNil(workout.timer.restUntil)
+        XCTAssertNil(PlayerScene(workout.timer).rep)
+        let remaining = workout.timer.remaining
+        workout.advance(by: .seconds(10))
+        XCTAssertEqual(workout.timer.remaining, remaining)
+        XCTAssertEqual(workout.timer.state, .paused)
+        workout.resume()
+        workout.advance(by: .seconds(5))
+        XCTAssertEqual(workout.timer.state, .running)
+        XCTAssertNotNil(workout.timer.restUntil)
     }
 }

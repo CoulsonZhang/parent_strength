@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-app_name = os.environ.get("APP", "engineering")
+app_name = os.environ.get("APP", "design")
 if app_name == "design":
     root /= "design"
 elif app_name != "engineering":
