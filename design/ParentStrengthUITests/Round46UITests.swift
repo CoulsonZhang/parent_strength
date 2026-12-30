@@ -21,7 +21,8 @@ final class Round46UITests: XCTestCase {
         button(name).tap()
     }
     private func capture(_ name: String) {
-        let shot = XCTAttachment(screenshot: app.screenshot())
+        // The whole screen: an app screenshot of the 375x667 window on an iPad is cropped.
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         shot.name = "Round46-" + name
         shot.lifetime = .keepAlways
         add(shot)
@@ -32,6 +33,15 @@ final class Round46UITests: XCTestCase {
     private func reach(_ element: XCUIElement, line: UInt = #line) {
         for _ in 0..<6 where !element.isHittable { app.swipeUp() }
         XCTAssertTrue(element.isHittable, line: line)
+    }
+    /// All four answers are on the screen as the sheet opens, without scrolling.
+    private func answersFit(line: UInt = #line) {
+        let screen = app.windows.firstMatch.frame
+        for name in ["太难了", "太轻松", "疼了", "喜欢"] {
+            let frame = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", name)).firstMatch.frame
+            XCTAssertGreaterThan(frame.height, 0, name, line: line)
+            XCTAssertTrue(screen.contains(frame), "\(name) \(frame) \(screen)", line: line)
+        }
     }
     private func finishCheckIn() {
         for name in ["正好", "下一步", "没有", "全都做了", "好了"] { press(name) }
@@ -105,7 +115,10 @@ final class Round46UITests: XCTestCase {
             names.map { app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", $0)).firstMatch.frame.minY }
         }
         let before = tops()
+        answersFit()
         for name in names { rate(name); XCTAssertEqual(tops(), before, name) }
+        answersFit()
+        capture("feedback-answered")
         XCTAssertTrue(button("删除这条反馈").exists)
         reach(button("删除这条反馈"))
         let scrolled = tops()
@@ -265,7 +278,9 @@ final class Round46UITests: XCTestCase {
         trainBriefly(again: true)
         press("说说感受")
         XCTAssertTrue(text("反馈没存好").waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
         capture("feedback-failed")
+        answersFit()
         let like = button("喜欢")
         reach(like)
         like.tap()

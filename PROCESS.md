@@ -1501,3 +1501,41 @@ Brief: ROUND 47, 16:19 EST. **Not signed, not exported, not uploaded.**
 - Set-aside files are not pruned when only one workout is deleted, since they cannot be read.
 - Who may read the feedback is still the owner's question.
 - Not on a real iPhone or a real SE, not tried with VoiceOver, not tried by an elder.
+
+## Round 48 · 2026-12-30 · All four feedback answers fit on SE (still build 32)
+
+Brief: BRIEF48B. The first attempt had no access to this repo and changed nothing. **Not signed, not exported, not uploaded.**
+
+**For tonight:** the unsigned Release archive is `build/Round48-32-unsigned.xcarchive`, 1.0.0 (32), finished 17:45 EST from the source in this round's commit. It replaces the Round 47 archive. `BUILD_NUMBER=32` was given to tools/archive.sh; the project default stays 1.
+
+### Owner decisions, 17:04
+
+- **Feedback visibility: B.** The elder actively shows this session. No family viewing is built yet, so the sentence about this phone only stays true and unchanged.
+- **Voice feedback: B.** Say a category, then tap to confirm. No recording, no transcript. Future, not this round.
+- The parents are in China.
+- The Mac mini becomes a simple server later, not now. Login is deferred.
+- The owner is looking for the privacy reviewer. Coach permissions come later.
+- Posture check is a far-future plan. Do not build it.
+
+### What changed
+
+- **FeedbackViews.swift.** Spacing above the answers is 8 points instead of 14. The failure line uses body size, like the line above it, so it takes one line at 375 points and the reserved space is one line shorter.
+- Answer buttons keep their size and spacing. The space for the status and for 删除这条反馈 is still always reserved, so the Round 47 fix holds.
+- **Round46UITests.swift.** testAnswersDoNotMove and the damaged-file test now also require all four answers to be on the screen without scrolling. Captures use the whole screen, because app captures of the iPad window were cropped.
+
+### Validation
+
+- 195 unit, 33 UI and 51 engineering tests passed. UI: 20 existing and all 13 in Round46UITests, including both real-store tests.
+- In the 375×667 window: testAnswersDoNotMove, testWholeWorkoutAndOneMovement, testLargestTextFeedback and both real-store tests. The fourth answer ends about 23 points above the edge.
+- The new check fails on the Round 47 layout, on 喜欢, and passes on this one.
+- After the other UI suites had passed, only the capture line in the test file changed. The three 375×667 tests were run again after that; the others were not.
+- Library 1080, 1380, 1380, 300. Signing settings and git diff --check passed.
+- [Captures](validation/round48/README.md) were looked at. The Mac was muted.
+- Disk: 13 GiB free before, 10 GiB at the lowest reading.
+
+### Open
+
+- **Largest text size, report only, unchanged:** the sheet's title and 关闭 barely grow, and the gap of about two lines above the answers is still there. The answers need scrolling at that size.
+- 删除这条反馈 is below the edge on SE and needs scrolling.
+- Text sizes between normal and largest, and an SE with Display Zoom (320 points wide), were not checked. Scrolling may be needed there.
+- Not on a real SE or any real iPhone, not tried with VoiceOver, not tried by an elder.

@@ -24,23 +24,26 @@ struct FeedbackSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
-                    Text("练习已保存。回答只保存在这台手机上，家里人查看的功能还没开放。")
-                    Menu {
-                        Button("整次练习") { move = nil }
-                        ForEach(names.keys.sorted(), id: \.self) { id in
-                            Button(names[id] ?? id) { move = id }
+                    VStack(spacing: 8) {
+                        Text("练习已保存。回答只保存在这台手机上，家里人查看的功能还没开放。")
+                        Menu {
+                            Button("整次练习") { move = nil }
+                            ForEach(names.keys.sorted(), id: \.self) { id in
+                                Button(names[id] ?? id) { move = id }
+                            }
+                        } label: {
+                            Label("选择动作或整次练习", systemImage: "chevron.down")
+                                .frame(maxWidth: .infinity, minHeight: 56).contentShape(Rectangle())
                         }
-                    } label: {
-                        Label("选择动作或整次练习", systemImage: "chevron.down")
-                            .frame(maxWidth: .infinity, minHeight: 56).contentShape(Rectangle())
-                    }
-                    Text((move.flatMap { names[$0] } ?? "整次练习") + "怎么样？").font(.title2.bold())
-                    Text("点一下就记下，改选会替换上次的回答。").font(.body)
-                    // Space for the tallest status is always there, so an answer never moves the buttons.
-                    ZStack(alignment: .top) {
-                        Text(failure).hidden()
-                        Text(recorded(.hard)).bold().hidden()
-                        if failed { Text(failure) } else if !notice.isEmpty { Text(notice).bold() }
+                        Text((move.flatMap { names[$0] } ?? "整次练习") + "怎么样？").font(.title2.bold())
+                        Text("点一下就记下，改选会替换上次的回答。").font(.body)
+                        // Space for the tallest status is always there, so an answer never moves the buttons.
+                        // The failure is in body size to stay on one line at 375 points, or the fourth answer leaves the SE screen.
+                        ZStack(alignment: .top) {
+                            Text(failure).font(.body).hidden()
+                            Text(recorded(.hard)).bold().hidden()
+                            if failed { Text(failure).font(.body) } else if !notice.isEmpty { Text(notice).bold() }
+                        }
                     }
                     ForEach(LocalFeedback.Rating.allCases, id: \.self) { rating in
                         Button { save(rating) } label: {
