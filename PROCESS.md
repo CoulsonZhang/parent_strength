@@ -1226,3 +1226,56 @@ Uploaded 硬朗 1.0.0 (29) from 646ecdcd at 05:11 EST. xcodebuild reported “Up
 4. The 120 page does not list stroke signs. That wording needs a professional.
 5. Existing gap: the training page does not follow the Reduce Motion setting for the figure (WorkoutView reads it outside the view, as it did before this round).
 6. Optional: 77 and 83 still lack 点一下就能改.
+
+## Round 34 · 2026-12-30
+
+Claude carried out DESIGN33.md with CZ's 06:50 EST verdicts. All mandatory items (1–7) and optional items (8–10) are done. Totals stay 18:00 and 23:00. Breath counts, the pause page and hidden health screens are unchanged.
+
+### Verdicts
+
+| Item | Result |
+| --- | --- |
+| 42, chest pain | Opens approved page 32 with 拨打 120, 知道了, 点错了，回去. The discomfort line is spoken once per opening and stops on leaving. 1.0 s guard. A wrong tap returns to question 2 with its answers |
+| 65, chest pain or dizziness | Goes to page 33 while health screens are hidden. The other button still goes home |
+| 86 | 还是不舒服 added at the DESIGN33 positions. Opens page 32, and back returns to 86. The guard was 0.5 s and is now 1.0 s |
+| Reduce Motion | PlayerView reads the setting. One still pose per beat, 0.25 s fade, two poses in 先看，别跟, mountain in 1/16 steps |
+| Voice A, B and shorter lines | Done. C skipped as decided: the verb stays on the movement beat |
+| 11, 89, 40–43 | Numbers 1-2-3 downwards, spoken and VoiceOver order match. New quote marks. Mountain keeps the session's final height |
+| 21e, 21f | New pictures for all 8 people |
+| 92, 94, 95, 89 SE, 73 SE | Window ledges, television at y 86, second field clear of the button |
+| Chair stand, 12b | 72 frames with the repaired arm. The person now stands up from the chair before the warm-up |
+| Stroke signs | Not shipped. The draft is only in DESIGN33.md, waiting for professional review |
+
+### Found while recapturing the free hinge
+
+- Round 31's `21m_free_hinge` showed rowing. The new captures at 565 s and 541 s are the first real ones.
+- They showed **dumbbells in the hands while the voice says 空手站稳**. The plan gives this move no equipment. The app now uses the existing empty-handed pictures. Old saved plans with dumbbells keep theirs. This was not in the brief.
+
+### Choices the brief did not settle
+
+- After 拨打 120 on the check-in path, page 32 stays open. During training it still ends the workout.
+- Pages 32, 33 and 86 now show the chosen person. Before, they always showed the same woman.
+
+### Voice, by the repo formula
+
+96 lines. **Minimum slack is 0.33 s, up from 0.07 s**: 第一次, 第二次, and the first verbs of chair stand, row and heel raise. They stay tight because C was skipped. Next: 站稳 0.56, 三二一 0.78, hinge.next 0.88. No line exceeds its slot, and a test now fails below 0.33. This is an estimate from text. Round 27 clips ran 14% to 43% longer than the formula, so time the lines on a real iPhone.
+
+### Validation
+
+- 134 unit tests, 13 UI tests and 51 engineering tests passed. Library check 1080, 1380, 1380, 300. Signing settings and git diff --check passed. No audio was played and no call was placed.
+- The Reduce Motion UI test switches on the simulator's own setting and compares screenshots 0.3 s apart in the wall push. The same check with the setting off sees movement. Other moves are covered by unit tests only.
+- [146 captures](validation/round34/README.md), 73 states on 393×852 and SE. Contact sheets of the changed screens were looked at.
+- Pictures come from tools/v33 and tools/v34 in the Claude directory. Layout changes are in tools/v34/layouts.py here.
+
+### Internal TestFlight delivery
+
+Uploaded 硬朗 1.0.0 (30) at 07:22 EST, same method as Round 31, internal testing only. The code is that of 832ca6c7. xcodebuild reported “Uploaded package is processing.”, “Upload succeeded.” and “EXPORT SUCCEEDED”. Delivery ID 56894ad3-73cf-46f4-92fc-919573f94f5f. Checked before upload: build 30, production APS and CloudKit, get-task-allow false, strict codesign, Windows.json and VoiceLines.json identical to the source. Only warning: 90725, the iOS 27 SDK from April 2027.
+
+**Last verified state: accepted, Processing.** End of processing, availability to internal testers and tester assignment were not checked. No invitations, external testers, App Review or release.
+
+### Deferred
+
+1. Stroke signs: professional review.
+2. Voice C: decided against. Those lines keep 0.33 s.
+3. Voice timing, sound and real motion on a physical iPhone: not possible here.
+4. Largest text size and a trial with an elder: not done.
