@@ -46,15 +46,42 @@ final class LocalFeedbackTests: XCTestCase {
         XCTAssertTrue(try FeedbackFile(profile: b, root: root).read().entries.isEmpty)
         XCTAssertTrue(try file.update(nil, session: b, move: "row").entries.isEmpty)
     }
-    func testUnreadableLedgerPreserved() throws {
+    func testDamagedLedgerIsSetAsideAndLaterAnswersSave() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
-        let file = FeedbackFile(profile: a, root: root)
+        let folder = root.appendingPathComponent("LocalFeedback")
+        let file = FeedbackFile(profile: a, root: root), other = FeedbackFile(profile: b, root: root)
         _ = try file.update(.hard, session: b, move: nil)
-        let url = root.appendingPathComponent("LocalFeedback/" + a.uuidString + ".json")
-        let damaged = Data("invalid".utf8)
-        try damaged.write(to: url)
+        let healthy = try other.update(.easy, session: b, move: nil)
+        let url = folder.appendingPathComponent(a.uuidString + ".json")
+        var expected = Set<Data>()
+        for bytes in [Data("invalid".utf8), Data("{\"entries\":[{\"move\":7".utf8), Data()] {
+            try bytes.write(to: url)
+            expected.insert(bytes)
+            XCTAssertThrowsError(try file.read())
+            XCTAssertEqual(try Data(contentsOf: url), bytes) // Reading alone changes nothing.
+            XCTAssertEqual(try file.update(.like, session: b, move: nil).entries.map(\.rating), [.like])
+            XCTAssertEqual(try file.update(.pain, session: b, move: "row").entries.map(\.rating), [.like, .pain])
+            XCTAssertEqual(try file.read().entries.map(\.rating), [.like, .pain])
+        }
+        let aside = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix(a.uuidString + ".json.damaged-") }
+        XCTAssertEqual(aside.count, 3)
+        XCTAssertEqual(Set(try aside.map { try Data(contentsOf: $0) }), expected)
+        XCTAssertEqual(try other.read(), healthy)
+    }
+    /// A file that cannot be opened may be healthy, for example on a locked phone. It must stay where it is.
+    func testUnopenableLedgerIsNotSetAside() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let folder = root.appendingPathComponent("LocalFeedback"), url = folder.appendingPathComponent(a.uuidString + ".json")
+        let fm = FileManager.default
+        defer { try? fm.removeItem(at: root) }
+        let file = FeedbackFile(profile: a, root: root)
+        let saved = try file.update(.hard, session: b, move: nil)
+        try fm.setAttributes([.posixPermissions: 0], ofItemAtPath: url.path)
         XCTAssertThrowsError(try file.update(.like, session: b, move: nil))
-        XCTAssertEqual(try Data(contentsOf: url), damaged)
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: folder.path), [url.lastPathComponent])
+        try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        XCTAssertEqual(try file.read(), saved)
     }
 }

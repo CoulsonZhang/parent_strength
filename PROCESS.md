@@ -1464,3 +1464,40 @@ Brief: BRIEF46 and BRIEF46B. **Not uploaded to TestFlight, not signed.**
 - After a damaged file, every later answer also fails. Nothing in the app repairs it.
 - All 103 voice lines still use system speech; no recordings exist.
 - Not heard, not tried with VoiceOver, not on a real iPhone, not tried by an elder.
+
+## Round 47 · 2026-12-30 · Feedback buttons stay still, damaged feedback file recovers (still build 32)
+
+Brief: ROUND 47, 16:19 EST. **Not signed, not exported, not uploaded.**
+
+**For tonight:** the unsigned Release archive is `build/Round47-32-unsigned.xcarchive`, 1.0.0 (32), finished 16:51 EST from the source in this round's commit. It replaces the Round 46 archive, which was deleted after this one succeeded. `BUILD_NUMBER=32` was given to tools/archive.sh; the project default stays 1.
+
+### What changed
+
+- **Buttons (FeedbackViews.swift).** The status line and 删除这条反馈 always keep their space, sized for the longest status, so answering, deleting or a failure does not move the four answers. The Round 46 sentence is unchanged.
+- **Damaged file (LocalFeedback.swift).** When a file can be read but is not a valid ledger, the next answer renames it to `<profile>.json.damaged-<UUID>`, bytes unchanged, and starts a new file. Opening the sheet or launching the app never renames anything.
+- Any other read error, such as a locked phone, still fails and leaves the file alone, because it may be healthy.
+- **Decision:** a set-aside file may hold pain answers, so it is deleted with its person (FeedbackLifecycle.swift).
+- Four earlier tests required every later answer to fail. They now require the damaged bytes to be kept and the answer to be saved.
+- Who may read feedback, voice files and safety pages were not touched.
+
+### Validation
+
+- 195 unit and 51 engineering tests passed. 33 UI tests: 20 existing on iPhone 17 Pro and 11 of the 13 in Round46UITests on iPhone 17 Pro Max, including the new testAnswersDoNotMove. The damaged-file test passed on the real store of iPhone 16e; testRealStore1Records was not run again.
+- On that phone the damaged bytes were found set aside and the new answer was in the new file.
+- testAnswersDoNotMove and four others also passed in the 375×667 window on iPad mini.
+- Library 1080, 1380, 1380, 300. Signing settings and git diff --check passed.
+- [Captures](validation/round47/README.md) were looked at. The Mac was muted and nothing was played.
+- Disk: 15 GiB free before, 13 GiB at the lowest reading.
+
+### 375×667
+
+- Page 72, both muted tips and the completion page: nothing cut off, nothing overlapping.
+- Feedback sheet: no text cut off, but it opens with the fourth answer, 喜欢, half below the edge. It scrolls. The space reserved this round adds to this. Not changed tonight.
+
+### Open
+
+- **Largest text size, report only.** These do not grow: the page 72 buttons, the muted tip, 好的 and most of the completion page, and the feedback sheet's title and 关闭. The feedback sheet now shows a gap of about two lines under the status there.
+- With a damaged file the sheet opens saying 反馈没存好 before any answer is given. The next answer clears it. Earlier answers in that file are kept but not shown anywhere.
+- Set-aside files are not pruned when only one workout is deleted, since they cannot be read.
+- Who may read the feedback is still the owner's question.
+- Not on a real iPhone or a real SE, not tried with VoiceOver, not tried by an elder.

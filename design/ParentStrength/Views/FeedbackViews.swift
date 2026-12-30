@@ -15,6 +15,8 @@ struct FeedbackSheet: View {
     @State private var ledger = LocalFeedback()
     @State private var failed = false
     @State private var notice = ""
+    private let failure = "反馈没存好。可以再试，也可以直接关闭。"
+    private func recorded(_ rating: LocalFeedback.Rating) -> String { "已记下“" + rating.rawValue + "”" }
 
     var body: some View {
         let names = moveNames(session)
@@ -34,15 +36,21 @@ struct FeedbackSheet: View {
                     }
                     Text((move.flatMap { names[$0] } ?? "整次练习") + "怎么样？").font(.title2.bold())
                     Text("点一下就记下，改选会替换上次的回答。").font(.body)
-                    if failed { Text("反馈没存好。可以再试，也可以直接关闭。") }
-                    else if !notice.isEmpty { Text(notice).bold() }
+                    // Space for the tallest status is always there, so an answer never moves the buttons.
+                    ZStack(alignment: .top) {
+                        Text(failure).hidden()
+                        Text(recorded(.hard)).bold().hidden()
+                        if failed { Text(failure) } else if !notice.isEmpty { Text(notice).bold() }
+                    }
                     ForEach(LocalFeedback.Rating.allCases, id: \.self) { rating in
                         Button { save(rating) } label: {
                             Text((selected == rating ? "✓ " : "") + rating.rawValue)
                                 .frame(maxWidth: .infinity, minHeight: 52)
                         }.buttonStyle(.bordered).accessibilityAddTraits(selected == rating ? .isSelected : [])
                     }
-                    if selected != nil { Button { save(nil) } label: { Text("删除这条反馈").frame(minHeight: 52).contentShape(Rectangle()) } }
+                    // Keeps its space too: a shorter page would scroll back under the finger.
+                    Button { save(nil) } label: { Text("删除这条反馈").frame(minHeight: 52).contentShape(Rectangle()) }
+                        .opacity(selected == nil ? 0 : 1).disabled(selected == nil).accessibilityHidden(selected == nil)
                 }.font(.title3).padding()
             }
             .navigationTitle("说说感受").navigationBarTitleDisplayMode(.inline)
@@ -62,7 +70,7 @@ struct FeedbackSheet: View {
         do {
             ledger = try FeedbackFile(profile: profile).update(rating, session: id, move: move)
             failed = false
-            notice = rating.map { "已记下“" + $0.rawValue + "”" } ?? "已删除"
+            notice = rating.map(recorded) ?? "已删除"
             UIAccessibility.post(notification: .announcement, argument: notice)
         } catch { failed = true }
     }

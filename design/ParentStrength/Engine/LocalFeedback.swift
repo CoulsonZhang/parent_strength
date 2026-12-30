@@ -31,6 +31,8 @@ struct LocalFeedback: Codable, Equatable {
 struct FeedbackFile {
     let profile: UUID
     var root = URL.applicationSupportDirectory
+    /// Set-aside files are named <profile>.json.damaged-<UUID>.
+    static let damaged = ".damaged-"
     private var folder: URL { root.appendingPathComponent("LocalFeedback", isDirectory: true) }
     private var url: URL { folder.appendingPathComponent(profile.uuidString + ".json") }
 
@@ -40,7 +42,14 @@ struct FeedbackFile {
     }
 
     func update(_ rating: LocalFeedback.Rating?, session: UUID, move: String?) throws -> LocalFeedback {
-        var ledger = try read()
+        var ledger: LocalFeedback
+        do { ledger = try read() }
+        catch is DecodingError {
+            // The bytes were read but are not a ledger. Set them aside unchanged and start again.
+            // Any other error, such as a locked phone, may hide a healthy file: leave it and fail.
+            try FileManager.default.moveItem(at: url, to: folder.appendingPathComponent(url.lastPathComponent + Self.damaged + UUID().uuidString))
+            ledger = LocalFeedback()
+        }
         ledger.set(rating, session: session, move: move)
         ledger = ledger.bounded(keepingLast: rating != nil)
         var dir = folder

@@ -81,6 +81,13 @@ enum FeedbackLifecycle {
         let context = ModelContext(container)
         guard let files = try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil),
               !files.isEmpty, let people = try? context.fetch(FetchDescriptor<Person>()) else { return }
+        // A set-aside damaged file still belongs to a person, and goes when that person is deleted.
+        for url in files {
+            let parts = url.lastPathComponent.components(separatedBy: ".json" + FeedbackFile.damaged)
+            guard parts.count == 2, let id = UUID(uuidString: parts[0]), UUID(uuidString: parts[1]) != nil,
+                  !people.contains(where: { $0.profileID == id }) else { continue }
+            try? fm.removeItem(at: url)
+        }
         for url in files where url.pathExtension == "json" {
             guard let id = UUID(uuidString: url.deletingPathExtension().lastPathComponent),
                   url.lastPathComponent == id.uuidString + ".json" else { continue }
@@ -97,7 +104,7 @@ enum FeedbackLifecycle {
                 let data = try JSONEncoder().encode(LocalFeedback(entries: rows))
                 try data.write(to: url, options: [.atomic, .completeFileProtection])
             } catch {
-                // Keep unreadable bytes in place so F reports a read failure.
+                // Keep unreadable bytes in place. The next answer sets them aside.
                 continue
             }
         }

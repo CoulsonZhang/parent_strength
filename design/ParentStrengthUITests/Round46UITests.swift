@@ -93,6 +93,28 @@ final class Round46UITests: XCTestCase {
         XCTAssertTrue(button("日历").waitForExistence(timeout: 8))
     }
 
+    /// The four answers stay where they are, so a quick second tap lands on the button that was seen.
+    func testAnswersDoNotMove() {
+        launch(["-demo", "checkin"])
+        finishCheckIn()
+        press("说说感受")
+        XCTAssertTrue(text("整次练习怎么样").waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        let names = ["太难了", "太轻松", "疼了", "喜欢"]
+        func tops() -> [CGFloat] {
+            names.map { app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", $0)).firstMatch.frame.minY }
+        }
+        let before = tops()
+        for name in names { rate(name); XCTAssertEqual(tops(), before, name) }
+        XCTAssertTrue(button("删除这条反馈").exists)
+        reach(button("删除这条反馈"))
+        let scrolled = tops()
+        button("删除这条反馈").tap()
+        XCTAssertTrue(text("已删除").waitForExistence(timeout: 3))
+        XCTAssertFalse(button("删除这条反馈").exists)
+        XCTAssertEqual(tops(), scrolled)
+    }
+
     func testFeedbackCanBeSkipped() {
         launch(["-demo", "checkin"])
         finishCheckIn()
@@ -237,18 +259,23 @@ final class Round46UITests: XCTestCase {
         XCTAssertTrue(button("日历").waitForExistence(timeout: 10))
         capture("real-relaunched")
     }
-    /// The host damages the feedback file first. The workout is still saved, and the sheet says so and still closes.
+    /// The host damages the feedback file first. The workout is still saved, the sheet says so, and the next answer is saved in a new file.
     func testRealStore2DamagedFeedbackNeverBlocks() throws {
         try realStore()
         trainBriefly(again: true)
         press("说说感受")
         XCTAssertTrue(text("反馈没存好").waitForExistence(timeout: 5))
+        capture("feedback-failed")
         let like = button("喜欢")
         reach(like)
         like.tap()
-        XCTAssertTrue(text("反馈没存好").exists)
-        XCTAssertFalse(app.buttons["✓ 喜欢"].exists)
-        capture("feedback-failed")
+        XCTAssertTrue(app.buttons["✓ 喜欢"].waitForExistence(timeout: 3))
+        XCTAssertFalse(text("反馈没存好").exists)
+        capture("feedback-recovered")
+        press("关闭")
+        press("说说感受")
+        XCTAssertTrue(app.buttons["✓ 喜欢"].waitForExistence(timeout: 5))
+        XCTAssertFalse(text("反馈没存好").exists)
         press("关闭")
         press("好的")
         XCTAssertTrue(button("日历").waitForExistence(timeout: 8))

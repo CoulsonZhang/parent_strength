@@ -9,6 +9,30 @@ final class FeedbackLifecycleTests: XCTestCase {
     private var url: URL { root.appendingPathComponent("LocalFeedback/" + profile.uuidString + ".json") }
     override func tearDown() { try? FileManager.default.removeItem(at: root) }
 
+    private func setAside() throws -> [URL] {
+        try FileManager.default.contentsOfDirectory(at: url.deletingLastPathComponent(), includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix(profile.uuidString + ".json.damaged-") }
+    }
+    /// The answer is saved in a new file, and the damaged bytes are kept beside it.
+    private func assertNextAnswerSetsAside(_ bytes: Data, line: UInt = #line) throws {
+        XCTAssertEqual(try file.update(.like, session: b, move: nil).entries.map(\.rating), [.like], line: line)
+        XCTAssertEqual(try file.read().entries.map(\.rating), [.like], line: line)
+        XCTAssertTrue(try setAside().contains { try Data(contentsOf: $0) == bytes }, line: line)
+    }
+
+    @MainActor func testSetAsideFileGoesWithItsPerson() async throws {
+        let (db, p, _) = try fixture()
+        try Data("invalid".utf8).write(to: url)
+        _ = try file.update(.like, session: b, move: nil)
+        FeedbackLifecycle.reconcile(db, root: root)
+        XCTAssertEqual(try setAside().count, 1)
+        db.mainContext.delete(p)
+        try db.mainContext.save()
+        FeedbackLifecycle.reconcile(db, root: root)
+        XCTAssertTrue(try setAside().isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+    }
+
     @MainActor private func fixture() throws -> (ModelContainer, Person, WorkoutSession) {
         let db = try ModelContainer(for: Person.self, WorkoutSession.self, CheckIn.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
@@ -94,9 +118,9 @@ final class FeedbackLifecycleTests: XCTestCase {
         for bytes in [Data("{".utf8), try JSONEncoder().encode(LocalFeedback(entries: [row, row]))] {
             try bytes.write(to: url)
             XCTAssertThrowsError(try file.read())
-            XCTAssertThrowsError(try file.update(.like, session: b, move: nil))
             FeedbackLifecycle.reconcile(db, root: root)
             XCTAssertEqual(try Data(contentsOf: url), bytes)
+            try assertNextAnswerSetsAside(bytes)
         }
     }
 
@@ -112,12 +136,12 @@ final class FeedbackLifecycleTests: XCTestCase {
         db.mainContext.insert(workout)
         try db.mainContext.save()
         await Task.yield()
-        XCTAssertThrowsError(try file.update(.like, session: b, move: nil))
+        XCTAssertEqual(try Data(contentsOf: url), bad)
+        try assertNextAnswerSetsAside(bad)
         let reopened = ModelContext(db)
         XCTAssertTrue(try reopened.fetch(FetchDescriptor<WorkoutSession>()).contains {
             $0.sessionID == workout.sessionID && $0.endedAt != nil
         })
-        XCTAssertEqual(try Data(contentsOf: url), bad)
     }
 }
 
@@ -158,8 +182,8 @@ extension FeedbackLifecycleTests {
         try damaged.write(to: url)
         XCTAssertThrowsError(try file.read())
         FeedbackLifecycle.reconcile(db, root: root)
-        XCTAssertThrowsError(try file.update(.pain, session: a, move: nil))
         XCTAssertEqual(try Data(contentsOf: url), damaged)
+        try assertNextAnswerSetsAside(damaged)
     }
 
     @MainActor func testQueuedSweepWithPendingProfileDeleteThenRollback() async throws {
@@ -188,9 +212,9 @@ extension FeedbackLifecycleTests {
             let bytes = Data(value.utf8)
             XCTAssertNotEqual(bytes, Data(text.utf8))
             try bytes.write(to: url)
-            XCTAssertThrowsError(try file.update(.like, session: b, move: nil))
             FeedbackLifecycle.reconcile(db, root: root)
             XCTAssertEqual(try Data(contentsOf: url), bytes)
+            try assertNextAnswerSetsAside(bytes)
         }
     }
 
