@@ -109,8 +109,9 @@ final class Round28Tests:XCTestCase {
                         if timer.change != nil {
                             switch timer.countdown {
                             case 13: XCTAssertTrue(line?.text.hasPrefix("下一个，") == true && line?.text.hasSuffix("。先看，别跟。") == true)
-                            case 10...12: XCTAssertNil(line) // four seconds for the name and 先看，别跟
-                            case 9: XCTAssertTrue(line?.id?.hasSuffix(".tip") == true)
+                            // Four seconds for the name and 先看，别跟. The wall push needs three, see Round41Tests.
+                            case (timer.upcoming?.id == "wallPush" ? 10 : 9): XCTAssertTrue(line?.id?.hasSuffix(".tip") == true)
+                            case 9...12: XCTAssertNil(line)
                             case 5: XCTAssertTrue(line?.id?.hasSuffix(".set") == true)
                             case 1...3: XCTAssertEqual(line?.id,"count.\(4-timer.countdown)")
                             default: if t == 3 { XCTAssertTrue(line?.id?.hasSuffix(".walk") == true) }

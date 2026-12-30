@@ -35,8 +35,10 @@ struct OfflineFamily: View {
         var words = [Int:String]()
         for (i,board) in boards.prefix(2).enumerated() {
             words[3+i*2] = board.member.label
-            words[4+i*2] = board.days.isEmpty ? board.status : "上次看到：" + board.status
+            words[4+i*2] = board.lastSeen.map { "上次看到：" + $0 } ?? board.status
         }
+        // Nothing older to show: do not point at it.
+        if boards.allSatisfy({ $0.lastSeen == nil }) { words[2] = "过一会儿再试" }
         return WindowPage(id:95,words:words,disabled:loading ? ["再试一次"] : [],hides:{
             guard $0.key == nil else { return false }
             if let name = $0.name, name.hasPrefix("scene_95") {

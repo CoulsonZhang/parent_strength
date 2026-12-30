@@ -79,7 +79,8 @@ enum VoiceScript {
             let supported = SupportedMove(rawValue: next.id) != nil
             if t == 3 { return cue(supported ? "tandem.walk" : stem+".walk") }
             if left == 13 { return cue(stem+".next") ?? .init(text:"下一个，"+next.name+"。先看，别跟。") }
-            if left == 9 {
+            // The wall push is said a second sooner, while the figure still leans in. See changePose.
+            if left == (next.id == "wallPush" ? 10 : 9) {
                 return cue(stem+".tip", safety:supported || ["heel","tandem"].contains(stem))
             }
             if left == 5 { return cue(supported ? "heel.set" : stem+".set") }

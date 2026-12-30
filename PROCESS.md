@@ -1390,3 +1390,44 @@ Both are in the shared eight-second preview before a set, not in a warm-up track
 - The exercise catalog still has the old names. Round 41 should show the new ones in the library.
 - On SE the consent page for several people needs scrolling to reach 哪里不舒服，谁也看不到. This was so before.
 - Library, sync and plan editing: nothing built this round. Editing waits for the owner at 17:00.
+
+## Round 41 · 2026-12-30 · View-only library, privacy wording, wall-push tip (still build 31)
+
+Brief: BRIEF41. **Not uploaded to TestFlight.**
+
+**For tonight:** the unsigned Release archive is `build/Round41-31-unsigned.xcarchive`, 1.0.0 (31), finished 13:22 EST. It holds Rounds 39 to 41. Its Windows, VoiceLines and WindowMotion files are byte-identical to the source. **Do not use** `build/ParentStrength-unsigned.xcarchive` from 11:44, which has none of these rounds. Signing, export and upload are still to do.
+
+### Library
+
+- Codex's library40.patch: four new files applied, FamilyViews.swift merged by hand because its context had moved.
+- Two ways in on page 70: first item of the menu, visible without scrolling on SE, and the button below the family.
+- View only: 15 movements with a guide, 23 names as plain text. It receives no person, record, consent or plan, and saves nothing. The note that no professional has reviewed the guides comes before the demonstration.
+- Titles follow the Round 40 names. Old and new names find the same movement. Both are tested.
+- A phone with no family connected yet shows page 72, which has no way in. Codex's plan leaves that page alone, and so did this round.
+
+### Words
+
+[COPY41.md](COPY41.md) lists what was taken from REVIEW40, what was not, and why. Keys in Windows.json are unchanged. tools/v41/layouts.py is now the last step of tools/v28/compile.py.
+
+- Consent names what is shared, says discomfort is not given to the family, that later members need approval, and that it can be turned off. On SE these lines now show without scrolling for several people too.
+- Missing records are never read as not training. 还没有 and 练了 0 次 are gone from the family pages, and from the consent preview.
+- A failed read says 现在看不到新记录, not 没有网, and shows the last known day.
+- Safety pages were not touched.
+
+### Tips in the preview before a set
+
+- **Wall push, fixed.** Tip one second earlier, figure half a second later. The voice now ends before the figure pushes away. Round41Tests checks cue, full-motion frame and Reduce Motion frame for all eight seconds, in all six plans. The name line has 0.55 s to spare by estimate.
+- **Rowing, not changed.** The voice cannot reach 手肘往后拉 before about second 4, and the pull cannot end later than second 4. Retiming alone cannot fix it. Proposal for Round 42: make the tip about posture only. It contains a safety cue, so both sides must agree.
+- Dose, totals and voice lines are unchanged.
+
+### Validation
+
+- 165 unit, 20 UI and 51 engineering tests passed on the final source. Library 1080, 1380, 1380, 300. Signing settings and git diff --check passed.
+- UI tests ran on four simulators, the library test on both 393×852 and SE.
+- [Captures](validation/round41/README.md) on both sizes were looked at. The Mac was muted and nothing was played.
+
+### Open
+
+- With the voice off, tips such as 抽筋就坐下 do not appear on the training screen. This was so before. Proposed for Round 42.
+- Not heard, not on a real iPhone, not tried by an elder. The guides have no professional review.
+- Owner, 17:00: may children change a parent's plan after one revocable consent per person? The same for coaches? Which country do the parents live in?

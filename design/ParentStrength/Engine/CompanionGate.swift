@@ -5,7 +5,7 @@ enum SupportedMove: String, Codable {
 
     var exercise: Exercise {
         let title = self == .toeTaps ? "脚尖点地" : "扶桌侧步"
-        let setup = self == .toeTaps ? "双手扶稳桌子，脚尖点一下旁边，再收回" : "双手扶着桌边，小步走过去再走回来，脚别交叉"
+        let setup = self == .toeTaps ? "双手扶稳桌子，脚尖点一下旁边，再收回" : "双手沿固定的长桌边滑动，小步来回，脚别交叉"
         return Exercise(id:rawValue,version:1,name:title,target:"最多 45 秒",pattern:.balance,
                         equipment:[.table],contraindications:[],easier:"tandem",harder:"review",
                         guide:ExerciseGuide(name:title,amount:"最多 45 秒",hint:setup,setup:setup,

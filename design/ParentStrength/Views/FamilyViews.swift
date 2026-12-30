@@ -113,7 +113,7 @@ struct MyCard: View {
                 }
                 WeekStrip(days: board.week, mark: board.member.mark)
                 Button(action: openSharing) {
-                    Label(hidden ? "家里人还看不到你练没练，去打开" : "谁能看我练没练", systemImage: "person.2")
+                    Label(hidden ? "谁能看我练没练：现在没有人" : "谁能看我练没练", systemImage: "person.2")
                         .fam(16, .semibold).foregroundStyle(Color.enamel).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
                 }
@@ -186,6 +186,7 @@ struct FamilyOverview: View {
     let becomeElder: () -> Void
     let mine: MyCard
     let refresh: () async -> Void
+    @State private var showLibrary = false
     @State private var dismissedOffline = false
     @State private var renaming = false
     @State private var draft = ""
@@ -203,6 +204,8 @@ struct FamilyOverview: View {
             } else {
                 FamilyWindows(headline: MemberBoard.headline(boards, failed: failed), boards: boards, canInvite: canInvite,
                               open: open, add: add, refresh: refresh) {
+                    // Also in the list, where a small phone with several people shows it only after scrolling.
+                    Button("动作库") { showLibrary = true }
                     Button("我的名字") { draft = requester; renaming = true }
                     Button("改成长辈的手机", action: becomeElder)
                     if canInvite { Button("家里人给了我数字", action: join) }
@@ -213,10 +216,12 @@ struct FamilyOverview: View {
                         Text("现在还接不上家里人的手机。").fam(18)
                         Button("我是长辈，自己练", action: becomeElder).buttonStyle(.familySecond())
                     }
+                    Button("动作库") { showLibrary = true }.buttonStyle(.familySecond())
                     if mine.person != nil { mine }
                 }
             }
         }
+        .sheet(isPresented: $showLibrary) { ExerciseBrowser() }
         .onChange(of:failed) { _,_ in dismissedOffline = false }
         .alert("我的名字", isPresented: $renaming) {
             TextField("名字", text: $draft)
@@ -259,7 +264,7 @@ struct MemberDetailView: View {
         Group {
             if board.state == .active {
                 let current = board.calendar.isDate(month, equalTo: board.now, toGranularity: .month)
-                WindowPage(id: 71, date: month, words: [1: board.member.label, 2: status, 4: "\(title)，练了 \(board.count(inMonth: month)) 次"],
+                WindowPage(id: 71, date: month, words: [1: board.member.label, 2: status, 4: monthLine],
                            board: board, disabled: current ? ["下月"] : []) { key in
                     switch key {
                     case "返回": back()
@@ -290,6 +295,11 @@ struct MemberDetailView: View {
     private var status: String {
         guard board.day(board.now) == .trained, let last = board.recent.first else { return board.status }
         return "\(board.status)，\(max(1, last.durationSeconds / 60)) 分钟"
+    }
+    /// A month without records only means that no message came. It never says 0 次.
+    var monthLine: String {
+        let count = board.count(inMonth: month)
+        return count == 0 ? "\(title)，没收到练习消息" : "\(title)，练了 \(count) 次"
     }
     private var title: String {
         let names = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"]
@@ -752,7 +762,13 @@ private struct PickerText: ViewModifier {
 
 struct InviteView: View {
     /// Settings has that row once the phones are connected. Whoever left without connecting needs a new invitation.
-    static let declinedAdvice = "TA照样能练。哪天愿意了，请TA在自己手机的“设置”里，点开“谁能看我练没练”。找不到这一行，就再邀请一次。"
+    static func declinedAdvice(_ who: String) -> String {
+        "\(who)照样能练。哪天愿意了，请\(who)在自己手机的“设置”里，点开“谁能看我练没练”。找不到这一行，就再邀请一次。"
+    }
+    /// Someone can be connected without sharing, so only a shared profile promises anything to look at.
+    static func acceptedNote(_ who: String, shares: Bool) -> String {
+        (shares ? "\(who)练过以后，这里能看到哪天练、练多久、做完没有。" : "\(who)还没给你看练习。") + "你的给不给\(who)看，由你定。"
+    }
     let member: FamilyMember
     @State var invite: Invite
     let requester: String
@@ -779,10 +795,10 @@ struct InviteView: View {
                             if key == "返回" { back() } else if !renewing { renew() }
                         }
                     }
-                case .accepted:
-                    result("\(member.relation)接上了", "TA练过以后，这里就能看到是哪天。你的给不给TA看，由你定。", "好的")
+                case let .accepted(profile):
+                    result("\(member.relation)接上了", Self.acceptedNote(member.relation, shares: profile != nil), "好的")
                 case .declined:
-                    result("\(member.relation)先不给看", Self.declinedAdvice, "知道了")
+                    result("\(member.relation)先不给看", Self.declinedAdvice(member.relation), "知道了")
                 }
             }
         }

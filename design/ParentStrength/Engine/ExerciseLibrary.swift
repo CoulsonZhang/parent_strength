@@ -49,7 +49,7 @@ enum ExerciseLibrary {
 
     static func practice(_ stage: PracticeStage) -> [Exercise] {
         let dose = Dose(.tandem, stage: stage)
-        let setup = "双手扶稳桌子，右脚放前面，两脚左右留点空"
+        let setup = "双手扶稳固定的桌子，右脚放前面，两脚左右留点空"
         let hint = "双手扶稳，换脚也别松手"
         let balance = Exercise(id: "tandem", version: 3, name: "前后脚站", target: dose.target,
             pattern: .balance, equipment: [.table], contraindications: [], easier: "shorter-hold", harder: "review",
@@ -72,7 +72,7 @@ enum ExerciseLibrary {
             case "row":
                 movement = .row
                 guide.mirrorOnSwitch = false
-                guide.setup = "左手扶稳，头别低"
+                guide.setup = "左手扶稳，头和背成一条线"
                 guide.spokenSetup = "左手扶稳桌子，右手拿哑铃。头和背成一条线。"
             case "hinge":
                 movement = .hinge
@@ -87,7 +87,7 @@ enum ExerciseLibrary {
                                       image: wall ? "07_wall_hinge" : "08_free_hinge")
             case "heelRaise":
                 movement = .raise
-                guide.setup = "双手扶稳，抽筋就坐下"
+                guide.setup = "平地双手扶稳，抽筋就停下坐稳"
                 guide.spokenSetup = "平地上双手扶稳桌边，小腿抽筋就停下，坐稳，勾脚尖。"
             default: preconditionFailure("Missing practice dose")
             }

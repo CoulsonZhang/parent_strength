@@ -198,7 +198,7 @@ final class Round34Tests: XCTestCase {
         XCTAssertEqual(VoiceScript.lines["toeTaps.tip"], "脚尖点一下旁边，再收回。")
         XCTAssertEqual(VoiceScript.lines["sideSteps.tip"], "小步往旁边走，脚别交叉。")
         XCTAssertEqual(SupportedMove.toeTaps.exercise.guide.setup, "双手扶稳桌子，脚尖点一下旁边，再收回")
-        XCTAssertEqual(SupportedMove.sideSteps.exercise.guide.setup, "双手扶着桌边，小步走过去再走回来，脚别交叉")
+        XCTAssertEqual(SupportedMove.sideSteps.exercise.guide.setup, "双手沿固定的长桌边滑动，小步来回，脚别交叉")
         XCTAssertNil(VoiceScript.lines["change.watch"])
         // The verb still lands on the movement, one second after the count.
         XCTAssertEqual(VoiceScript.lines["rep.1"], "第一次")

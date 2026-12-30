@@ -139,7 +139,7 @@ struct MemberBoard: Identifiable {
         switch state {
         case .pending: return "还没接上"
         case .notSharing: return "还没给你看"
-        case .unavailable: return "这会儿看不到"
+        case .unavailable: return "现在看不到新记录"
         case .waitingFirst: return "接上了，还没收到练习消息"
         case .active: break
         }
@@ -152,6 +152,9 @@ struct MemberBoard: Identifiable {
         return "\(name(of: last))练过"
     }
 
+    /// The last day we know of, for a page that cannot be refreshed. Nil when nothing was ever received.
+    var lastSeen: String? { days.max().map { $0 == today ? "今天练过" : "\(name(of: $0))练过" } }
+
     /// The same line on an elder's phone, which says 您.
     var elderStatus: String { state == .notSharing ? "还没给您看" : status }
 
@@ -160,7 +163,8 @@ struct MemberBoard: Identifiable {
         case .active:
             if weeklyCount > 0 { return "这周 \(weeklyCount) 次" }
             let before = weeks(2).first?.count ?? 0
-            return before > 0 ? "上周 \(before) 次" : "还没有"
+            // No message is not a zero.
+            return before > 0 ? "上周 \(before) 次" : ""
         default: return ""
         }
     }
@@ -176,13 +180,15 @@ struct MemberBoard: Identifiable {
 
     /// First sentence of the overview: the answer, before any detail.
     static func headline(_ boards: [MemberBoard], failed: Bool) -> String {
-        if failed { return "这会儿看不到，过一会儿再来" }
+        let unreadable = "现在看不到新记录，稍后再试"
+        if failed { return unreadable }
         let connected = boards.filter { $0.state == .active || $0.state == .waitingFirst }
         guard !connected.isEmpty else {
-            return boards.isEmpty ? "先接上一位家里人的手机" : "家里人练过以后，这里就能看到"
+            if boards.contains(where: { $0.state == .unavailable }) { return unreadable }
+            return boards.isEmpty ? "先接上一位家里人的手机" : "家里人同意以后，这里能看到"
         }
         if let quiet = connected.first(where: { $0.state == .active && ($0.silentDays ?? 0) > 7 }) {
-            return "\(quiet.member.label)那边 \(quiet.silentDays!) 天没有新消息"
+            return "有 \(quiet.silentDays!) 天没收到\(quiet.member.label)的新消息了"
         }
         let today = connected.filter { $0.day($0.now) == .trained }
         if (1...2).contains(today.count) { return "今天\(today.map(\.member.label).joined(separator: "和"))练过了" }

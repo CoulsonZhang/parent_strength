@@ -27,7 +27,7 @@ enum Reminders {
     /// Does nothing visible if notifications were never allowed.
     static func scheduleReturn() {
         let content = UNMutableNotificationContent()
-        content.title = "刚才练到一半"
+        content.title = "练习暂停了"
         content.body = "想接着练，就点一下。"
         if !WorkoutSpeech.muted { content.sound = .default }
         UNUserNotificationCenter.current().add(UNNotificationRequest(

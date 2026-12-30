@@ -67,7 +67,7 @@ final class WindowTests: XCTestCase {
         XCTAssertEqual(board([22, 29]).countText, "这周 1 次")
         XCTAssertEqual(board([23, 27]).countText, "上周 2 次")
         XCTAssertEqual(board([23, 27]).status, "周日练过")
-        XCTAssertEqual(board([13]).countText, "还没有")
+        XCTAssertEqual(board([13]).countText, "")
         XCTAssertEqual(board([22]).status, "12 月 22 日练过")
     }
 }

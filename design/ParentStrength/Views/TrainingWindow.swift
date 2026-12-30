@@ -360,7 +360,9 @@ extension WorkoutTimer {
             }
             var demo = WorkoutTimer(intervals:[Interval(phase:.work(round:1,exercise:upcoming),seconds:dose.seconds)])
             demo.start()
-            demo.advance(by:.seconds(reduced ? 0 : max(0,t - Double(8-dose.secondsPerRep)/2).clampedBelow(Double(dose.secondsPerRep))))
+            // One repetition in the middle of the eight seconds. The wall push ends with them, to stay with its tip.
+            let spare = Double(8-dose.secondsPerRep), start = upcoming.id == "wallPush" && spare > 0 ? spare : spare/2
+            demo.advance(by:.seconds(reduced ? 0 : max(0,t - start).clampedBelow(Double(dose.secondsPerRep))))
             return demo.pose(reduced:false)
         }
     }

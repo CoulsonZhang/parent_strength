@@ -74,7 +74,7 @@ final class FamilyScreenTests: XCTestCase {
         let later = boards(heard: [:], now: FamilyFixture.date(2027, 2, 5))[1]
         XCTAssertEqual(later.week.prefix(5), [.unknown, .unknown, .unknown, .unknown, .unknown])
         XCTAssertEqual(later.weeks().suffix(2).map(\.unknown), [true, true])
-        XCTAssertEqual(later.countText, "还没有")
+        XCTAssertEqual(later.countText, "")
     }
 
     func testHeadlines() {
@@ -85,7 +85,7 @@ final class FamilyScreenTests: XCTestCase {
         }
         let old = FamilyFixture.rows(FamilyFixture.father, [FamilyFixture.date(2027, 1, 13)])
         XCTAssertEqual(line([], [:]), "先接上一位家里人的手机")
-        XCTAssertEqual(line(all, FamilyFixture.cache, failed: true), "这会儿看不到，过一会儿再来")
+        XCTAssertEqual(line(all, FamilyFixture.cache, failed: true), "现在看不到新记录，稍后再试")
         XCTAssertEqual(line([all[0]], FamilyFixture.cache.filter { $0.key == FamilyFixture.mother }), "今天妈妈练过了")
         XCTAssertEqual(line([all[1]], [FamilyFixture.father: old]), "这周还没收到新消息")
         var some = FamilyFixture.cache
@@ -98,7 +98,7 @@ final class FamilyScreenTests: XCTestCase {
         XCTAssertEqual(line(all, some), "这周，三位长辈都练过了")
         let quiet = boards([all[2]], cache: FamilyFixture.cache.filter { $0.key == FamilyFixture.grandmother },
                            now: FamilyFixture.date(2027, 1, 28))
-        XCTAssertEqual(MemberBoard.headline(quiet, failed: false), "外婆那边 9 天没有新消息")
+        XCTAssertEqual(MemberBoard.headline(quiet, failed: false), "有 9 天没收到外婆的新消息了")
     }
 
     func testStatesWithoutRecords() {
@@ -107,7 +107,7 @@ final class FamilyScreenTests: XCTestCase {
         XCTAssertEqual(boards([pending], cache: [:])[0].status, "还没给你看")
         pending.joined = false
         XCTAssertEqual(boards([pending], cache: [:])[0].status, "还没接上")
-        XCTAssertEqual(boards([FamilyFixture.elders[0]], cache: [:])[0].status, "这会儿看不到")
+        XCTAssertEqual(boards([FamilyFixture.elders[0]], cache: [:])[0].status, "现在看不到新记录")
         let waiting = boards([FamilyFixture.elders[0]], cache: [FamilyFixture.mother: []])[0]
         XCTAssertEqual(waiting.status, "接上了，还没收到练习消息")
         XCTAssertEqual(waiting.countText, "")
@@ -230,7 +230,7 @@ final class FamilyScreenTests: XCTestCase {
         XCTAssertEqual(RecentSessions.text(try XCTUnwrap(rows[3].recent.first)), "11 分钟，做了一部分")
         XCTAssertEqual(RecentSessions.text(try XCTUnwrap(rows[0].recent.first)), "18 分钟，做完了")
         // A member who only looks is listed, but never counted as someone who did not train.
-        XCTAssertEqual(MemberBoard.headline(boards([FamilyFixture.elderView[0]], cache: [:]), failed: false), "家里人练过以后，这里就能看到")
+        XCTAssertEqual(MemberBoard.headline(boards([FamilyFixture.elderView[0]], cache: [:]), failed: false), "家里人同意以后，这里能看到")
     }
 
     func testStoppingForDiscomfortLooksLikeAnyOtherShortWorkout() throws {

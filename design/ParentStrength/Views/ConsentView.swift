@@ -35,12 +35,15 @@ struct ConsentView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(one ? "\(request.names)想看您\n练习的情况" : "家里 \(request.audience.count) 个人\n想看您练习的情况").type(small ? 34 : 38, .semibold)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader).padding(.top, small ? 0 : 16)
-                Text("只有您选的人，看得到\(ShareConsent.summary)。以后再有人来，也要您点头才行。").type(25, .semibold, cap: 36)
+                Text("只有您选的人，能看\(ShareConsent.summary)。以后再有人来，也要您点头。").type(25, .semibold, cap: 36)
                 ForEach(request.audience, id: \.id) { contact in
                     Toggle(contact.name, isOn: Binding(get: { selected.contains(contact.id) }, set: { on in
                         if on { selected.insert(contact.id) } else { selected.remove(contact.id) }
                     })).type(24, .semibold)
                 }
+                // Before the preview, so a small phone shows both without scrolling.
+                promise("lock", .enamel, "哪里不舒服，不会给家里人看").padding(.top, small ? 8 : 20)
+                promise("checkmark", .pine, "哪天不想给看了，随时能关").padding(.top, small ? 4 : 14)
                 Text(one ? "\(request.names)的手机上会这样显示：" : "他们的手机上会这样显示：").type(23, cap: 34)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, small ? 10 : 20)
                 VStack(spacing: small ? 10 : 16) {
@@ -48,7 +51,8 @@ struct ConsentView: View {
                         MarkBadge(mark: board.member.mark, text: board.member.surname, size: 44)
                         Text(request.memberName).type(25, .semibold, cap: 32)
                         Spacer(minLength: 4)
-                        Text("这周 \(board.weeklyCount) 次").type(24, .semibold, cap: 32)
+                        // The same words the family gets, so never 0 次.
+                        Text(board.countText).type(24, .semibold, cap: 32)
                     }
                     .padding(.horizontal, 2)
                     WeekStrip(days: board.week, mark: board.member.mark, size: 41)
@@ -57,8 +61,6 @@ struct ConsentView: View {
                 .background(Color.paper, in: RoundedRectangle(cornerRadius: 26))
                 .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(Color.enamel, lineWidth: 4) }
                 .padding(.top, small ? 8 : 12)
-                promise("lock", .enamel, "哪里不舒服，谁也看不到").padding(.top, small ? 12 : 20)
-                promise("checkmark", .pine, "哪天不想给看了，随时能关").padding(.top, small ? 6 : 14)
             }
             .foregroundStyle(Color.enamelInk)
         } footer: {

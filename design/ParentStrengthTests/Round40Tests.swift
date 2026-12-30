@@ -19,7 +19,7 @@ final class Round40Tests: XCTestCase {
     }
 
     func testChangedWordsFitWithoutShrinking() {
-        for id in [1, 4, 5, 31, 33, 41, 42, 65, 72, 73, 74, 76, 96] { for se in [false, true] where !se || WindowLayout.hasSmall(id) {
+        for id in [1, 4, 5, 31, 33, 41, 42, 65, 72, 73, 74, 76, 90, 95, 96] { for se in [false, true] where !se || WindowLayout.hasSmall(id) {
             for item in WindowLayout.of(id, se).items where item.text != nil && item.din != true {
                 let parts = item.text!.components(separatedBy: "\n")
                 XCTAssertEqual(parts, item.lines?.map(\.text), "\(id) \(se)")
@@ -52,6 +52,7 @@ final class Round40Tests: XCTestCase {
     /// Someone may be halfway through a workout when the update with the new words arrives.
     func testAWorkoutSavedWithTheOldWordsCanStillContinue() throws {
         let old = ["手指爬墙": "手指上移", "身子左右移": "左右重心转移", "慢起慢坐": "慢慢坐站", "双手往前推": "坐姿伸上背", "拉大腿后面": "坐姿伸腿后侧",
+                   "左手扶稳，头和背成一条线": "左手扶稳，头别低", "平地双手扶稳，抽筋就停下坐稳": "双手扶稳，抽筋就坐下",
                    "双手扶稳桌子，脚尖点一下旁边，再收回": "双手扶稳固定台面，脚尖轻点侧方再收回", "\"推墙\"": "\"推墙俯卧撑\""]
         for alternate in [false, true] { for move in [nil, SupportedMove.toeTaps] {
             let program = try WorkoutPlan.practice(.ongoing, alternate: alternate).compose(stage: .ongoing).replacingBalance(move)
@@ -81,7 +82,7 @@ final class Round40Tests: XCTestCase {
     func testTheDeclinedPageNamesARealRow() {
         for se in [false, true] { XCTAssertTrue(WindowLayout.of(92, se).items.contains { $0.key == "谁能看我练没练" && $0.button == true }) }
         XCTAssertFalse(WindowLayout.all.values.flatMap(\.items).contains { $0.key == "同意" })
-        XCTAssertTrue(InviteView.declinedAdvice.contains("“谁能看我练没练”"))
-        XCTAssertFalse(InviteView.declinedAdvice.contains("“同意”"))
+        XCTAssertTrue(InviteView.declinedAdvice("妈妈").contains("“谁能看我练没练”"))
+        XCTAssertFalse(InviteView.declinedAdvice("妈妈").contains("“同意”"))
     }
 }
