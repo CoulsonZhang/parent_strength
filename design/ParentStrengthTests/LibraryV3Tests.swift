@@ -51,7 +51,7 @@ final class LibraryV3Tests: XCTestCase {
 
     @MainActor
     func testAllMotionTracks() {
-        XCTAssertEqual(WindowMotion.tracks.count, 18)
+        XCTAssertEqual(WindowMotion.tracks.count, 21) // Round 40: three .follow tracks for the warm-up
         var names = Set<String>()
         for (key, segments) in WindowMotion.tracks {
             let duration = key.hasPrefix("freeHinge") ? 7 : ["toeTaps", "sideSteps", "tandem"].contains(key) ? 45 : 30

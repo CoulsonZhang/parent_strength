@@ -138,19 +138,22 @@ struct MemberBoard: Identifiable {
     var status: String {
         switch state {
         case .pending: return "还没接上"
-        case .notSharing: return "没有共享练习"
-        case .unavailable: return "现在看不到记录"
-        case .waitingFirst: return "已接上，等第一次练习"
+        case .notSharing: return "还没给你看"
+        case .unavailable: return "这会儿看不到"
+        case .waitingFirst: return "接上了，还没收到练习消息"
         case .active: break
         }
         guard let last = days.max() else { return "还没练过" }
         if last == today { return "今天练过" }
         // Two quiet days after a known message: say what is missing instead of implying a skipped day.
         if let heardThrough, heardThrough > last, let silent = silentDays, silent >= 2 {
-            return "\(name(of: heardThrough))以后还没收到消息"
+            return "\(name(of: heardThrough))以后没有新消息"
         }
         return "\(name(of: last))练过"
     }
+
+    /// The same line on an elder's phone, which says 您.
+    var elderStatus: String { state == .notSharing ? "还没给您看" : status }
 
     var countText: String {
         switch state {
@@ -173,7 +176,7 @@ struct MemberBoard: Identifiable {
 
     /// First sentence of the overview: the answer, before any detail.
     static func headline(_ boards: [MemberBoard], failed: Bool) -> String {
-        if failed { return "现在读不到消息，稍后再看" }
+        if failed { return "这会儿看不到，过一会儿再来" }
         let connected = boards.filter { $0.state == .active || $0.state == .waitingFirst }
         guard !connected.isEmpty else {
             return boards.isEmpty ? "先接上一位家里人的手机" : "家里人练过以后，这里就能看到"
@@ -184,14 +187,14 @@ struct MemberBoard: Identifiable {
         let today = connected.filter { $0.day($0.now) == .trained }
         if (1...2).contains(today.count) { return "今天\(today.map(\.member.label).joined(separator: "和"))练过了" }
         let trained = connected.filter { $0.weeklyCount > 0 }
-        if trained.isEmpty { return "这周还没有新的练习" }
+        if trained.isEmpty { return "这周还没收到新消息" }
         if connected.count == 1 { return "\(connected[0].member.label)这周练过了" }
         let numbers = ["两", "三", "四", "五", "六", "七", "八", "九", "十"]
         if trained.count == connected.count {
             let number = connected.count - 2 < numbers.count ? numbers[connected.count - 2] : " \(connected.count) "
             return "这周，\(number)位\(connected.allSatisfy { $0.member.role == .elder } ? "长辈" : "家人")都练过了"
         }
-        if connected.count >= 4 { return "这周，\(connected.count) 位里有 \(trained.count) 位练过了" }
+        if connected.count >= 4 { return "这周有 \(trained.count) 位练过了" }
         return "这周，\(trained.map(\.member.label).joined(separator: "和"))练过了"
     }
 }

@@ -63,7 +63,7 @@ struct PlayerScene: Equatable {
             let moves = timer.current?.moves ?? (warming ? SmallMove.warmup : SmallMove.cooldown)
             (top, name, hint, active) = (warming ? "热身" : "放松", moves[step].name, moves[step].hint, true)
             position = "第 \(step + 1) 个，共 \(moves.count) 个"
-            if timer.current?.moves != nil { action = moves[step].instruction(elapsed % SmallMove.seconds) }
+            if timer.current?.moves != nil { action = moves[step].instruction(Int(timer.smallMoveTime(moves[step], at: Double(elapsed % SmallMove.seconds)))) }
             else if !warming && step == 0 { hint = "放稳哑铃，空手慢慢走" }
         }
     }

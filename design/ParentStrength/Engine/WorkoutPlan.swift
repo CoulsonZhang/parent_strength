@@ -237,6 +237,22 @@ extension Person {
 }
 
 extension SessionProgram {
+    /// Without the names and hints this app version writes itself. Rewording a warm-up move must not
+    /// make a workout that was interrupted before the update impossible to continue.
+    private var wordless: Self {
+        let plain = intervals.map { interval -> Interval in
+            var copy = interval
+            copy.moves = interval.moves?.map { SmallMove(name: "", hint: "", motion: $0.motion) }
+            if case let .work(round, exercise) = interval.phase, let move = SupportedMove(rawValue: exercise.id) {
+                var same = exercise
+                same.guide = move.exercise.guide
+                copy = Interval(phase: .work(round: round, exercise: same), seconds: interval.seconds)
+            }
+            return copy
+        }
+        return Self(format: format, plan: plan, intervals: plain, states: states, loads: loads)
+    }
+
     var isPlayable: Bool {
         guard (1...5).contains(plan.version), intervals.count == (plan.version == 5 ? 29 : 26), intervals.allSatisfy({ (1...3600).contains($0.seconds) }),
               exercises.count == 6 else { return false }
@@ -260,6 +276,6 @@ extension SessionProgram {
                   exercises.first?.dose?.movement == .tandem else { return false }
         }
         guard let expected = try? plan.compose(stage: stage, library: exercises, states: states) else { return false }
-        return expected.replacingBalance(supported) == self
+        return expected.replacingBalance(supported).wordless == wordless
     }
 }

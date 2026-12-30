@@ -145,7 +145,7 @@ enum Demo {
             let r = FamilyFixture.request
             show(.consent(ShareRequest(circleID:r.circleID,memberID:r.memberID,memberName:r.memberName,address:r.address,audience:Array(r.audience.prefix(1)))),nil)
         case "consent": show(.consent(FamilyFixture.request), nil)
-        case "wrongCode": show(.join,nil)
+        case "wrongCode","joinOffline": show(.join,nil)
         case "video","offlineVideo": show(.video,nil)
         case "elderFamily": show(.family, nil)
         case "age": show(.age(fromSettings: false), nil)

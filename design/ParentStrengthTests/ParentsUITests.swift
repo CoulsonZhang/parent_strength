@@ -316,7 +316,7 @@ final class ParentsUITests: XCTestCase {
         let workout = controller(at: 30)
         workout.skip()
         XCTAssertEqual(workout.timer.current?.phase, .warmup)
-        XCTAssertEqual(workout.timer.placeName, "手指上移")
+        XCTAssertEqual(workout.timer.placeName, "手指爬墙")
         XCTAssertEqual(workout.timer.visibleCountdown, 30)
         workout.undoSkip()
         XCTAssertEqual(workout.timer.placeName, "\u{539f}\u{5730}\u{8e0f}\u{6b65}")
@@ -458,7 +458,7 @@ final class ParentsUITests: XCTestCase {
         workout.skip()
         XCTAssertEqual(workout.stage, .paused)
         XCTAssertEqual(workout.timer.state, .paused)
-        XCTAssertEqual(workout.timer.placeName, "手指上移")
+        XCTAssertEqual(workout.timer.placeName, "手指爬墙")
     }
 
     func testUnwellCanBeTakenBackUntilConfirmed() throws {

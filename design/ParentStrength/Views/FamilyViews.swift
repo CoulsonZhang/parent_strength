@@ -63,7 +63,7 @@ struct FamilyView: View {
         }
         .foregroundStyle(Color.enamelInk)
         .background(Color.porcelain.ignoresSafeArea())
-        .alert("这部手机已经在一个家里了", isPresented: $joinFailed) { Button("好的") {} }
+        .alert("这部手机已经接上家里人了", isPresented: $joinFailed) { Button("好的") {} }
         .task { await refresh() }
     }
 
@@ -113,7 +113,7 @@ struct MyCard: View {
                 }
                 WeekStrip(days: board.week, mark: board.member.mark)
                 Button(action: openSharing) {
-                    Label(hidden ? "家里人还看不到您练没练，去打开" : "谁能看我练没练", systemImage: "person.2")
+                    Label(hidden ? "家里人还看不到你练没练，去打开" : "谁能看我练没练", systemImage: "person.2")
                         .fam(16, .semibold).foregroundStyle(Color.enamel).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
                 }
@@ -127,7 +127,7 @@ struct MyCard: View {
                     Image(systemName: "figure.strengthtraining.functional").font(.system(size: 24, weight: .semibold)).frame(width: 46)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("我也一起练").fam(19, .semibold)
-                        Text("练不练、给不给家里人看，都由您定").fam(15).foregroundStyle(Color.enamelSoft)
+                        Text("练不练，给不给看，都看你自己").fam(15).foregroundStyle(Color.enamelSoft)
                     }
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
@@ -211,7 +211,7 @@ struct FamilyOverview: View {
                 } extra: {
                     if boards.isEmpty {
                         Text("现在还接不上家里人的手机。").fam(18)
-                        Button("选错了？我是长辈", action: becomeElder).buttonStyle(.familySecond())
+                        Button("我是长辈，自己练", action: becomeElder).buttonStyle(.familySecond())
                     }
                     if mine.person != nil { mine }
                 }
@@ -436,7 +436,7 @@ struct WeeklyBars: View {
         let top = max(Self.goal, weeks.map(\.count).max() ?? 0)
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text(board.weeklyCount == 0 ? "这周还没有新的练习" : "这周练过 \(board.weeklyCount) 次").fam(21, .semibold)
+                Text(board.weeklyCount == 0 ? "这周还没收到新消息" : "这周练过 \(board.weeklyCount) 次").fam(21, .semibold)
                 Spacer(minLength: 4)
                 Text("虚线是每周目标").fam(15).foregroundStyle(Color.enamelSoft)
             }
@@ -558,7 +558,7 @@ struct AddMemberView: View {
             #if DEBUG
             .task { try? await Task.sleep(for: .milliseconds(700)); if UserDefaults.standard.bool(forKey: "demoFocus") { focus = "TA的名字" } }
             #endif
-            .alert("没能生成邀请，请检查网络后再试",isPresented:$failed) { Button("好的") {} }
+            .alert("邀请没弄好。看看有没有网，再点一次",isPresented:$failed) { Button("好的") {} }
         }
     }
     @FocusState private var focus: String?
@@ -595,10 +595,10 @@ struct AddMemberView: View {
     private var details: some View {
         FamilyPage(backTitle: "返回", back: { speech.silence(); advanced = false }, trailing: "第 1 步，共 2 步") {
             VStack(alignment: .leading, spacing: 0) {
-                Text("添加成员").fam(32, .semibold).accessibilityAddTraits(.isHeader).padding(.top, 6)
+                Text("添加家里人").fam(32, .semibold).accessibilityAddTraits(.isHeader).padding(.top, 6)
                 Picker("TA是", selection: $member.role) {
                     Text("长辈").tag(DeviceIdentity.Role.elder)
-                    Text("其他家人").tag(DeviceIdentity.Role.family)
+                    Text("别的家里人").tag(DeviceIdentity.Role.family)
                 }
                 .pickerStyle(.segmented).padding(.top, 14)
                 field("名字", "比如 王秀兰", $member.name, limit: 12)
@@ -619,8 +619,8 @@ struct AddMemberView: View {
             .padding(.bottom, 12)
         } footer: {
             VStack(spacing: 10) {
-                if failed { Text("没能生成邀请，请检查网络后再试").fam(16, .semibold).foregroundStyle(Color.warning) }
-                Button(working ? "正在准备" : "下一步", action: submit).buttonStyle(.familyMain()).disabled(!ready || working)
+                if failed { Text("邀请没弄好。看看有没有网，再点一次").fam(16, .semibold).foregroundStyle(Color.warning) }
+                Button(working ? "稍等一下" : "下一步", action: submit).buttonStyle(.familyMain()).disabled(!ready || working)
             }
         }
         .onChange(of: member.name) { _, name in
@@ -751,6 +751,8 @@ private struct PickerText: ViewModifier {
 // MARK: 02 Invite
 
 struct InviteView: View {
+    /// Settings has that row once the phones are connected. Whoever left without connecting needs a new invitation.
+    static let declinedAdvice = "TA照样能练。哪天愿意了，请TA在自己手机的“设置”里，点开“谁能看我练没练”。找不到这一行，就再邀请一次。"
     let member: FamilyMember
     @State var invite: Invite
     let requester: String
@@ -770,17 +772,17 @@ struct InviteView: View {
                 case .waiting:
                     if minutes > 0 {
                         WindowPage(id:74,words:[1:"用"+member.relation+"的手机扫一扫",2:invite.spacedCode,
-                            3:"扫不了，就在"+member.relation+"手机上输入数字",4:"\(minutes) 分钟内有效",5:"不在身边，发给"+member.relation],
+                            3:"扫不了？在"+member.relation+"手机上输这些数字",4:"\(minutes) 分钟内都能用",5:"不在身边，发给"+member.relation],
                             invitation:invite) { _ in back() }
                     } else {
-                        WindowPage(id:94,words:[2:renewFailed ? "没有连上网，请再试一次" : "换一个新的，再请"+member.relation+"扫"]) { key in
+                        WindowPage(id:94,words:[2:renewFailed ? "没连上网，再点一次" : "换一个新的，再请"+member.relation+"扫"]) { key in
                             if key == "返回" { back() } else if !renewing { renew() }
                         }
                     }
                 case .accepted:
-                    result("\(member.relation)接上了", "TA练过以后，这里就能看到是哪天。TA能不能看您的，由您定。", "好的")
+                    result("\(member.relation)接上了", "TA练过以后，这里就能看到是哪天。你的给不给TA看，由你定。", "好的")
                 case .declined:
-                    result("\(member.relation)先不共享", "TA照样可以练。以后想共享，再请TA点一次“同意”。", "知道了")
+                    result("\(member.relation)先不给看", Self.declinedAdvice, "知道了")
                 }
             }
         }

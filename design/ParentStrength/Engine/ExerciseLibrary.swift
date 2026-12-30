@@ -49,8 +49,8 @@ enum ExerciseLibrary {
 
     static func practice(_ stage: PracticeStage) -> [Exercise] {
         let dose = Dose(.tandem, stage: stage)
-        let setup = "双手扶固定台面，两脚左右留距，右脚在前"
-        let hint = "双手扶稳，换脚不松手"
+        let setup = "双手扶稳桌子，右脚放前面，两脚左右留点空"
+        let hint = "双手扶稳，换脚也别松手"
         let balance = Exercise(id: "tandem", version: 3, name: "前后脚站", target: dose.target,
             pattern: .balance, equipment: [.table], contraindications: [], easier: "shorter-hold", harder: "review",
             guide: ExerciseGuide(name: "前后脚站", amount: dose.target, hint: hint, setup: setup,
@@ -64,13 +64,15 @@ enum ExerciseLibrary {
             switch id {
             case "chairStand":
                 movement = .stand
-                guide.setup = "坐稳，必要时借助扶手"
+                guide.setup = "坐稳，需要就扶住扶手"
                 guide.spokenSetup = "坐稳在靠墙的椅子上，脚踩稳，需要时借助扶手。"
-            case "wallPush": movement = .push
+            case "wallPush":
+                movement = .push
+                guide.name = "推墙" // Shown and spoken. The stored exercise name below stays as it was.
             case "row":
                 movement = .row
                 guide.mirrorOnSwitch = false
-                guide.setup = "左手扶稳，头背对齐"
+                guide.setup = "左手扶稳，头别低"
                 guide.spokenSetup = "左手扶稳桌子，右手拿哑铃。头和背成一条线。"
             case "hinge":
                 movement = .hinge
@@ -85,14 +87,14 @@ enum ExerciseLibrary {
                                       image: wall ? "07_wall_hinge" : "08_free_hinge")
             case "heelRaise":
                 movement = .raise
-                guide.setup = "平地扶稳，抽筋就停下坐稳"
+                guide.setup = "双手扶稳，抽筋就坐下"
                 guide.spokenSetup = "平地上双手扶稳桌边，小腿抽筋就停下，坐稳，勾脚尖。"
             default: preconditionFailure("Missing practice dose")
             }
             let dose = Dose(movement, stage: stage)
             guide.amount = dose.target
             guide.spokenAmount = dose.target + "，累了就歇。"
-            return Exercise(id: id, version: 3, name: guide.name, target: dose.target,
+            return Exercise(id: id, version: 3, name: id == "wallPush" ? source.guide.name : guide.name, target: dose.target,
                             pattern: source.pattern, equipment: equipment,
                             contraindications: source.contraindications, easier: source.easier,
                             harder: "review", guide: guide, dose: dose)

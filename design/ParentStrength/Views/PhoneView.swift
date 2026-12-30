@@ -207,11 +207,13 @@ struct JoinView: View {
     @State private var message: String = {
         #if DEBUG
         if Demo.name == "wrongCode" { return "invalid" }
+        if Demo.name == "joinOffline" { return Self.offline }
         #endif
         return ""
     }()
     @State private var working = false
 
+    static let offline = "看看有没有网，再点一次"
     private static var firstCode: String {
         #if DEBUG
         Demo.reference ? "4829" : ""
@@ -229,7 +231,9 @@ struct JoinView: View {
     var body: some View {
         var digits = [Int:String]()
         for i in 0..<6 { digits[2+i] = i < code.count ? String(Array(code)[i]) : "" }
-        return WindowPage(id:message.isEmpty ? 75 : message == "invalid" ? 91 : 88,date:date,words:digits,disabled:code.count == 6 ? [] : ["接上"]) { key in
+        let failed = !message.isEmpty && message != "invalid"
+        // 88 has other words in the places where 75 and 91 have the digits.
+        return WindowPage(id:message.isEmpty ? 75 : failed ? 88 : 91,date:date,words:failed ? [1:"没接上",2:message] : digits,disabled:code.count == 6 ? [] : ["接上"]) { key in
             if key == "好的" { message = "" }
             else if key == "返回" { skip() }
             else if key == "删除" { if !code.isEmpty { code.removeLast() } }
@@ -245,7 +249,7 @@ struct JoinView: View {
             defer { working = false }
             do { joined(try await invites.redeem(code: code)) } catch FamilyError.invalidShare {
                 code = ""; message = "invalid"
-            } catch { message = "没接上，请检查网络再试" }
+            } catch { message = Self.offline }
         }
     }
 }

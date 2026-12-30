@@ -8,10 +8,10 @@ enum CoachScript {
 
     static let pause = Line(text: "停下了，歇一会儿。")
     static let backFromUnwell = Line(text: "好，先歇着，不着急。")
-    static let undone = Line(text: "好，退回来，还做刚才那个。")
+    static let undone = Line(text: VoiceScript.lines["pause.undo"]!)
     static let audioLost = Line(text: VoiceScript.lines["pause.audio"]!)
     static let resume = Line(text: VoiceScript.lines["pause.resume"]!)
-    static let stopEarly = Line(text: "好，今天就到这。能来练就很好。")
+    static let stopEarly = Line(text: VoiceScript.lines["stop.early"]!)
     static let discomfort = Line(text: VoiceScript.lines["stop.unwell"]!, priority: .stop)
     static let finish = Line(text: "今天练完了，辛苦了。歇一歇，喝口水。")
     /// Most exercises were skipped, so it thanks without saying the workout is finished.
@@ -26,9 +26,9 @@ enum CoachScript {
 
     static func undo(_ phase: Interval.Phase) -> Line {
         if case let .work(_, exercise) = phase, ExerciseGuide.of(exercise).bothSides {
-            return Line(text: "好，退回来，再做一次。先练右边。")
+            return Line(text: "好，咱们再做一次。先练右边。")
         }
-        return Line(text: "好，退回来，再做一次。")
+        return Line(text: "好，咱们再做一次。")
     }
 
     /// `second` is whole seconds since the interval began. `afterSkip` drops the leading "好，停。".

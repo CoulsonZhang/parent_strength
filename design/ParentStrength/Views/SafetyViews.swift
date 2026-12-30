@@ -79,7 +79,7 @@ struct UnwellCheckView: View {
                     if !accepted { cannotCall = true } else if !afterWorkout { confirm() }
                 }
             } else if key.hasPrefix("点错") { back() } else { confirm() }
-        }.modifier(TapGuard(seconds: TapGuard.careful)).alert("这台设备不能打电话，请用别的电话拨打 120。",isPresented:$cannotCall) { Button("好的") {} }
+        }.modifier(TapGuard(seconds: TapGuard.careful)).alert("这部手机打不了电话，请用别的电话打 120。",isPresented:$cannotCall) { Button("好的") {} }
     }
 
 }
@@ -101,7 +101,7 @@ struct StopAndRestView: View {
             WindowPage(id:33,who:who) { key in
                 if key == "拨打 120" { openURL(URL(string:"tel://120")!) { cannotCall = !$0 } }
                 else { done() }
-            }.alert("这台设备不能打电话，请用别的电话拨打 120。",isPresented:$cannotCall) { Button("好的") {} }
+            }.alert("这部手机打不了电话，请用别的电话打 120。",isPresented:$cannotCall) { Button("好的") {} }
         } else { legacy }
     }
 
@@ -116,7 +116,7 @@ struct StopAndRestView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Note("坐下来歇一歇，告诉家人一声。不舒服一直不好，要去看医生。")
-                if cannotCall { Note("这台设备不能打电话，请用别的电话拨打 120。") }
+                if cannotCall { Note("这部手机打不了电话，请用别的电话打 120。") }
             }
             .padding(.top, back == nil ? 28 : 4)
         } footer: {

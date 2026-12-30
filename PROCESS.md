@@ -1322,3 +1322,71 @@ A two-line badge covered the head. Titles sat under the Dynamic Island and butto
 - At xLarge on Pro, page 86 drops the scene because it no longer fits.
 - Not built: P2-2 distances, P2-3 old saved dumbbell plan. Stroke wording still waits for professional review.
 - Not tried on a real iPhone, by ear, or by an elder.
+
+## Round 39 · 2026-12-30 · Warm-up voice (not a new build)
+
+Round 38 was committed and pushed as 29642949. **The changes below were committed with Round 40, which also replaced their warm-up timing from second 65 on.** Copy table and library design are in the Claude directory: COPY-TABLE.md, DESIGN39.md, prototype/library.
+
+- **Watch, then join in.** At second 0 every warm-up move says 先看，别跟 and where to stand. At second 5 it says 来，跟着做. Seconds 1 to 4 are silent.
+- **Voice follows the figure.** Weight shift was spoken two seconds late. Directions now start with the segment in WindowMotion.json, also for the hinge and the slow stand, which reuse wall.back, wall.up, stand.up and stand.down.
+- **Screen.** Weight shift shows 扶稳，跟着做 for seconds 5 to 8, while the figure returns to the middle. The badge says 桌子, like the voice, not 台面.
+- **Voice file:** 102 lines, five new ids: warm.march.go, warm.finger.0, warm.shift.0, warm.hinge.go, warm.stand.go. Changed text: warm.finger.1, warm.shift.1, warm.hinge, warm.stand.
+- **Validation:** 147 unit (3 new in Round39Tests), 19 UI and 51 engineering tests passed. Totals unchanged. Voice slack still above 0.33 s by estimate. Warm-up captures repeated on Pro and SE and looked at. No audio.
+- **Open then, fixed in Round 40:** the cool-down had the same contradiction in its first five seconds. Not heard, not on a real iPhone.
+
+## Round 40 · 2026-12-30 · Merged copy and warm-up timing (still build 31)
+
+Brief: BRIEF40. **Not uploaded to TestFlight.** The owner wants one consolidated build tonight.
+
+### Copy
+
+[COPY40-MERGED.md](COPY40-MERGED.md) lists every conflict between the two Round 39 tables, what was taken and why.
+
+- Button keys in Windows.json are unchanged. Only labels and their positions move, in tools/v40/layouts.py, now the last step of tools/v28/compile.py. Round40Tests checks keys and labels apart.
+- **Invite page:** it sent people to a 同意 button that does not exist. It now names the settings row 谁能看我练没练, and says to invite again if the row is missing. The row exists after 先不给看, but not after 返回 or 先不用, because then the phones never connected.
+- **Cool-down:** the badge says 跟着慢慢摆好 for the first five seconds, not 先看，别跟.
+
+### Warm-up timing
+
+Reconciled by hand from Codex round39b. Neither patch was applied. Seconds count from the start of the warm-up. Totals are unchanged.
+
+| Move | Watching | Join in | Then |
+| --- | --- | --- | --- |
+| March | 0 | 5 | unchanged |
+| Finger climb | 30 | 35, climb starts | 42 top, 52 down |
+| Weight shift | 60 | 65, right starts | 69 middle, 71 left, 75 middle, 77 right, 81 middle, 83 left, 87 middle |
+| Table hinge | 90 | 95, upright and still | 98 back, 103 up |
+| Sit to stand | 120 | 125, seated and still | 128 rise, 131 down |
+
+- Three new tracks end in .follow. The old tracks stay for plans saved before version 5.
+- Codex's motion was kept. Our voice wording and shared lines were kept: 98, 103, 128 and 131 reuse wall.back, wall.up, stand.up and stand.down. One new line, warm.center, makes 103.
+- The hinge and sit-to-stand are spoken for the first repetition only. The figure does two more.
+- At 120 the voice says 坐到椅子上 while the figure demonstrates standing. This is deliberate: it gives eight seconds to reach the chair before the first rise.
+
+### Reported, not changed
+
+Both are in the shared eight-second preview before a set, not in a warm-up track, so they are a different kind of change.
+
+- **Rowing, nine seconds left:** the tip says 手肘往后拉 one second after the figure has begun lowering. The six-second demonstration cannot restart in the four seconds left, and the name line fills the time before it. A fix needs a new preview layout.
+- **Wall push, nine seconds left:** the tip 慢慢靠近墙 starts when the figure is almost at the wall. Late, but not the opposite direction.
+
+### Found and fixed on the way
+
+- **Joining without a network:** page 88 showed typed digits over its own words, so 好的 became a digit. It now says 没接上.
+- **Renaming a warm-up move would have blocked resuming.** A saved workout was compared with the current plan word for word. SessionProgram.isPlayable now ignores the names and hints the app writes itself. Different movements are still refused. Both are tested.
+
+### Validation
+
+- 154 unit, 19 UI and 51 engineering tests passed on the final source. Library 1080, 1380, 1380, 300. Signing settings and git diff --check passed.
+- UI tests ran on three simulators: iPhone 17, 393×852 and SE.
+- Round39Tests checks cue, full-motion frame and Reduce Motion frame at 27 seconds of the warm-up, for all six plans.
+- Voice slack is still 0.33 s at the least, by the text estimate.
+- [Captures](validation/round40/README.md) on both sizes were looked at. The Mac was muted and nothing was played.
+
+### Open
+
+- **Archive again before tonight's upload.** build/ParentStrength-unsigned.xcarchive is from 11:44 and has none of this. Its build number, 31, is given when archiving.
+- Not heard, not on a real iPhone, not tried by an elder.
+- The exercise catalog still has the old names. Round 41 should show the new ones in the library.
+- On SE the consent page for several people needs scrolling to reach 哪里不舒服，谁也看不到. This was so before.
+- Library, sync and plan editing: nothing built this round. Editing waits for the owner at 17:00.

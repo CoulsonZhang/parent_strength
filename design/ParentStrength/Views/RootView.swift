@@ -233,7 +233,7 @@ struct RootView: View {
         guard let id = person.profileID else { return }
         if selected != nil {
             do { try directory.join(request) } catch {
-                screen = .message("这部手机已经在一个家里了", "先不用再接。要换的话，请家里人帮忙。")
+                screen = .message("这部手机已经接上家里人了", "先不用再接。要换的话，请家里人帮忙。")
                 return
             }
             // The inviter's suggestion never replaces a form of address already chosen here.
@@ -348,7 +348,7 @@ struct RootView: View {
         } catch {
             // A plan that will not load is our fault, not a symptom.
             if !symptomsResolved, person.lastTime != .fine { checkLastTime() } else {
-                screen = .message("这次没能准备好", "不是您的问题。请回首页再点一次“开始练”。")
+                screen = .message("这次没能开始", "不怪您。回首页，再点一次“开始练”。")
             }
         }
     }
@@ -371,7 +371,7 @@ struct RootView: View {
         case .nothingRecorded: screen = .message("没关系，下次再来", "")
         case .discomfort: screen = .unwell(duringWorkout: true)
         case let .expired(recorded):
-            screen = .message("隔得有点久", recorded ? "今天就练到这。已经记下了。" : "下次从头来。")
+            screen = .message("隔得有点久", recorded ? "今天就练到这里。已经记下了。" : "下次从头来。")
         }
         self.workout = nil
     }

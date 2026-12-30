@@ -43,7 +43,7 @@ final class FamilyScreenTests: XCTestCase {
     func testOverviewMatchesMockup() {
         let rows = boards()
         XCTAssertEqual(MemberBoard.headline(rows, failed: false), "今天妈妈练过了")
-        XCTAssertEqual(rows.map(\.status), ["今天练过", "周三练过", "周二以后还没收到消息"])
+        XCTAssertEqual(rows.map(\.status), ["今天练过", "周三练过", "周二以后没有新消息"])
         XCTAssertEqual(rows.map(\.countText), ["这周 2 次", "这周 1 次", "这周 1 次"])
         XCTAssertEqual(rows[0].week, [.none, .trained, .none, .none, .trained, .future, .future])
         XCTAssertEqual(rows[2].week, [.trained, .none, .unknown, .unknown, .unknown, .future, .future])
@@ -85,9 +85,9 @@ final class FamilyScreenTests: XCTestCase {
         }
         let old = FamilyFixture.rows(FamilyFixture.father, [FamilyFixture.date(2027, 1, 13)])
         XCTAssertEqual(line([], [:]), "先接上一位家里人的手机")
-        XCTAssertEqual(line(all, FamilyFixture.cache, failed: true), "现在读不到消息，稍后再看")
+        XCTAssertEqual(line(all, FamilyFixture.cache, failed: true), "这会儿看不到，过一会儿再来")
         XCTAssertEqual(line([all[0]], FamilyFixture.cache.filter { $0.key == FamilyFixture.mother }), "今天妈妈练过了")
-        XCTAssertEqual(line([all[1]], [FamilyFixture.father: old]), "这周还没有新的练习")
+        XCTAssertEqual(line([all[1]], [FamilyFixture.father: old]), "这周还没收到新消息")
         var some = FamilyFixture.cache
         some[FamilyFixture.father] = old
         XCTAssertEqual(line(all, some), "今天妈妈练过了")
@@ -104,12 +104,12 @@ final class FamilyScreenTests: XCTestCase {
     func testStatesWithoutRecords() {
         var pending = FamilyFixture.elders[0]
         pending.owner = nil
-        XCTAssertEqual(boards([pending], cache: [:])[0].status, "没有共享练习")
+        XCTAssertEqual(boards([pending], cache: [:])[0].status, "还没给你看")
         pending.joined = false
         XCTAssertEqual(boards([pending], cache: [:])[0].status, "还没接上")
-        XCTAssertEqual(boards([FamilyFixture.elders[0]], cache: [:])[0].status, "现在看不到记录")
+        XCTAssertEqual(boards([FamilyFixture.elders[0]], cache: [:])[0].status, "这会儿看不到")
         let waiting = boards([FamilyFixture.elders[0]], cache: [FamilyFixture.mother: []])[0]
-        XCTAssertEqual(waiting.status, "已接上，等第一次练习")
+        XCTAssertEqual(waiting.status, "接上了，还没收到练习消息")
         XCTAssertEqual(waiting.countText, "")
         // A share without a local label still appears.
         let unnamed = boards([], cache: [FamilyFixture.mother: []])

@@ -35,7 +35,7 @@ struct ConsentView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(one ? "\(request.names)想看您\n练习的情况" : "家里 \(request.audience.count) 个人\n想看您练习的情况").type(small ? 34 : 38, .semibold)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader).padding(.top, small ? 0 : 16)
-                Text("只让您勾选的人知道您\(ShareConsent.summary)。新加入的家人也要单独同意。").type(25, .semibold, cap: 36)
+                Text("只有您选的人，看得到\(ShareConsent.summary)。以后再有人来，也要您点头才行。").type(25, .semibold, cap: 36)
                 ForEach(request.audience, id: \.id) { contact in
                     Toggle(contact.name, isOn: Binding(get: { selected.contains(contact.id) }, set: { on in
                         if on { selected.insert(contact.id) } else { selected.remove(contact.id) }
@@ -58,11 +58,11 @@ struct ConsentView: View {
                 .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(Color.enamel, lineWidth: 4) }
                 .padding(.top, small ? 8 : 12)
                 promise("lock", .enamel, "哪里不舒服，谁也看不到").padding(.top, small ? 12 : 20)
-                promise("checkmark", .pine, "您随时可以停").padding(.top, small ? 6 : 14)
+                promise("checkmark", .pine, "哪天不想给看了，随时能关").padding(.top, small ? 6 : 14)
             }
             .foregroundStyle(Color.enamelInk)
         } footer: {
-            Button(selected.isEmpty ? "加入但不分享" : "只同意选中的人") { decide(selected) }.buttonStyle(.enamel())
+            Button(selected.isEmpty ? "先接上，不给看" : "只给选中的人看") { decide(selected) }.buttonStyle(.enamel())
             Button("先不用") { decide(nil) }.buttonStyle(.enamelSecond())
         }
     }

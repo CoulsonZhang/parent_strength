@@ -52,10 +52,14 @@ enum VoiceScript {
         switch interval.phase {
         case .preparation: return cue([0:"ready.1", 14:"ready.2"][t], safety: t == 0)
         case .warmup:
-            return cue([0:"warm.march", 7:"warm.effort", 30:"warm.finger.1", 42:"warm.finger.2",
-                        52:"warm.finger.3", 60:"warm.shift.1", 65:"warm.shift.2", 71:"warm.shift.3",
-                        77:"warm.shift.2", 83:"warm.shift.3", 87:"warm.shift.4",
-                        90:"warm.hinge", 120:"warm.stand"][t])
+            // Every move: at 0 watch, and where to stand; at 5 来, join in. After that each line starts with the
+            // figure's own movement in WindowMotion.json, so the voice never asks for one thing and shows another.
+            return cue([0:"warm.march", 5:"warm.march.go", 10:"warm.effort",
+                        30:"warm.finger.0", 35:"warm.finger.1", 42:"warm.finger.2", 52:"warm.finger.3",
+                        60:"warm.shift.0", 65:"warm.shift.1", 69:"warm.center", 71:"warm.shift.3", 75:"warm.center",
+                        77:"warm.shift.2", 81:"warm.center", 83:"warm.shift.3", 87:"warm.shift.4",
+                        90:"warm.hinge", 95:"warm.hinge.go", 98:"wall.back", 103:"wall.up",
+                        120:"warm.stand", 125:"warm.stand.go", 128:"stand.up", 131:"stand.down"][t])
         case .rest: return cue([0:"rest.1", 15:"rest.2"][t])
         case .cooldown:
             let key = interval.moves?[t / 30].motion ?? ""

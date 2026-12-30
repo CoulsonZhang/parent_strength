@@ -44,9 +44,10 @@ final class Round34Tests: XCTestCase {
         case .warmup, .cooldown:
             guard let step = timer.smallMoveIndex, let move = timer.current?.moves?[step] else { return key }
             key += " \(step)"
-            let second = t % SmallMove.seconds
-            // March, table hinge and slow stands have no words per beat, so each part of the movement is one.
-            guard move.motion != nil else { return key + " \(part([0: "marchStep", 3: "tableHinge", 4: "stand.slow"][step]!, Double(second)))" }
+            let second = Int(timer.smallMoveTime(move, at: Double(t % SmallMove.seconds)))
+            // These have no words per beat, so each part of the movement is one.
+            guard move.motion != nil else { return key + " \(part([0: "marchStep", 3: "tableHinge.follow", 4: "stand.follow"][step]!, Double(second)))" }
+            if move.motion == "fingerMarch" { return key + " \(part("fingerMarch.follow", Double(second)))" }
             var from = second
             while from > 0, move.instruction(from - 1) == move.instruction(second) { from -= 1 }
             return key + " \(move.instruction(second)) \(from)"
@@ -196,8 +197,8 @@ final class Round34Tests: XCTestCase {
     func testShortenedSetUpsAreSpokenButTheScreenKeepsItsWords() {
         XCTAssertEqual(VoiceScript.lines["toeTaps.tip"], "脚尖点一下旁边，再收回。")
         XCTAssertEqual(VoiceScript.lines["sideSteps.tip"], "小步往旁边走，脚别交叉。")
-        XCTAssertEqual(SupportedMove.toeTaps.exercise.guide.setup, "双手扶稳固定台面，脚尖轻点侧方再收回")
-        XCTAssertEqual(SupportedMove.sideSteps.exercise.guide.setup, "双手沿固定长桌滑动，小步往返，不交叉")
+        XCTAssertEqual(SupportedMove.toeTaps.exercise.guide.setup, "双手扶稳桌子，脚尖点一下旁边，再收回")
+        XCTAssertEqual(SupportedMove.sideSteps.exercise.guide.setup, "双手扶着桌边，小步走过去再走回来，脚别交叉")
         XCTAssertNil(VoiceScript.lines["change.watch"])
         // The verb still lands on the movement, one second after the count.
         XCTAssertEqual(VoiceScript.lines["rep.1"], "第一次")

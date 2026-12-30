@@ -50,7 +50,7 @@ final class Round38Tests: XCTestCase {
     func testSupportIsShownWhereAWallOrTableIsNeeded() throws {
         var timer = try warmUp(), shown: [String?] = []
         for _ in 0..<5 { shown.append(timer.previewSupport); timer.advance(by: .seconds(SmallMove.seconds)) }
-        XCTAssertEqual(shown, [nil, "面对墙站好", "双手扶稳台面", nil, nil])
+        XCTAssertEqual(shown, [nil, "面对墙站好", "双手扶稳桌子", nil, nil])
     }
 
     func testFirstMoveSaysToWatchAndTotalsAreUnchanged() throws {

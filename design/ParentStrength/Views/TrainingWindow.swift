@@ -17,7 +17,19 @@ extension WorkoutTimer {
     }
 
     private func motionKey(_ moves: [SmallMove], _ step: Int) -> String? {
-        moves[step].motion ?? (current?.phase == .warmup ? [0:"marchStep",3:"tableHinge",4:"stand.slow"][step] : nil)
+        // Watched for five seconds, then done together: these tracks are back at the start when the voice says 来，跟着做.
+        if modern, current?.phase == .warmup {
+            if moves[step].motion == "fingerMarch" { return "fingerMarch.follow" }
+            if step == 3 { return "tableHinge.follow" }
+            if step == 4 { return "stand.follow" }
+        }
+        return moves[step].motion ?? (current?.phase == .warmup ? [0:"marchStep",3:"tableHinge",4:"stand.slow"][step] : nil)
+    }
+
+    /// The weight shift first moves at second 3. Two seconds of its last still pose are spent on watching instead,
+    /// so the first shift starts at 5, with the voice.
+    func smallMoveTime(_ move: SmallMove, at local: Double) -> Double {
+        modern && move.motion == "weightShift" ? max(0, local - 2) : local
     }
 
     // The same cursor drives the coach's words, the sun and the pose. No animation clock.
@@ -30,7 +42,7 @@ extension WorkoutTimer {
         let time = Double(current.seconds) - remaining / .seconds(1)
         if let step = smallMoveIndex, let moves = current.moves,
            let key = motionKey(moves, step) {
-            return WindowMotion.pose(key, at: time - Double(step * SmallMove.seconds), reduced: reduced)
+            return WindowMotion.pose(key, at: smallMoveTime(moves[step], at: time - Double(step * SmallMove.seconds)), reduced: reduced)
         }
         switch current.phase {
         case .preparation:
@@ -260,14 +272,14 @@ extension WorkoutTimer {
         return nil
     }
 
-    /// The first five seconds of every small move are for watching.
+    /// The first five seconds of every small move: watching in the warm-up, getting into place in the cool-down.
     var previewsSmallMove: Bool { modern && restUntil == nil && smallMoveIndex != nil && elapsed % SmallMove.seconds < 5 }
     var previewsWarmUp: Bool { previewsSmallMove && current?.phase == .warmup }
 
     /// Where to stand or what to hold while watching, for the two moves that need it.
     var previewSupport: String? {
         guard previewsWarmUp, let i = smallMoveIndex else { return nil }
-        return ["fingerMarch": "面对墙站好", "weightShift": "双手扶稳台面"][current?.moves?[i].motion ?? ""]
+        return ["fingerMarch": "面对墙站好", "weightShift": "双手扶稳桌子"][current?.moves?[i].motion ?? ""]
     }
 
     var guidance: String? {
@@ -277,7 +289,8 @@ extension WorkoutTimer {
         if change == .watch, let upcoming {
             return "下一个：" + (["wallPush":"推墙","row":"单手划船","heelRaise":"扶稳踮脚"][upcoming.id] ?? upcoming.guide.name)
         }
-        if previewsSmallMove { return "先看，别跟" }
+        // A stretch opens with five seconds for getting into place, and the voice is already saying how.
+        if previewsSmallMove { return "跟着慢慢摆好" }
         guard breathTime != nil else { return nil }
         if let i = smallMoveIndex, let move = current?.moves?[i] {
             switch move.motion {
