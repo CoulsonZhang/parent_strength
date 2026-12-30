@@ -50,6 +50,13 @@ struct ElderWindows: View {
         let name = "scene_92_elder_family_" + (se ? "se_" : "pro_") + String(index)
         return VStack(spacing:4) {
             WindowPicture.image(name).resizable().frame(width:se ? 327 : 345,height:se ? 100 : 142)
+                .overlay(alignment:.bottom) {
+                    // The window ledge sticks out past the frame, and the baked picture ends there.
+                    VStack(spacing:0) {
+                        Color(hex:0xFFFEFA).frame(height:10).padding(.horizontal,-5)
+                        Color(hex:0x8FA6AC).frame(height:4).padding(.horizontal,-3)
+                    }
+                }
                 .overlay(alignment:.topLeading) {
                     if index == 0 {
                         Image(String(format:"seal_term_%02d_32",SolarTerm.index(on:board.now)))

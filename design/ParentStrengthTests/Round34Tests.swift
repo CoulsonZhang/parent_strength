@@ -106,6 +106,72 @@ final class Round34Tests: XCTestCase {
         }
     }
 
+    // MARK: New pictures
+
+    func testRowingBeginsAndEndsAtTheTable() throws {
+        for item in try plans() {
+            var timer = timer(item.program), fetched = 0, put = 0
+            while timer.state == .running {
+                for reduced in [false, true] {
+                    let pose = timer.pose(reduced: reduced)
+                    let after = timer.change == .finish && timer.previousWasWeighted, before = timer.change == .breathe && timer.upcoming?.id == "row"
+                    XCTAssertEqual(pose == "putdown", after)
+                    XCTAssertEqual(pose == "fetch", before)
+                    if case let .work(_, exercise) = timer.index > 0 ? timer.intervals[timer.index - 1].phase : .cooldown, after { XCTAssertEqual(exercise.id, "row") }
+                    if after { put += 1 }
+                    if before { fetched += 1 }
+                }
+                timer.advance(by: .milliseconds(500))
+            }
+            XCTAssertEqual(put, 2 * 2 * 6) // two rounds, both settings, three seconds
+            XCTAssertGreaterThan(fetched, 0)
+        }
+        for who in Companion.allCases { for pose in ["fetch", "putdown", "calm"] {
+            let path = Bundle.main.path(forResource: "window_\(who.rawValue)_\(pose)", ofType: "png")
+            XCTAssertEqual(UIImage(contentsOfFile: try XCTUnwrap(path))?.cgImage?.width, 1179)
+        } }
+    }
+
+    /// The voice says 空手站稳, so nobody may be drawn with dumbbells.
+    func testFreeHingeIsDrawnWithEmptyHands() throws {
+        var seen: Set<String> = []
+        for item in try plans() {
+            var timer = timer(item.program)
+            while timer.state == .running {
+                if let pose = timer.pose(reduced: false), pose.hasPrefix("freeHinge") { seen.insert(pose) }
+                timer.advance(by: .milliseconds(100))
+            }
+        }
+        XCTAssertEqual(seen, Set((0...8).map { "freeHingeEmpty_\($0)" }))
+        for who in Companion.allCases { for pose in seen { XCTAssertNotNil(UIImage(named: "window_\(who.rawValue)_\(pose)")) } }
+    }
+
+    func testGettingUpBeforeTheWarmUp() throws {
+        var timer = timer(try WorkoutPlan.practice(.introduction, alternate: false).compose()), poses: [String] = []
+        while timer.current?.phase == .preparation {
+            let pose = try XCTUnwrap(timer.pose(reduced: false))
+            if poses.last != pose { poses.append(pose) }
+            XCTAssertEqual(timer.pose(reduced: true), timer.countdown > 6 ? "sit" : "stand_8")
+            if timer.countdown <= 3 { XCTAssertEqual(pose, "stand_8") }
+            timer.advance(by: .milliseconds(50))
+        }
+        XCTAssertEqual(poses, ["sit"] + (0...8).map { "stand_\($0)" })
+    }
+
+    func testWindowLedgesOnTheFamilyPages() {
+        let expected: [(Int, Bool, [CGRect])] = [
+            (94, false, [CGRect(x: 15, y: 431, width: 355, height: 10), CGRect(x: 17, y: 441, width: 351, height: 4)]),
+            (94, true, [CGRect(x: 15, y: 395, width: 337, height: 10), CGRect(x: 17, y: 405, width: 333, height: 4)]),
+            (95, false, [CGRect(x: 15, y: 314, width: 355, height: 10), CGRect(x: 17, y: 324, width: 351, height: 4),
+                         CGRect(x: 15, y: 516, width: 355, height: 10), CGRect(x: 17, y: 526, width: 351, height: 4)]),
+            (95, true, [CGRect(x: 15, y: 271, width: 337, height: 10), CGRect(x: 17, y: 281, width: 333, height: 4),
+                        CGRect(x: 15, y: 473, width: 337, height: 10), CGRect(x: 17, y: 483, width: 333, height: 4)])]
+        for (id, se, frames) in expected {
+            let ledges = WindowLayout.of(id, se).items.filter { $0.button != true && $0.name == nil && $0.text == nil }
+            XCTAssertEqual(ledges.map(\.rect), frames, "\(id)")
+        }
+    }
+
     // MARK: Voice
 
     func testLastRepetitionIsAnnouncedEarlyForEveryMove() throws {

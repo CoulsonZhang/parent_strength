@@ -523,12 +523,14 @@ struct WindowPage: View {
         GeometryReader { geo in
             let scale = geo.size.width / 393
             let band = (button.y - 14)..<(button.y + button.h + 20)
-            let last = WindowLayout.of(id, false).items.filter { $0.key != button.key }.map(\.rect.maxY).max() ?? 0
+            // 73 starts higher, so the button does not cut off the second field.
+            let rise: CGFloat = id == 73 ? 36 : 0
+            let last = (WindowLayout.of(id, false).items.filter { $0.key != button.key }.map(\.rect.maxY).max() ?? 0) - rise
             VStack(spacing: 0) {
                 ScrollView {
                     ZStack(alignment: .topLeading) { contents(false, except: button.key) }
                         .frame(width: 393, height: last + 16, alignment: .topLeading)
-                        .offset(y: -lift).clipped()
+                        .offset(y: -lift - rise).clipped()
                         .scaleEffect(scale, anchor: .topLeading)
                         .frame(width: geo.size.width, height: (last + 16) * scale, alignment: .topLeading)
                 }
@@ -632,7 +634,7 @@ private struct MonthGrid: View {
 
 enum WindowPicture {
     static func image(_ name:String) -> Image {
-        if name.hasPrefix("scene_") || name.hasSuffix("_calm"), let path = Bundle.main.path(forResource:name,ofType:"png"), let picture = UIImage(contentsOfFile:path) {
+        if name.hasPrefix("scene_") || ["_calm", "_fetch", "_putdown"].contains(where: name.hasSuffix), let path = Bundle.main.path(forResource:name,ofType:"png"), let picture = UIImage(contentsOfFile:path) {
             return Image(uiImage:picture).renderingMode(.original)
         }
         return Image(name)

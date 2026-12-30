@@ -4,6 +4,11 @@ private extension Dose.Movement {
     var artStem: String { self == .raise ? "heel" : rawValue }
 }
 
+private extension Exercise {
+    /// Today's free hinge is done with empty hands. Only plans saved long ago hold dumbbells.
+    var freeHingeStem: String { equipment.contains(.dumbbell) ? "freeHinge" : "freeHingeEmpty" }
+}
+
 extension WorkoutTimer {
     var mountain: Double {
         guard hasReachedRoundOne else { return 0 }
@@ -28,7 +33,11 @@ extension WorkoutTimer {
             return WindowMotion.pose(key, at: time - Double(step * SmallMove.seconds), reduced: reduced)
         }
         switch current.phase {
-        case .preparation: return modern && countdown <= 6 ? "calm" : "sit"
+        case .preparation:
+            guard modern && countdown <= 6 else { return "sit" }
+            // Up from the chair in two seconds, while the voice says 扶稳，慢慢站起来, then standing beside it.
+            let t = min(1, (6 - remaining / .seconds(1)) / 2)
+            return "stand_" + String(reduced ? 8 : Int((8 * t * t * (3 - 2 * t)).rounded()))
         case .warmup where smallMoveIndex == 0: return "march"
         case .rest where elapsed < 30: return "sit"
         case .warmup where smallMoveIndex != nil: return nil
@@ -37,7 +46,7 @@ extension WorkoutTimer {
                 return WindowMotion.pose(next.id,at:0,reduced:false)
             }
             guard let next = upcoming, let dose = next.dose else { return nil }
-            if next.id == "hinge" { return "freeHinge_0" }
+            if next.id == "hinge" { return next.freeHingeStem + "_0" }
             if dose.movement == .tandem {
                 let fraction = min(1, max(0, (5 - remaining / .seconds(1)) / 5))
                 return "tandem_right_" + String(reduced ? 8 : Int((fraction * 8).rounded()))
@@ -50,7 +59,7 @@ extension WorkoutTimer {
             }
             guard restUntil == nil, let dose = exercise.dose, let pace, pace.side != .switching else { return nil }
             if dose.movement == .stationary { return pace.side == .left ? "hold_left" : "hold" }
-            let stem = exercise.id == "hinge" ? "freeHinge" : (exercise.id == "row" && pace.side == .left ? "row_left" : dose.movement.artStem)
+            let stem = exercise.id == "hinge" ? exercise.freeHingeStem : (exercise.id == "row" && pace.side == .left ? "row_left" : dose.movement.artStem)
             let sideStart = pace.side == .left ? dose.sideSeconds + dose.switchSeconds : 0
             var offset = time - Double(sideStart + ((pace.rep ?? 1) - 1) * dose.secondsPerRep)
             for (index, beat) in dose.beats.enumerated() {
@@ -307,12 +316,13 @@ extension WorkoutTimer {
         switch change {
         case .finish:
             let previous = intervals[index-1]
+            if previousWasWeighted { return "putdown" }
             if previous.phase == .rest { return "sit" }
             var last = WorkoutTimer(intervals:[previous])
             last.start()
             last.advance(by:.milliseconds(previous.seconds*1000-1))
             return last.pose(reduced:reduced) ?? "march"
-        case .breathe: return "calm"
+        case .breathe: return upcoming.id == "row" ? "fetch" : "calm"
         case .watch, .ready:
             let t = still || change == .ready ? 0 : max(0,13 - remaining / .seconds(1))
             if change == .watch, reduced, !still { return stillWatch(upcoming, far:t >= 4) }

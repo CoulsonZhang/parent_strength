@@ -21,3 +21,5 @@ Reproduce after a Debug build, with PS-Pro393 and PS-SE booted: `OUT=build/tour3
 | Second save failure, mistyped code | `87`, `91` |
 
 `40_checkin_1`, `42_checkin_where`, `43_checkin_3` and `46_reminder` show a choice made by the script. The app opens with none.
+
+**Correction, Round 34:** `21m_free_hinge` shows left-hand rowing, not the free hinge. The tour stopped at 525 s, inside rowing. Use `21m_free_hinge` (565 s) and `21n_free_hinge_watch` (541 s) in [Round 34](../round34/README.md).

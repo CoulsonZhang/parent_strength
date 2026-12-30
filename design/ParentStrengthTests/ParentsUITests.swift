@@ -141,7 +141,7 @@ final class ParentsUITests: XCTestCase {
             timer.advance(by: .milliseconds(100))
         }
         XCTAssertEqual(timer.mountain, 1, accuracy: 0.00001)
-        XCTAssertEqual(names.count, 164)
+        XCTAssertEqual(names.count, 166) // Round 34 added fetch and putdown
         for name in names.union(["room", "view", "today"]) {
             XCTAssertNotNil(UIImage(named: "window_" + name), name)
         }

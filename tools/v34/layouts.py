@@ -35,3 +35,14 @@ def customize(data):
         first = min(page.index(i) for i in order)
         assert len(order) == 12 and sorted(page.index(i) for i in order) == list(range(first, first + 12))
         page[first:first + 12] = order
+
+    # 94 and 95: the window ledge sticks out past the frame, where the baked picture ends.
+    # Its index is that of the name below, so a missing person takes the ledge along.
+    for name in ('94pro', '94se', '95pro', '95se'):
+        page = data[name]['items']
+        for scene in [i for i in page if i.get('name', '').startswith('scene_')]:
+            x, y, w, h, z = (scene[k] for k in 'xywhz')
+            at = page.index(scene) + 1
+            index = 3 if name.startswith('95') and scene['name'].endswith('_0') else 5 if name.startswith('95') else 0
+            page[at:at] = [dict(x=x - 5, y=y + h - 14, w=w + 10, h=10.0, z=z, fill='#FFFEFA', index=index),
+                           dict(x=x - 3, y=y + h - 4, w=w + 6, h=4.0, z=z, fill='#8FA6AC', index=index)]
