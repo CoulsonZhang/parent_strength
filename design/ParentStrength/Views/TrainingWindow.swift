@@ -285,7 +285,7 @@ struct TrainingGuide: View {
                 Image(tag == "先看，别跟" ? "icon_play" : "icon_yes").resizable().frame(width:26,height:26)
                 Text(tag).windowText(small ? 23 : 25,bold:true)
             }
-            .padding(.horizontal,14).frame(height:small ? 48 : 54).foregroundStyle(.white)
+            .padding(.leading,12).padding(.trailing,17).frame(height:small ? 48 : 54).foregroundStyle(.white)
             .background(Color(hex:0x1D3F72),in:Capsule())
             .offset(x:16,y:small ? 26 : 64)
         }

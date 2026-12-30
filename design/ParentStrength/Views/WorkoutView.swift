@@ -186,7 +186,8 @@ struct PlayerView: View {
                    pose:window.pose ?? resting,
                    hides:{ hidden && ($0.index ?? 0) >= 2 },
                    controls:AnyView(TrainingGuide(timer:timer).allowsHitTesting(false)),
-                   pulse:timer.breathTime ?? (timer.change == .breathe ? timer.preciseTime-3 : nil)) { _ in workout.pause() }
+                   pulse:timer.breathTime ?? (timer.change == .breathe ? timer.preciseTime-3 : nil),
+                   watchPreview:timer.change == .watch) { _ in workout.pause() }
         .foregroundStyle(Color.ink)
         .background(Color.page.ignoresSafeArea())
         .sensoryFeedback(.impact(weight: .heavy), trigger: scene.name)

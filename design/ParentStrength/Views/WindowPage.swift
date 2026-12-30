@@ -122,6 +122,7 @@ struct WindowArt: View {
     var hides: (WindowItem) -> Bool = { _ in false }
     /// Only this band of the page, moved to the top.
     var pulse: Double?
+    var watchPreview = false
     var band: Range<CGFloat>?
     @Environment(\.accessibilityReduceMotion) private var reduce
 
@@ -378,7 +379,12 @@ struct WindowArt: View {
         let x: CGFloat = tile.map { $0.rect.midX - (on == true ? 19 : 0) } ?? (anchor == .trailing ? box[0] + box[1] : anchor == .center ? middle : first.x)
             + nudge(item, layout) + slide(item, layout) + count(item, layout) + follow(item, layout)
         let room = same ? CGFloat.infinity : limit(item, x, anchor, layout)
-        let scale = widest > room ? room / widest : 1
+        // The preview has a smaller line of type, aligned above the same pause button.
+        let preview = watchPreview && item.index == 0
+        let size = item.size ?? 24
+        let target: CGFloat = preview ? (se ? 42 : 50) : size
+        let scale = min(target / size, widest > room ? room / widest : 1)
+        let baseline = first.baseline + (size - target) * 0.25
         ForEach(parts.indices, id: \.self) { i in
             let exact = same && lines.indices.contains(i) && anchor == .center && tile == nil
             Color.clear.frame(width: 0, height: 0)
@@ -388,7 +394,7 @@ struct WindowArt: View {
                 }
                 .position(x: exact ? x + lines[i].x + lines[i].w / 2 - middle : same && lines.indices.contains(i) && anchor == .leading ? x + lines[i].x - first.x : x,
                           y: same && lines.indices.contains(i) ? lines[i].baseline
-                            : first.baseline + (CGFloat(lines.count - parts.count) / 2 + CGFloat(i)) * step)
+                            : baseline + (CGFloat(lines.count - parts.count) / 2 + CGFloat(i)) * step)
                 .opacity(faded(item))
         }
         if tile != nil, on == true { check.position(x: x + widest / 2 + 23, y: item.rect.midY) }
@@ -460,6 +466,7 @@ struct WindowPage: View {
     /// Live controls on top of the page, in the design's coordinates.
     var controls: AnyView?
     var pulse: Double?
+    var watchPreview = false
     var tap: (String) -> Void
 
     /// Nil where the picture does not depend on it.
@@ -481,7 +488,7 @@ struct WindowPage: View {
     @ViewBuilder private func contents(_ se: Bool) -> some View {
             let layout = WindowLayout.of(id, se)
             WindowArt(id: id, se: se, who: who, date: date, words: words, selected: selected, disabled: disabled, growth: growth,
-                      pose: pose, count: count, trained: trained, hides: hides, pulse:pulse)
+                      pose: pose, count: count, trained: trained, hides: hides, pulse:pulse, watchPreview:watchPreview)
                 .accessibilityElement(children: .contain)
             if let month = layout.cal {
                 if let log { MonthGrid(month: month, days: log.days, calendar: log.calendar, date: date) }

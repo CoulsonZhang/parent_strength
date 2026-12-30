@@ -1149,3 +1149,31 @@ The muted iPhone 17 simulator runs passed 109 MVP tests and 51 separate engineer
 Fixed blank PNG scenery, removed weights from resting scenes, adjusted clipped family content and corrected reference capture height and preview timing. Adapted 94 and 95 to compact dimensions without dedicated SE mockups. Across [42 reference pairs](validation/round28/pixels.json) the mean share of pixels differing by more than 16/255 in any RGB channel was 1.47%. Exact visual parity remains open. Largest differences include SE stretch 37b (3.96%, includes CZ’s breath display), watch 21c and breathe 21b. Other captures require visual review.
 
 Project signing settings passed. Built an unsigned generic iOS Release archive at build/Round28-final-unsigned.xcarchive with BUILD_NUMBER=28 via tools/archive.sh unsigned. Verified com.coulsonz.ParentStrength 1.0.0 (28), AppIcon output, eight calm backgrounds, 31 scene files and byte-identical Windows.json and VoiceLines.json in the product. Build 28 is a local candidate. App Store Connect number availability, distribution signing, device checks and listening review remain unverified. No export or TestFlight upload. CZ gates upload after screenshot review.
+
+## Round 29 · 2026-12-30
+
+### Internal TestFlight delivery
+
+CZ lifted the gate at 02:45 EST. Uploaded 硬朗 1.0.0 (28) from 5634d1ce to [App Store Connect](https://appstoreconnect.apple.com/apps/6853808908/testflight/ios) under com.coulsonz.ParentStrength. Build 28 was accepted without renumbering. Delivery UUID 89f5769c-1876-408f-9a00-ad9838a6b1b5.
+
+1. Xcode 26.2, team 2S88CT9GG2, BUILD_NUMBER=28 and tools/archive.sh signed failed with “Communication with Apple failed: Your team has no devices from which to generate a provisioning profile. Connect a device to use or manually add device IDs in Certificates, Identifiers & Profiles. https://developer.apple.com/account/” and “No profiles for 'com.coulsonz.ParentStrength' were found: Xcode couldn't find any iOS App Development provisioning profiles matching 'com.coulsonz.ParentStrength'.”
+2. Used the unchanged Round 28 generic iOS Release archive. Direct automatic local export omitted push and CloudKit, so discarded that candidate from consideration. Applied an intermediate ad hoc signature with the project's entitlements and team/app IDs to a copy. Xcode automatically exported with Cloud Managed Apple Distribution and a team store profile. Verified production APS and CloudKit, beta entitlement and get-task-allow false. Copied the signed app into build/Round29-distribution.xcarchive, updated signing metadata and verified with codesign --strict. No device registration or interactive authentication.
+3. Used xcodebuild -exportArchive -allowProvisioningUpdates with build/Round29.plist, app-store-connect, destination upload, signingStyle automatic, testFlightInternalTestingOnly true and manageAppVersionAndBuildNumber false. At 02:49 EST build/upload29.log recorded “Uploaded package is processing.” then “Upload succeeded.” No invites, tester changes, App Review submission or release. No account, agreement or payment changes.
+4. Apple’s 02:51 EST email confirmed successful delivery with advisory ITMS-90725. This build used iOS 26.2 SDK. Use Xcode 27 and iOS 27 SDK or newer for uploads starting April 2027.
+
+5. Last verified state was Processing. Browser checks returned “The browser access host is unavailable” and “Computer Use was not approved to use Google Chrome”. No Apple login screen appeared. No separate processing-complete notification yet. Internal availability and tester assignment remain unverified.
+
+### Visual fixes after upload
+
+These changes are for a future build. Regenerated the eight calm poses with tools/v28/calm.py using 160 extra points of browser height before cropping. This restores the missing shoe bottoms and floor shadow. Applied the v27 watch cue sizes (50 pt and 42 pt on SE) and the guide capsule’s asymmetric insets. Kept CZ’s breath counts, timing, audio and controls unchanged.
+
+Ran ./tools/test.sh and APP=engineering ./tools/test.sh on iPhone 17 iOS 26.2 with XCTest speech suppression. All 109 MVP and 51 engineering tests passed. The library check returned 1080, 1380, 1380 and 300 seconds. No audio playback. Ran the muted tools/v26/tour.sh with 18b,21a,21b,21c,21d,37b on PS-Pro393 and PS-SE. Saved [12 captures](validation/round29/app) and [pixel differences](validation/round29/pixels.json) using tools/v26/compare.py sRGB conversion and the Round 28 threshold of 16/255 against [the same references](validation/round28/ref).
+
+| Screen | 393×852 before → after | SE before → after |
+| --- | --- | --- |
+| 21c watch | 2.64% → 0.65% | 2.91% → 1.36% |
+| 21b breathe | 2.66% → 2.00% | 2.77% → 2.29% |
+| 18b balance | 1.58% → 1.29% | 2.57% → 2.19% |
+| 37b stretch | 2.77% → 2.42% | 3.96% → 3.50% |
+
+21a and 21d stayed unchanged at both sizes. The glow crosses the mountain silhouettes because the sky and mountains share a flattened background. Deferred separating those layers across all seasons to avoid wider rendering regressions. Breath units, pulse phase, pose edges and font rasterization still contribute to differences. Physical device and listening checks remain open.
