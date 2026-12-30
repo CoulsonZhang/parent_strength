@@ -1,3 +1,4 @@
+import Combine
 import CloudKit
 import SwiftData
 import SwiftUI
@@ -6,6 +7,7 @@ import SwiftUI
 struct ParentStrengthApp: App {
     @UIApplicationDelegateAdaptor(SharingAppDelegate.self) private var delegate
     @Environment(\.scenePhase) private var phase
+    @State private var feedbackObserver: AnyCancellable?
     @State private var container = Self.openStore()
     private static func openStore() -> ModelContainer? {
         #if DEBUG
@@ -38,6 +40,14 @@ struct ParentStrengthApp: App {
             if let container {
                 root.modelContainer(container)
                     .environmentObject(FamilySharing.shared)
+                    .onAppear {
+                        #if DEBUG
+                        if Demo.isActive { return }
+                        #endif
+                        guard feedbackObserver == nil else { return }
+                        feedbackObserver = FeedbackLifecycle.observe(container)
+                        FeedbackLifecycle.reconcile(container)
+                    }
                     .onReceive(NotificationCenter.default.publisher(for: .CKAccountChanged)) { _ in
                         FamilySharing.shared.reset()
                         #if !targetEnvironment(simulator)

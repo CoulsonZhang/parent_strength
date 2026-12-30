@@ -186,26 +186,54 @@ struct FamilyOverview: View {
     let becomeElder: () -> Void
     let mine: MyCard
     let refresh: () async -> Void
-    @State private var showLibrary = false
+    private enum Library { case guides, full }
+    @State private var library: Library?
+
+    // Keep the presentation tied to its origin even if a refresh connects a family.
+    private func presentation(_ scope: Library) -> Binding<Bool> {
+        Binding(get: { library == scope }, set: { shown in
+            if shown { library = scope }
+            else if library == scope { library = nil }
+        })
+    }
     @State private var dismissedOffline = false
     @State private var renaming = false
     @State private var draft = ""
 
+    private func openLibrary() {
+        library = boards.isEmpty ? .guides : .full
+    }
+
+    private func emptyAction(_ key: String) {
+        switch EmptyFamilyAction(rawValue: key) {
+        case .add: add()
+        case .join: join()
+        case .elder: becomeElder()
+        case .guides: openLibrary()
+        case nil: break
+        }
+    }
+
     var body: some View {
-        Group {
+        @Binding var showLibrary: Bool
+        _showLibrary = presentation(.full)
+        let small = UIScreen.main.bounds.height / UIScreen.main.bounds.width < 1.95
+        let title = EmptyFamilyAction.guides.rawValue
+        return Group {
             if failed && !dismissedOffline {
                 OfflineFamily(boards:boards, back:{ dismissedOffline = true }, refresh:refresh)
             } else if boards.isEmpty && canInvite {
-                WindowPage(id:72) { key in
-                    if key.hasPrefix("添加") { add() }
-                    else if key.hasPrefix("家里人") { join() }
-                    else { becomeElder() }
-                }
+                WindowPage(id:72, controls:AnyView(
+                    Button(title) { emptyAction(title) }
+                        .buttonStyle(.familySecond())
+                        .frame(width: small ? 335 : 353)
+                        .position(x: small ? 187.5 : 196.5, y: small ? 371 : 560)
+                ), tap:emptyAction)
             } else {
                 FamilyWindows(headline: MemberBoard.headline(boards, failed: failed), boards: boards, canInvite: canInvite,
                               open: open, add: add, refresh: refresh) {
                     // Also in the list, where a small phone with several people shows it only after scrolling.
-                    Button("动作库") { showLibrary = true }
+                    Button("动作库", action: openLibrary)
                     Button("我的名字") { draft = requester; renaming = true }
                     Button("改成长辈的手机", action: becomeElder)
                     if canInvite { Button("家里人给了我数字", action: join) }
@@ -216,12 +244,12 @@ struct FamilyOverview: View {
                         Text("现在还接不上家里人的手机。").fam(18)
                         Button("我是长辈，自己练", action: becomeElder).buttonStyle(.familySecond())
                     }
-                    Button("动作库") { showLibrary = true }.buttonStyle(.familySecond())
+                    Button("动作库", action: openLibrary).buttonStyle(.familySecond())
                     if mine.person != nil { mine }
                 }
             }
         }
-        .sheet(isPresented: $showLibrary) { ExerciseBrowser() }
+        .sheet(isPresented: $showLibrary) { ExerciseBrowser(localPerson: mine.person) }
         .onChange(of:failed) { _,_ in dismissedOffline = false }
         .alert("我的名字", isPresented: $renaming) {
             TextField("名字", text: $draft)
@@ -231,6 +259,7 @@ struct FamilyOverview: View {
                 if !name.isEmpty { requester = String(name.prefix(12)) }
             }
         } message: { Text("邀请家里人时，TA会看到这个名字。") }
+        .sheet(isPresented: presentation(.guides)) { PublicMovementGuides() }
     }
 
     static func stamp(_ date: Date) -> String {

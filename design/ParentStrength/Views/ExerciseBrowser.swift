@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ExerciseBrowser: View {
+    var localPerson: Person? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var area = "全部"
@@ -10,6 +11,7 @@ struct ExerciseBrowser: View {
         let names = matches.filter { $0.guide == nil }
         NavigationStack {
             List {
+                NavigationLink("本机反馈") { FeedbackHistory(person: localPerson) }
                 Section {
                     Text("只看动作讲解，不会改动练习计划。").font(.subheadline)
                     Picker("练哪里", selection: $area) {
@@ -23,20 +25,7 @@ struct ExerciseBrowser: View {
                     Section("有讲解 · \(matches.count - names.count)") {
                         ForEach(matches) { item in
                             if let guide = item.guide {
-                                NavigationLink {
-                                    LibraryDetail(guide: guide, supervised: item.supervised)
-                                } label: {
-                                    HStack {
-                                        Image(guide.image(at: 0)).resizable().scaledToFit()
-                                            .frame(width: 60, height: 76).background(Color.porcelain, in: RoundedRectangle(cornerRadius: 10))
-                                            .accessibilityHidden(true)
-                                        VStack(alignment: .leading) {
-                                            Text(guide.title).font(.headline)
-                                            Text(guide.area + " · " + guide.place).font(.subheadline)
-                                            if item.supervised { Text("要有人陪").bold() }
-                                        }
-                                    }
-                                }
+                                GuideLink(guide: guide, supervised: item.supervised)
                             }
                         }
                     }
@@ -52,6 +41,48 @@ struct ExerciseBrowser: View {
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "试试提菜、起身、墙边")
             .toolbar { Button("关闭") { dismiss() } }
+        }
+    }
+}
+
+/// Page 72 has no person, private destinations or name-only entries.
+struct PublicMovementGuides: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(LibraryCatalog.items) { item in
+                    if let guide = item.guide {
+                        GuideLink(guide: guide, supervised: item.supervised)
+                    }
+                }
+            }
+            .navigationTitle("动作库")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("关闭") { dismiss() } }
+        }
+    }
+}
+
+private struct GuideLink: View {
+    let guide: LibraryCatalog.Guide
+    let supervised: Bool
+
+    var body: some View {
+        NavigationLink {
+            LibraryDetail(guide: guide, supervised: supervised)
+        } label: {
+            HStack {
+                Image(guide.image(at: 0)).resizable().scaledToFit()
+                    .frame(width: 60, height: 76).background(Color.porcelain, in: RoundedRectangle(cornerRadius: 10))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading) {
+                    Text(guide.title).font(.headline)
+                    Text(guide.area + " · " + guide.place).font(.subheadline)
+                    if supervised { Text("要有人陪").bold() }
+                }
+            }
         }
     }
 }

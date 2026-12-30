@@ -1431,3 +1431,36 @@ Brief: BRIEF41. **Not uploaded to TestFlight.**
 - With the voice off, tips such as 抽筋就坐下 do not appear on the training screen. This was so before. Proposed for Round 42.
 - Not heard, not on a real iPhone, not tried by an elder. The guides have no professional review.
 - Owner, 17:00: may children change a parent's plan after one revocable consent per person? The same for coaches? Which country do the parents live in?
+
+## Round 46 · 2026-12-30 · Feedback, page 72 library, muted tips, feedback wording (build 32)
+
+Brief: BRIEF46 and BRIEF46B. **Not uploaded to TestFlight, not signed.**
+
+**For tonight:** the unsigned Release archive is `build/Round46-32-unsigned.xcarchive`, 1.0.0 (32), finished 16:05 EST. Build number **32 is reserved** for tonight's upload. As in earlier rounds it is given when archiving (`BUILD_NUMBER=32`), and the project default stays 1. Signing, export and upload are still to do.
+
+### What went in
+
+- Codex's five patches, in order, without conflicts: feedback, page 72 library, muted preview tips, lifecycle, lifecycle fix.
+- After the check-in, 说说感受 is optional. One of four answers, for the whole workout or one movement. Pain is a category only. Answers stay in a file on this phone.
+- **Wording fix (CZ, reversible):** the sheet said answers can be seen in this phone's library, which is wrong for elders. It now says 练习已保存。回答只保存在这台手机上，家里人查看的功能还没开放。 Nothing else about feedback changed.
+- With the voice off, eight previews show their tip. Rowing stays out until the review on December 31.
+- Safety pages, safety cues and voice files were not touched.
+
+### Validation
+
+- 193 unit, 32 UI and 51 engineering tests passed: 20 existing UI tests and 12 new ones. Each new one passed on both iPhone 16e and iPhone 17 Pro Max.
+- The first run of the new tests had failures in two of them. Both were mistakes in the test: it stopped before the first set, which rightly records nothing, and it looked for the wrong home button on a second workout.
+- Two of the twelve write to the real store and are skipped unless `TEST_RUNNER_REAL_STORE=1` is set. The second also needs the feedback file damaged by hand first.
+- With a damaged feedback file the sheet says it could not save, the workout is still saved, and the damaged file is left as it was.
+- Library 1080, 1380, 1380, 300. Signing settings and git diff --check passed.
+- [Captures](validation/round46/README.md) on both sizes were looked at. No text was cut off, including at the largest size. The Mac was muted and nothing was played.
+
+### Open
+
+- **In a release build nobody can read the feedback on a new phone.** The elder's screens have no way into the history. The owner decides who may read it.
+- The 375×667 layout (SE) was not captured, because that simulator was deleted. By its coordinates the page 72 button clears its neighbours.
+- At the largest text size the page 72 buttons, the tip and most of the completion page keep their normal size. The feedback sheet and the library grow, and need scrolling.
+- The first answer adds a line, 已记下, which moves the four buttons down by about half a button.
+- After a damaged file, every later answer also fails. Nothing in the app repairs it.
+- All 103 voice lines still use system speech; no recordings exist.
+- Not heard, not tried with VoiceOver, not on a real iPhone, not tried by an elder.

@@ -130,6 +130,7 @@ struct CheckInView: View {
 }
 
 struct CompletionView: View {
+    @State private var feedback = false
     let session: WorkoutSession
     let done: () -> Void
 
@@ -141,6 +142,16 @@ struct CompletionView: View {
         let symptoms = session.checkIn?.discomforts.subtracting([.none,.chest,.dizziness]) ?? []
         WindowPage(id:Self.earnedSeal(session) ? 44 : 45,date:date,
                    words:[1:symptoms.isEmpty ? "\(name)月，第 \(n) 座山" : "这两天放轻一点，还疼就多歇一天。"]) { _ in done() }
+        .overlay(alignment: .topTrailing) {
+            if session.person?.profileID != nil && session.sessionID != nil {
+                Button { feedback = true } label: {
+                    Text("说说感受").font(.title3.bold()).padding(.horizontal, 16)
+                        .frame(minHeight: 56).background(.regularMaterial, in: Capsule())
+                        .contentShape(Capsule())
+                }.padding()
+            }
+        }
+        .sheet(isPresented: $feedback) { FeedbackSheet(session: session) }
     }
 
     static func earnedSeal(_ session: WorkoutSession) -> Bool {

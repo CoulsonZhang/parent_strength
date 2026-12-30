@@ -393,12 +393,29 @@ struct TrainingGuide: View {
         if let tag = timer.guidance {
             // Always the whole name on one line: a second line would cover the head. The icon goes first, then the size gives a little.
             let words = [tag, timer.previewSupport].compactMap { $0 }.joined(separator: "，")
-            ViewThatFits(in: .horizontal) {
-                badge(small, icon: timer.breathTime == nil, words)
-                badge(small, icon: false, words)
+            let tip = timer.previewSupport == nil ? timer.previewTip(muted: WorkoutSpeech.muted) : nil
+            Group {
+                if let tip {
+                    // Stay within the original badge height, clear of the demonstration.
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(words).windowText(small ? 21 : 23, bold: true)
+                        Text(tip).windowText(small ? 17 : 19)
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(height: small ? 48 : 54)
+                    .padding(.horizontal, 14)
+                    .foregroundStyle(.white)
+                    .background(Color.enamel, in: RoundedRectangle(cornerRadius: 16))
+                    .dynamicTypeSize(...DynamicTypeSize.large)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        badge(small, icon: timer.breathTime == nil, words)
+                        badge(small, icon: false, words)
+                    }
+                }
             }
             .frame(width: (small ? 375 : 393) - 32, alignment: .topLeading)
-            .accessibilityElement(children: .ignore).accessibilityLabel(words)
+            .accessibilityElement(children: .ignore).accessibilityLabel([words, tip].compactMap { $0 }.joined(separator: "，"))
             .offset(x: 16, y: small ? 26 : 64)
         }
     }
