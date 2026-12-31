@@ -1729,7 +1729,7 @@ All muted, iOS 26.2 simulators, final code.
 
 **Upload.** Archived with INTERNAL=1, signed and checked locally, then sent once with testFlightInternalTestingOnly. Apple does not allow this build outside internal testing or in the App Store. Delivery UUID 1313b8e5-41c7-4973-8f72-42d713747d00. The app source is that of this commit; 119 recordings in the signed app are byte-identical to the source. Only warning: the iOS 27 SDK from April 2027. That processing finished and that testers have it was not verified. No invitations, tester changes or App Review.
 
-Disk: 7.35 GiB at the lowest, below the 8 GiB line for a moment at 12:41; the guard stopped the run. Other runs stayed above 8.2.
+Disk: about 7.2 GiB at the lowest, below the 8 GiB line for a moment at 12:41; the guard stopped the run. Other runs stayed above 8.2.
 
 ### Not fixed, and why
 
