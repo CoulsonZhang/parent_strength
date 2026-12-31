@@ -43,7 +43,7 @@ final class Round28Tests:XCTestCase {
             timer.advance(by:.seconds(1))
         }
         XCTAssertEqual(timer.pace?.rep,1)
-        XCTAssertEqual(VoiceScript.lines.count,103) // Round 40: 回到中间。 Round 39: 来，跟着做 for the five warm-up moves. Round 38: the greeting. Round 34: change.watch joined the names, two set-ups got their own line
+        XCTAssertEqual(VoiceScript.lines.count,119) // Round 84: the 16 lines that had no recording. Round 40: 回到中间。 Round 39: 来，跟着做 for the five warm-up moves. Round 38: the greeting. Round 34: change.watch joined the names, two set-ups got their own line
         XCTAssertFalse(MVP.healthScreening)
     }
 

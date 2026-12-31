@@ -17,18 +17,19 @@ enum CoachScript {
     /// Most exercises were skipped, so it thanks without saying the workout is finished.
     static let finishShort = Line(text: "今天辛苦了。歇一歇，喝口水。")
     static let skipped = "好，这个不做了。"
-    static let place = Line(text: "先准备好这几样。椅子靠墙放稳，最好有扶手。找好双手能扶稳的固定台面。哑铃和水放在桌上。穿防滑的鞋。")
+    static let place = Line(text: VoiceScript.lines["place.check"]!)
 
-    static let body = Line(text: "今天身体有没有不舒服？比如胸口痛、气短、头晕、关节特别疼。")
+    static let body = Line(text: VoiceScript.lines["body.check"]!)
+    static let restEarly = Line(text: VoiceScript.lines["rest.early"]!)
 
     /// Said on the pause screen, where nothing moves on until they ask.
     static func skippedWhilePaused(_ place: String) -> Line { Line(text: skipped + place + "。想接着练，就按蓝色的按钮。") }
 
     static func undo(_ phase: Interval.Phase) -> Line {
         if case let .work(_, exercise) = phase, ExerciseGuide.of(exercise).bothSides {
-            return Line(text: "好，咱们再做一次。先练右边。")
+            return Line(text: VoiceScript.lines["undo.right"]!)
         }
-        return Line(text: "好，咱们再做一次。")
+        return Line(text: VoiceScript.lines["undo.again"]!)
     }
 
     /// `second` is whole seconds since the interval began. `afterSkip` drops the leading "好，停。".

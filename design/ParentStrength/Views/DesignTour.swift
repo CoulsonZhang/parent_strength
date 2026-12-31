@@ -52,6 +52,7 @@ struct DesignTour: View {
             Step(file:"42_to_32_back",demo:"checkin",taps:["正好","下一步","有","膝盖","胸口痛\n喘不上气","下一步","点错了，回去"]),
             Step(file:"42_to_32_guo",demo:"checkin",options:["demoCompanion":"guo"],taps:["正好","下一步","有","胸口痛\n喘不上气","下一步"]),
             Step(file:"65_to_33",demo:"previousStop",taps:["胸口痛过，或者头晕过"]),
+            Step(file:"33_to_32",demo:"previousStop",taps:["胸口痛过，或者头晕过","还是不舒服"]),
             Step(file:"89_live",demo:"video"),
             Step(file:"31f_end",demo:"workout",options:["demoAt":"311"],taps:["暂停","不练了","今天都不练了"]),
             at("12b_rising",15),

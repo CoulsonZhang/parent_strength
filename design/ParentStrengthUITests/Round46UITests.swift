@@ -50,6 +50,9 @@ final class Round46UITests: XCTestCase {
     private func rate(_ name: String, line: UInt = #line) {
         let one = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", name)).firstMatch
         reach(one, line: line)
+        // A sliver above the pinned button counts as hittable. Bring the middle into view.
+        let area = app.scrollViews.firstMatch.frame
+        for _ in 0..<4 where !area.contains(CGPoint(x: one.frame.midX, y: one.frame.midY)) { app.swipeUp(velocity: .slow) }
         one.tap()
         XCTAssertTrue(app.buttons["✓ " + name].waitForExistence(timeout: 3), name, line: line)
     }
@@ -57,20 +60,35 @@ final class Round46UITests: XCTestCase {
     private func pickMove() -> String {
         for _ in 0..<6 where !button("选择动作或整次练习").isHittable { app.swipeDown() }
         button("选择动作或整次练习").tap()
-        let items = app.collectionViews.buttons
-        XCTAssertTrue(items.element(boundBy: 1).waitForExistence(timeout: 5))
-        Thread.sleep(forTimeInterval: 0.6)
+        // The names are in the page: 关闭 in the title bar, then the whole workout, then the movements.
+        XCTAssertTrue(button("整次练习").waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1.2)
         capture("feedback-scope")
-        let name = items.element(boundBy: 1).label
-        items.element(boundBy: 1).tap()
+        let first = app.scrollViews.firstMatch.buttons.element(boundBy: 1)
+        let name = first.label
+        XCTAssertFalse(["整次练习", "取消"].contains(name))
+        first.tap()
         XCTAssertTrue(text(name + "怎么样").waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1.2)
         return name
+    }
+    private func putAway(line: UInt = #line) {
+        XCTAssertTrue(app.staticTexts["feedbackPutAway"].waitForExistence(timeout: 5), line: line)
+        // XCUITest also lists the page under the sheet, which has these two.
+        XCTAssertEqual(app.buttons.allElementsBoundByIndex.map(\.label).filter { !["好的", "说说感受"].contains($0) }, ["关闭"], line: line)
+        XCTAssertFalse(text("怎么样").exists, line: line)
+    }
+    private func reenter(line: UInt = #line) {
+        press("关闭", line: line)
+        press("说说感受", line: line)
+        XCTAssertTrue(text("整次练习怎么样").waitForExistence(timeout: 5), line: line)
+        Thread.sleep(forTimeInterval: 1.2)
     }
     private func feedback() -> String {
         capture("completion")
         press("说说感受")
         XCTAssertTrue(text("整次练习怎么样").waitForExistence(timeout: 5))
-        XCTAssertTrue(text("回答只保存在这台手机上，家里人查看的功能还没开放").exists)
+        XCTAssertTrue(text("感受只存在这台手机上，不会发给家里人").exists)
         XCTAssertFalse(text("动作库").exists)
         capture("feedback-empty")
         rate("喜欢")
@@ -232,26 +250,143 @@ final class Round46UITests: XCTestCase {
         finishCheckIn()
     }
 
-    /// Recorded on this phone, then read back from the library's history.
-    func testHistoryShowsWhatWasRecorded() {
-        launch(["-demo", "familyTrains"])
-        XCTAssertTrue(button("去练").waitForExistence(timeout: 10))
-        reach(button("去练"))
-        press("去练")
+    /// Every row of the open library, top to bottom: no way into past answers, and no hint that there are any.
+    private func libraryShowsNoFeedback(_ name: String, line: UInt = #line) {
+        let chair = app.buttons.matching(NSPredicate(format: "label CONTAINS '椅子起立'")).firstMatch
+        XCTAssertTrue(chair.waitForExistence(timeout: 5), line: line)
+        XCTAssertTrue(app.navigationBars["动作库"].exists, line: line)
+        capture(name)
+        let words = ["反馈", "感受", "太难了", "太轻松", "疼了", "喜欢", "统计", "整次练习", "隐藏"]
+        let secret = NSCompoundPredicate(orPredicateWithSubpredicates: words.map { NSPredicate(format: "label CONTAINS %@", $0) })
+        func check() {
+            let found = app.descendants(matching: .any).matching(secret)
+            XCTAssertEqual(found.count, 0, found.firstMatch.exists ? found.firstMatch.label : "", line: line)
+        }
+        check()
+        // The guides still open. Before scrolling, or the row can come to rest under the title bar.
+        chair.tap()
+        XCTAssertTrue(app.staticTexts["讲解还没有请专业人员看过。仅供了解，请按原计划练。"].waitForExistence(timeout: 5), "guide", line: line)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["动作库"].waitForExistence(timeout: 5), "back", line: line)
+        for _ in 0..<5 { app.swipeUp(); check() }
+        XCTAssertFalse(chair.isHittable, "did not scroll", line: line)
+        press("关闭", line: line)
+    }
+    /// A real workout, then 太难了 for all of it and 疼了 for one movement, read back so the file is known to hold both.
+    private func recordAnswers() {
         trainBriefly()
         let move = feedback()
         press("关闭")
+        press("说说感受")
+        XCTAssertTrue(app.buttons["✓ 太难了"].waitForExistence(timeout: 5))
+        XCTAssertEqual(pickMove(), move)
+        XCTAssertTrue(app.buttons["✓ 疼了"].waitForExistence(timeout: 5))
+        press("关闭")
         press("好的")
         press("回到家里人")
+    }
+    private func openMenuLibrary() {
         press("设置")
         let item = app.collectionViews.buttons["动作库"].firstMatch
         XCTAssertTrue(item.waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 0.6)
         item.tap()
-        press("本机反馈")
-        XCTAssertTrue(app.staticTexts[move + " · 疼了"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["整次练习 · 太难了"].exists)
-        capture("history")
+    }
+
+    /// Family connected, and the owner of the phone trains too: both ways into the full library.
+    func testConnectedFamilyCannotReachAnswers() {
+        launch(["-demo", "familyTrains"])
+        XCTAssertTrue(button("去练").waitForExistence(timeout: 10))
+        reach(button("去练"))
+        press("去练")
+        recordAnswers()
+        openMenuLibrary()
+        libraryShowsNoFeedback("connected-menu")
+        let entry = app.buttons["动作库"].firstMatch
+        reach(entry)
+        press("动作库")
+        libraryShowsNoFeedback("connected-list")
+    }
+
+    /// Nobody connected and no invitation service, as in the shipping build: the public guides.
+    func testUnconnectedFamilyCannotReachAnswers() {
+        launch(["-demo", "familyEmpty", "-demoNoInvites", "1"])
+        press("设置")
+        let train = app.collectionViews.buttons["我也要练"].firstMatch
+        XCTAssertTrue(train.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 0.6)
+        train.tap()
+        press("就选这位")
+        for _ in 0..<2 where !button("去练").waitForExistence(timeout: 4) { app.swipeUp() }
+        reach(button("去练"))
+        press("去练")
+        recordAnswers()
+        openMenuLibrary()
+        libraryShowsNoFeedback("unconnected-menu")
+        let entry = app.buttons["动作库"].firstMatch
+        reach(entry)
+        press("动作库")
+        libraryShowsNoFeedback("unconnected-list")
+    }
+
+    // MARK: Leaving the app with the feedback sheet open
+
+    private func openSwitcher() {
+        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.998))
+            .press(forDuration: 0.05, thenDragTo: screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55)),
+                   withVelocity: .slow, thenHoldForDuration: 1)
+        Thread.sleep(forTimeInterval: 1.5)
+    }
+    private func leave() {
+        // A press while the switcher is still closing only brings the app back.
+        Thread.sleep(forTimeInterval: 1.5)
+        XCUIDevice.shared.press(.home)
+        let away = NSPredicate { [app] _, _ in [.runningBackground, .runningBackgroundSuspended].contains(app!.state) }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: away, object: nil)], timeout: 8), .completed)
+        Thread.sleep(forTimeInterval: 1)
+    }
+    func testFeedbackIsCoveredWhileAway() {
+        launch(["-demo", "checkin"])
+        finishCheckIn()
+        press("说说感受")
+        XCTAssertTrue(text("整次练习怎么样").waitForExistence(timeout: 5))
+        rate("疼了")
+        let cover = app.descendants(matching: .any)["feedbackCover"].firstMatch
+        XCTAssertFalse(cover.exists)
+        capture("cover-before")
+
+        // The app switcher straight from the sheet: the app is inactive and still drawing.
+        openSwitcher()
+        capture("cover-inactive")
+        XCTAssertTrue(cover.exists)
+        app.activate()
+        XCTAssertTrue(cover.waitForNonExistence(timeout: 5))
+        putAway()
+        capture("cover-put-away")
+        reenter()
+        XCTAssertTrue(app.buttons["✓ 疼了"].exists)
+
+        // Home first, so the card in the switcher is the picture the system kept.
+        leave()
+        openSwitcher()
+        capture("cover-background")
+        app.activate()
+        XCTAssertTrue(cover.waitForNonExistence(timeout: 5))
+        putAway()
+        capture("cover-back")
+        reenter()
+        XCTAssertTrue(app.buttons["✓ 疼了"].isHittable)
+        // Still usable, and once closed it stays closed.
+        rate("喜欢")
+        press("关闭")
+        XCTAssertTrue(text("整次练习怎么样").waitForNonExistence(timeout: 5))
+        leave()
+        app.activate()
+        XCTAssertTrue(button("说说感受").waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertFalse(text("整次练习怎么样").exists)
+        XCTAssertFalse(cover.exists)
     }
 
     // MARK: The real store. Opt in with TEST_RUNNER_REAL_STORE=1, only on a simulator whose app data may be thrown away.

@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct ExerciseBrowser: View {
-    var localPerson: Person? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var area = "全部"
@@ -11,7 +10,6 @@ struct ExerciseBrowser: View {
         let names = matches.filter { $0.guide == nil }
         NavigationStack {
             List {
-                NavigationLink("本机反馈") { FeedbackHistory(person: localPerson) }
                 Section {
                     Text("只看动作讲解，不会改动练习计划。").font(.subheadline)
                     Picker("练哪里", selection: $area) {

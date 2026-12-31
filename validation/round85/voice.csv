@@ -1,0 +1,8 @@
+key,text,seconds,slot_seconds,whisper_heard,same_characters,same_sounds,LUFS,true_peak_dBTP,limiter_dB,pitch_Hz,old_pitch_Hz,old_seconds,seed,pauses_shortened_s,takes,takes_rejected,sha256
+warm.march,先看，别跟。原地踏步。,3.71,5,先看!别跟原地踏步。,True,True,-18.03,-2.98,0.0,289,348,2.35,11909,0,16,8,2e7f1dff6231e056cf70d610a3ec4b04c97889cdc1a0771bd26e9655bda4e824
+tandem.next,下一个，前后脚站。先看，别跟。,3.15,4,下一個 前後腳站 先看別跟,False,False,-18.09,-2.26,-2.6,296,348,3.47,11915,0,16,11,807e849ed49f149c06e64fd6dab2dbbe017c5b2f96b670b60a7eea3d66ba7e5a
+push.next,下一个，推墙。先看，别跟。,2.84,3,下一个 推墙 先看 别跟。,True,True,-18.1,-2.28,-1.1,242,348,2.75,11973,0.39,68,67,65b4a18c0c1aa9d2767735e3a1ded54ea841a7c2370cd41f2402872f60e9d4bf
+push.out,推开。,0.5,2,推开,True,True,-18.04,-2.5,0.0,273,343,0.59,11906,0,16,4,ed0b8401132c48a96874a20e20cffcdbc17dd06e6bad2ec726cddd57d3c1db59
+hinge.next,下一个，屁股向后推。先看，别跟。,3.71,4,"下一个,屁股向后推。先看,别跟。",True,True,-18.07,-2.22,-2.7,296,338,2.99,11971,0,76,68,463100df0246b4e0df324f2b9af87ac49076714041b79177ed202aaca80c6115
+place.check,先准备好这几样。椅子靠墙放稳，最好有扶手。找好双手能扶稳的固定台面。哑铃和水放在桌上。穿防滑的鞋。,12.91,,先准备好这几样 椅子靠墙放稳 最好有扶手找好双手能扶稳的固定台面雅玲和水放在桌上 穿防滑的鞋,False,True,-18.05,-2.09,-2.6,226,214,14.59,11912,0,16,8,31eae4cdac832787d9548aaaab11aad83e4cb6cbb0c57d151217b504e37e57dc
+sideSteps.still,站稳,0.59,1,站稳,True,True,-18.03,-6.74,0.0,304,353,0.67,11908,0,20,10,4a2a51747f5b5568cc493bd8be78628d1a7e8fb036edab9952aa36767f598a13

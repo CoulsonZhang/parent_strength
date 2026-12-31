@@ -249,7 +249,7 @@ struct FamilyOverview: View {
                 }
             }
         }
-        .sheet(isPresented: $showLibrary) { ExerciseBrowser(localPerson: mine.person) }
+        .sheet(isPresented: $showLibrary) { ExerciseBrowser() }
         .onChange(of:failed) { _,_ in dismissedOffline = false }
         .alert("我的名字", isPresented: $renaming) {
             TextField("名字", text: $draft)
@@ -646,11 +646,15 @@ struct AddMemberView: View {
                 HStack {
                     Text("App 怎么叫\(called)").fam(19, .semibold)
                     Spacer()
-                    Button { listen() } label: {
-                        Label("听一听", systemImage: "speaker.wave.2").fam(17, .semibold).foregroundStyle(Color.enamel)
-                            .frame(minHeight: 44).contentShape(Rectangle())
+                    // The coach never says a name aloud and a typed one has no recording, so only 您 can be heard.
+                    if AddressChoice.canBeHeard(choice.address(custom: custom)) {
+                        Button { listen() } label: {
+                            Label("听一听", systemImage: "speaker.wave.2").fam(17, .semibold).foregroundStyle(Color.enamel)
+                                .frame(minHeight: 44).contentShape(Rectangle())
+                        }
                     }
                 }
+                .frame(minHeight: 44)
                 .padding(.top, 14)
                 AddressPicker(name: member.name, choice: $choice, custom: $custom)
                 Text("不确定就不用改。\(called)在自己手机上随时能换。").fam(16).foregroundStyle(Color.enamelSoft).padding(.top, 11)
@@ -730,7 +734,8 @@ enum AddressChoice: Hashable {
         }
     }
 
-    static func greeting(_ address: String) -> String { address.isEmpty ? "上午好。这周练过 1 次。" : "\(address)，上午好。" }
+    static func canBeHeard(_ address: String) -> Bool { WorkoutSpeech.recording(greeting(address)) != nil }
+    static func greeting(_ address: String) -> String { address.isEmpty ? VoiceScript.lines["family.hello"]! : "\(address)，上午好。" }
 }
 
 /// Used by the child during setup and by the elder in settings, at different sizes.

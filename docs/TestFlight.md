@@ -15,6 +15,19 @@ Expect arm64, com.coulsonz.ParentStrength and an empty signing identity.
 Rebuild signed for distribution. Local archives and exports under build/
 are replaced on subsequent runs. Save the signed archive and dSYMs for each release.
 
+## Internal tools
+
+`INTERNAL=1 ./tools/archive.sh unsigned` adds the review shortcuts of
+[InternalTools.swift](../design/ParentStrength/Views/InternalTools.swift): seven taps on
+the version below the settings rows open the page with the switch. Use it only for
+internal TestFlight, exported with `testFlightInternalTestingOnly` true, which
+Apple does not allow in the App Store or external testing.
+
+**Without INTERNAL=1 the file is not compiled.** Release, external and App Store builds
+are made without it, including `fastlane ios package`. `tools/check-ipa.sh` prints
+whether the tools are present and fails if they are in an app that is not marked
+for internal testing only. Never submit an archive made with INTERNAL=1.
+
 ## Before signing
 
 Complete the [owner checklist](../OWNER-CHECKLIST.md). In Xcode, sign in,

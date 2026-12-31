@@ -67,41 +67,74 @@ struct UnwellCheckView: View {
     var who = "min"
     /// After a workout there is nothing left to stop, so the button says 知道了 and a call leaves the page open.
     var afterWorkout = false
+    /// Stops the spoken advice. It names the red button, so it must not go on once the phone app or another page is in front.
+    var hush: () -> Void = {}
     let confirm: () -> Void
     let back: () -> Void
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var type
     @State private var cannotCall = false
+    /// Set by leaving, so a late answer about the call does nothing on the next page.
+    @State private var left = false
+
+    /// At the largest sizes the heading gives up 歇一会儿, so that the signs and the red button are all visible without scrolling.
+    private var words: [Int: String] {
+        var words = afterWorkout ? [3: "知道了"] : [:]
+        if type.isAccessibilitySize { words[0] = "先坐稳" }
+        return words
+    }
 
     var body: some View {
-        WindowPage(id:32,who:who,words:afterWorkout ? [3:"知道了"] : [:]) { key in
+        WindowPage(id:32,who:who,words:words) { key in
+            hush()
             if key == "拨打 120" {
+                // Never held back, however often it is pressed.
                 openURL(URL(string:"tel://120")!) { accepted in
-                    if !accepted { cannotCall = true } else if !afterWorkout { confirm() }
+                    guard !left else { return }
+                    if !accepted { cannotCall = true } else if !afterWorkout { left = true; confirm() }
                 }
-            } else if key.hasPrefix("点错") { back() } else { confirm() }
-        }.modifier(TapGuard(seconds: TapGuard.careful)).alert("这部手机打不了电话，请用别的电话打 120。",isPresented:$cannotCall) { Button("好的") {} }
+            } else if !left {
+                left = true
+                if key.hasPrefix("点错") { back() } else { confirm() }
+            }
+        }
+        #if DEBUG || INTERNAL
+        .preference(key: HidesShortcuts.self, value: true)
+        #endif
+        .modifier(TapGuard(seconds: TapGuard.careful)).alert("这部手机打不了电话，请用别的电话打 120。",isPresented:$cannotCall) { Button("好的") {} }
     }
 
 }
 
-/// Shown when the user feels unwell, before or during a workout.
+/// Shown when the user feels unwell, before or during a workout. 120 is on one page only, UnwellCheckView:
+/// 还是不舒服 opens it from here.
 struct StopAndRestView: View {
     let duringWorkout: Bool
     var who = "min"
     /// Only before a workout, where nothing has been recorded.
     var back: (() -> Void)?
+    /// The spoken advice of the page with 120, and silence when leaving it.
+    var say: () -> Void = {}
+    var hush: () -> Void = {}
     let done: () -> Void
     @Environment(\.openURL) private var openURL
     @State private var cannotCall = false
+    @State private var stillUnwell = false
 
-    var body: some View { page.modifier(TapGuard(seconds: TapGuard.careful)) }
+    var body: some View {
+        page.modifier(TapGuard(seconds: TapGuard.careful)).id(stillUnwell)
+            #if DEBUG || INTERNAL
+            .preference(key: HidesShortcuts.self, value: true)
+            #endif
+    }
 
     @ViewBuilder private var page: some View {
-        if duringWorkout {
+        if stillUnwell {
+            UnwellCheckView(who: who, afterWorkout: true, hush: hush, confirm: done, back: { stillUnwell = false })
+        } else if duringWorkout {
             WindowPage(id:33,who:who) { key in
-                if key == "拨打 120" { openURL(URL(string:"tel://120")!) { cannotCall = !$0 } }
-                else { done() }
-            }.alert("这部手机打不了电话，请用别的电话打 120。",isPresented:$cannotCall) { Button("好的") {} }
+                if key == "还是不舒服" { stillUnwell = true; say() } else { done() }
+            }
         } else { legacy }
     }
 
@@ -110,7 +143,7 @@ struct StopAndRestView: View {
             VStack(spacing: 20) {
                 Heading("今天先休息")
                 // First, so it stays visible at the largest text size on a small phone.
-                Text("如果胸口痛、喘不上气、快要晕倒，马上打 120。")
+                Text("胸口痛、喘不上气、快要晕倒，就按红色的按钮。")
                     .type(28, .semibold)
                     .foregroundStyle(Color.warning)
                     .fixedSize(horizontal: false, vertical: true)

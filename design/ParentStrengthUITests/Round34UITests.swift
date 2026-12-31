@@ -59,7 +59,12 @@ final class Round34UITests: XCTestCase {
     func testChestPainLastTimeGetsAdvice() {
         open("previousStop")
         press("胸口痛过，或者头晕过")
-        see("拨打 120", "好的")
+        see("还是不舒服", "好的")
+        XCTAssertFalse(button("拨打 120").exists)
+        press("还是不舒服")
+        see("拨打 120", "知道了", "点错了，回去")
+        press("点错了，回去")
+        see("还是不舒服", "好的")
         press("好的")
         see("start")
     }

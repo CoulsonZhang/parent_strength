@@ -53,7 +53,7 @@ final class DoubleTapTests: XCTestCase {
         press("身体不舒服")
         try pressTwice("不练了，歇着")
         XCTAssertTrue(button("好的").exists)
-        XCTAssertTrue(button("拨打 120").exists)
+        XCTAssertTrue(button("还是不舒服").exists)
         XCTAssertFalse(app.alerts.firstMatch.exists, "the call button was pressed")
         XCTAssertEqual(app.state, .runningForeground)
     }

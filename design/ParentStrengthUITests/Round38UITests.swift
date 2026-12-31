@@ -69,11 +69,11 @@ final class Round38UITests: XCTestCase {
         open("unwellCheck", size: largest)
         ready("拨打 120", "不练了，歇着", "点错了，回去")
         // The line that says to call must be whole without scrolling.
-        let words = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '马上打'")).firstMatch
+        let words = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '就按红按钮'")).firstMatch
         XCTAssertLessThanOrEqual(words.frame.maxY, button("拨打 120").frame.minY)
         XCTAssertFalse(app.scrollViews.firstMatch.exists)
         press("不练了，歇着")
-        ready("拨打 120", "好的")
+        ready("还是不舒服", "好的")
     }
 
     func testLargestTextOnTheQuestionAndWhatFollows() {

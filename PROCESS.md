@@ -1671,3 +1671,78 @@ Only warning: uploads need the iOS 27 SDK from April 2027. No invitations, teste
 - That processing finished, and that build 33 reached the testers, was not verified.
 
 Disk: 20 GiB free at the first reading, 16 GiB at the lowest, 17Gi after cleaning up. The Round 54 pilot folder was kept.
+
+## Round 85 · 2026-12-31 · Build 34: feedback, one 120, Serena everywhere, internal shortcuts
+
+The owner accepted build 33 on 2026-12-31. Build 34 puts Round 62 and Round 84 on top of it and adds review shortcuts for internal builds. **The 57B stack is not in this build.** **硬朗 1.0.0 (34) was uploaded once to internal TestFlight, at 14:25 EST. Last verified state: PROCESSING, no errors.**
+
+### Put together
+
+- 6b3abde3, then round62-57A-plus-fix.patch (tree e2bf82ac), then round84-33-plus-voice-and-120.patch (tree 8d2c85aa). Both hashes matched, each applied once, no conflicts.
+- Nothing from Rounds 53, 55, 57 alone or 64 to 88 was applied.
+
+### Fixed in this round
+
+- **The advice of page 32 stops with the page.** 就按红色的按钮 could still be heard on 33 or at home, where there is no red button. It now stops before saving, on 点错了, on the call button, when the app is left and when 30 minutes run out. It does not start again. The call button is never held back.
+- **Page under 说说感受.** While the sheet is open, the page below cannot be read by VoiceOver or pressed.
+- **Largest text.** The title and 关闭 of 说说感受 are larger there.
+- **Seven recordings.** The five high ones of Round 61, 站稳 (353 Hz) and the preparation page (214 Hz, slow). Same voice, model and settings. In push.next the pauses are 0.39 s shorter so that it fits; no word was cut. Loudness stays at -18 LUFS. [voice.csv](validation/round85/voice.csv), [tools/v85](tools/v85).
+
+| | Pitch before | Now |
+| --- | --- | --- |
+| warm.march | 348 Hz | 289 |
+| tandem.next | 348 | 296 |
+| push.next | 348 | 242 |
+| push.out | 343 | 273 |
+| hinge.next | 338 | 296 |
+| sideSteps.still | 353 | 304 |
+| place.check | 214, 14.6 s | 226, 12.9 s |
+
+The median of Round 59 is 265 Hz. Whisper heard the same sounds in six. For tandem.next it wrote traditional characters, where the pinyin table gives 一個 another tone than 一个; the words are the same.
+
+### Internal shortcuts (InternalTools.swift)
+
+- **Way in:** settings, seven quick taps on the small version number below the rows. The switch is off by default.
+- **While training:** one tap for the next movement. In the menu: end this part (set, rest or warm-up movement), 10 seconds on, straight to the three questions.
+- **Elsewhere:** home, the three questions, the finished page with 说说感受, next companion, elder or family phone.
+- **Everywhere:** delete today's records, after a question.
+- Skipped time counts as done, so the finished page can be looked at. It also counts for the next plan, hence the reset.
+- Hidden on 32 and 33, under every sheet and when the app is not in front. It can be dragged.
+- **Isolation:** the file and its three call sites are inside `#if DEBUG || INTERNAL`. Only `INTERNAL=1 tools/archive.sh` sets INTERNAL. check-ipa.sh fails if the tools are in an app without Apple's internal-testing-only mark. See [docs/TestFlight.md](docs/TestFlight.md).
+
+| Check | INTERNAL build | Formal Release |
+| --- | --- | --- |
+| Device app: marker, names and button texts | present | **none** |
+| Device app: matching symbols | 248 | **0** |
+| Simulator, Release: version number, seven taps, buttons | work | **not there** |
+
+The formal app was installed over the internal one while the switch was still stored as on, and also started with `-internalShortcuts YES`. Nothing showed. [internal](validation/round85/release-internal.png), [formal](validation/round85/release-formal-settings.png).
+
+### Validation
+
+All muted, iOS 26.2 simulators, final code.
+
+- Unit 217 / 217. Engineering app 51 / 51.
+- UI on iPhone, 61 tests: 58 passed, 3 skipped by design. The three were then run on their own and passed: two on the real store, and testReleaseBuild on both Release apps.
+- UI at 375×667 (an iPad window), 39 tests: 31 passed, 1 skipped by design, **7 failed**. All seven pass on iPhone. The four that press Home (testShowsOnlyThisWorkoutAndPutsItselfAway and three testHomeWhile…) stop there because the window stays in front. The three testInactiveWhile… swipe from the top, which opens the iPad menu bar and not Notification Center, so the app never turns inactive. Round 62 had not run these six at this size. Hiding feedback when the app is left is therefore unproven on SE.
+- Two iPhone runs were cut short, by the disk guard and by another round closing the simulator; the missing tests were run afterwards. testFeedbackIsCoveredWhileAway failed once because an earlier test had left the internal switch on; it passed on a clean simulator.
+
+**Upload.** Archived with INTERNAL=1, signed and checked locally, then sent once with testFlightInternalTestingOnly. Apple does not allow this build outside internal testing or in the App Store. Delivery UUID 1313b8e5-41c7-4973-8f72-42d713747d00. The app source is that of this commit; 119 recordings in the signed app are byte-identical to the source. Only warning: the iOS 27 SDK from April 2027. That processing finished and that testers have it was not verified. No invitations, tester changes or App Review.
+
+Disk: 7.35 GiB at the lowest, below the 8 GiB line for a moment at 12:41; the guard stopped the run. Other runs stayed above 8.2.
+
+### Not fixed, and why
+
+- **Playback failure still falls back to the system voice**, so that safety lines are never silent. So does a workout begun before build 28 and continued within 30 minutes.
+- **Gap above the answers at the largest text size**, and 删除这条反馈 below the edge on SE: the space keeps the answers from moving under the finger.
+- **Damaged feedback file:** the sheet opens with 反馈没存好 before any answer. It clears with the next answer. The 57B stack rewrites this part.
+- Page 72 and the finished page do not grow with the largest text sizes: a layout job of its own.
+- At xLarge page 86 drops its picture so that the words fit.
+- The old saved dumbbell plan of Round 35 (P2-3): no version of the app makes one.
+- The seven failures in an iPad window, see Validation. They need a real SE.
+
+### Open
+
+- **Nobody has listened to the new recordings.** The Mac was muted and nothing was played.
+- Not on a real iPhone or SE, not with VoiceOver, not tried by an elder. Lock screen and calls were not tried.
+- For the owner: 33 now needs one more tap to reach 120. For a professional: the wording on 32 and the heel warning in the library, from Round 84.

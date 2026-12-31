@@ -182,7 +182,12 @@ final class WorkoutController {
 
     // MARK: Controls
 
+    /// Stops the spoken advice of the unwell page. Nothing else changes.
+    func quiet() { hush() }
+
     func pause(_ reason: PauseReason = .tapped) {
+        // Already paused there, but the advice may still be speaking. It does not start again on return.
+        if stage == .confirmingUnwell, outcome == nil { return hush() }
         guard outcome == nil, stage == .training || stage == .resuming, timer.state != .finished else { return }
         hush()
         let wasTraining = stage == .training
@@ -225,7 +230,7 @@ final class WorkoutController {
         guard let end = timer.restUntil else { return }
         session?.restedEarly = true
         quietUntil = end
-        say(.init(text: "慢慢收好，歇一歇。"))
+        say(CoachScript.restEarly)
         store()
     }
 
@@ -328,6 +333,7 @@ final class WorkoutController {
     /// A wrong tap goes back to the pause screen, never straight into moving.
     func notUnwell() {
         guard stage == .confirmingUnwell else { return }
+        hush()
         stage = .paused
         say(CoachScript.backFromUnwell)
     }
@@ -392,6 +398,8 @@ final class WorkoutController {
     }
 
     private func end(_ reason: WorkoutSession.EndReason) {
+        // Before saving and before the next page: the advice says to press a button that is only on this one.
+        if stage == .confirmingUnwell { hush() }
         if reason == .completed { say(suggestedCompletion == .stopped ? CoachScript.finishShort : CoachScript.finish) }
         guard let session else {
             if reason == .discomfort {

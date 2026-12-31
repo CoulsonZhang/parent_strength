@@ -60,7 +60,75 @@ struct RootView: View {
             .saveRecovery($screeningSaveFailed, retry: { retryScreening?() }, home: { retryScreening = nil; screen = .home })
             .onAppear(perform: launch)
             .onChange(of: scenePhase) { _, phase in phaseChanged(phase) }
+            #if DEBUG || INTERNAL
+            .overlayPreferenceValue(HidesShortcuts.self) { ShortcutLayer(hidden: $0, next: shortcutNext, actions: shortcuts) }
+            #endif
     }
+
+    #if DEBUG || INTERNAL
+    // MARK: Internal shortcuts, see InternalTools
+
+    private var training: WorkoutController? {
+        if case .workout = screen { return workout }
+        return nil
+    }
+
+    private var shortcutNext: (() -> Void)? {
+        training == nil ? nil : { jump(\.untilNextMove) }
+    }
+
+    private func jump(_ time: @escaping (WorkoutTimer) -> Duration) {
+        speech.silence()
+        workout?.fastForward(time)
+    }
+
+    private var shortcuts: [ShortcutAction] {
+        if training != nil {
+            return [.init(title: "下一个动作", icon: "forward.end.fill") { jump(\.untilNextMove) },
+                    .init(title: "结束这一段（这组／休息）", icon: "forward.fill") { jump(\.untilNextPart) },
+                    .init(title: "快进 10 秒", icon: "goforward.10") { jump { _ in .seconds(10) } },
+                    .init(title: "直接到练后三问", icon: "checklist") { jump(\.untilEnd) },
+                    resetShortcut]
+        }
+        let next = Companion.allCases[(Companion.allCases.firstIndex(of: person.companion)! + 1) % Companion.allCases.count]
+        return [.init(title: "回首页", icon: "house") { leave(for: .home) },
+                .init(title: "直接到练后三问", icon: "checklist") { finishedWorkout(answered: false) },
+                .init(title: "直接到练完页（说说感受）", icon: "heart.text.square") { finishedWorkout(answered: true) },
+                .init(title: "换陪练的人：" + next.look, icon: "person.2") { try? person.choose(next, in: context) },
+                role == .elder ? .init(title: "换成家人的手机", icon: "iphone") { speech.silence(); changeRole(.family) }
+                    : .init(title: "换成长辈的手机", icon: "iphone") { speech.silence(); changeRole(.elder) },
+                resetShortcut]
+    }
+
+    private var resetShortcut: ShortcutAction {
+        .init(title: "重置今日记录", icon: "trash", destructive: true) {
+            leave(for: .home)
+            workout = nil
+            do { try person.resetToday(in: context, defaults: localDefaults, now: Today.now) }
+            catch { screen = .message("没能重置", "记录没有动。") }
+        }
+    }
+
+    private func leave(for next: Screen) {
+        speech.silence()
+        screen = next
+    }
+
+    /// A whole workout in no time, saved by the same code as a real one.
+    private func finishedWorkout(answered: Bool) {
+        speech.silence()
+        let controller = makeController()
+        do { try controller.prepare(symptomsResolved: true) } catch { screen = .message("这次没能开始", ""); return }
+        controller.start()
+        controller.fastForward(\.untilEnd)
+        speech.silence()
+        workout = nil
+        guard let session = controller.session, controller.outcome != nil else { screen = .message("没存好", ""); return }
+        guard answered else { screen = .checkIn(session, mountain: controller.timer.mountain); return }
+        session.recordFeedback(.moderate, [.none], completion: .full)
+        do { try context.save(); screen = .completed(session) } catch { context.rollback(); screen = .message("没存好", "") }
+    }
+    #endif
 
     @ViewBuilder
     private var content: some View {
@@ -161,7 +229,8 @@ struct RootView: View {
                           back: { speech.silence(); screen = .home },
                           unwell: { speech.silence(); screen = .unwell(duringWorkout: false) }, next: showPlace)
         case let .unwell(duringWorkout):
-            StopAndRestView(duringWorkout: duringWorkout, who: person.companion.rawValue, back: duringWorkout ? nil : showBody) { screen = .home }
+            StopAndRestView(duringWorkout: duringWorkout, who: person.companion.rawValue, back: duringWorkout ? nil : showBody,
+                            say: { say(CoachScript.discomfort) }, hush: { speech.silence() }) { screen = .home }
         case .review:
             if MVP.healthScreening {
                 WindowPage(id:85,who:person.companion.rawValue) { key in
@@ -208,7 +277,7 @@ struct RootView: View {
 
     private var lastTimePage: some View {
         WindowPage(id:65,who:person.companion.rawValue) { key in
-            // Chest pain or dizziness is never sent home without the advice and the 120 button.
+            // Chest pain or dizziness is never sent home without the advice. 还是不舒服 there leads to the 120 button.
             if key.hasPrefix("胸口") { screen = MVP.healthScreening ? .review : .unwell(duringWorkout: true) }
             else if key.hasPrefix("已经好了") { symptomsResolved = true; showBody() }
             else { screen = .home }

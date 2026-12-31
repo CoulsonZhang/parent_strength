@@ -75,6 +75,10 @@ struct SettingsPage: View {
                     .padding(.horizontal, plate.x)
                 }
                 .padding(.top, plate.y - top).padding(.bottom, 40)
+                #if DEBUG || INTERNAL
+                // Clear of the bar at the bottom of the screen, which takes taps for itself.
+                .padding(.bottom, 44).overlay(alignment: .bottom) { InternalVersionTag().padding(.bottom, 40) }
+                #endif
             }
             .scrollBounceBehavior(.basedOnSize)
             .frame(width: width, height: height - top).offset(y: top)

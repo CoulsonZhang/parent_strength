@@ -50,8 +50,8 @@ struct CheckInView: View {
         Group {
             if showEmergency {
                 // 点错了 goes back to where they came from: question 2 with its answers, or the dizziness page.
-                UnwellCheckView(who: who, afterWorkout: true, confirm: { hush(); showEmergency = false; showDizzyAdvice = false; step = 3 },
-                                back: { hush(); showEmergency = false })
+                UnwellCheckView(who: who, afterWorkout: true, hush: hush, confirm: { showEmergency = false; showDizzyAdvice = false; step = 3 },
+                                back: { showEmergency = false })
             } else if showDizzyAdvice {
                 WindowPage(id:86,who:who) { key in
                     if key == "还是不舒服" { openEmergency() } else { showDizzyAdvice = false; step = 3 }
@@ -151,6 +151,8 @@ struct CompletionView: View {
                 }.padding()
             }
         }
+        // Under the sheet this page must not be read or pressed, whoever holds the phone.
+        .accessibilityHidden(feedback).allowsHitTesting(!feedback)
         .sheet(isPresented: $feedback) { FeedbackSheet(session: session) }
     }
 

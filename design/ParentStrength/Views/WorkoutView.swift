@@ -119,7 +119,7 @@ struct WorkoutView: View {
                 .modifier(TapGuard()).id(workout.canUndo)
             case .confirmingEnd: confirmEnd.modifier(TapGuard())
             case .confirmingUnwell:
-                UnwellCheckView(who: workout.person.companion.rawValue, confirm: workout.reportDiscomfort, back: workout.notUnwell)
+                UnwellCheckView(who: workout.person.companion.rawValue, hush: workout.quiet, confirm: workout.reportDiscomfort, back: workout.notUnwell)
             }
         }
     }

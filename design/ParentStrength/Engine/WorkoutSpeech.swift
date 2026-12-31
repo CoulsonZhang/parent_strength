@@ -33,6 +33,13 @@ final class WorkoutSpeech: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         synth.delegate = self
     }
 
+    /// Serena's recording of exactly this text. An id only chooses between recordings of the same words.
+    nonisolated static func recording(_ text: String, id: String? = nil) -> URL? {
+        let named = id.flatMap { VoiceScript.lines[$0] == text ? $0 : nil }
+        guard let key = named ?? VoiceScript.lines.first(where: { $0.value == text })?.key else { return nil }
+        return ["m4a", "wav", "mp3"].lazy.compactMap { Bundle.main.url(forResource: key, withExtension: $0) }.first
+    }
+
     func speak(_ event: CuePlanner.Event, second: Int = 0, prefix: String = "", id: String? = nil) {
         guard !Self.muted, let text = CuePlanner.cue(event, second: second) else { return }
         let incoming = CuePlanner.priority(event, second: second)
@@ -60,15 +67,11 @@ final class WorkoutSpeech: NSObject, ObservableObject, AVSpeechSynthesizerDelega
                 try audio.setActive(true)
                 active = true
             }
-            let key = id ?? VoiceScript.lines.first(where: { $0.value == text })?.key
-            if prefix.isEmpty, let key, VoiceScript.lines[key] == text {
-                for ext in ["m4a","wav","mp3"] {
-                    guard let url = Bundle.main.url(forResource:key, withExtension:ext),
-                          let recording = try? AVAudioPlayer(contentsOf:url) else { continue }
-                    recording.delegate = self
-                    if recording.play() { player = recording; return }
-                }
+            if let url = Self.recording(prefix + text, id: id), let recording = try? AVAudioPlayer(contentsOf:url) {
+                recording.delegate = self
+                if recording.play() { player = recording; return }
             }
+            // The system voice is the last resort. Round84Tests fails for any line of today's workouts that gets here.
             synth.speak(utterance)
         } catch {
             latest = nil

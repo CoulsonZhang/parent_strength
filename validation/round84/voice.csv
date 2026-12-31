@@ -1,0 +1,18 @@
+key,text,seconds,slot_seconds,whisper_heard,same_characters,same_sounds,LUFS,true_peak_dBTP,limiter_dB,pitch_Hz,seed,takes,takes_rejected,sha256
+place.check,先准备好这几样。椅子靠墙放稳，最好有扶手。找好双手能扶稳的固定台面。哑铃和水放在桌上。穿防滑的鞋。,14.59,,先准备好这几样椅子靠墙放稳最好有扶手找好双手能扶稳的固定台面哑铃和水放在桌上穿防滑的鞋,True,True,-18.05,-2.2,-3.2,214,5904,9,5,b21430a999f3caf3d3073013f98c26ced2f049fb088652f705cbe8002a47962b
+body.check,今天身体有没有不舒服？比如胸口痛、气短、头晕、关节特别疼。,6.27,,今天身体有没有不舒服比如胸口痛气短头晕关节特别疼,True,True,-18.05,-2.42,-1.5,253,5900,5,1,22c008bcbb9254604f634c3981c39f583cb1bfa3483c5d90c9afa33def3d0a46
+family.hello,上午好。这周练过 1 次。,2.27,,上午好这周练过一次,True,True,-18.05,-3.68,0.0,229,5903,9,2,109feced85ad8feb8aa7b4d2100cb57e67c019bc71f15139da69d2cd439d5ce8
+rest.early,慢慢收好，歇一歇。,2.59,10,慢慢收好歇一歇,True,True,-18.06,-2.19,-0.7,279,5908,9,6,27a738de86ac1a303f625ad50e48c4f84e0ba057657c1f34f1b5a6f0b1988408
+sideSteps.left,往左一小步,1.38,4,往左一小步,True,True,-18.04,-2.93,0.0,240,5902,5,1,e833ab309d749c4449193470fcd9da18f085cde2e7cfb026730ca7747d4b2456
+sideSteps.right,往右一小步,1.23,4,往右一小步,True,True,-18.04,-4.32,0.0,264,5902,5,0,aa2443d2b6369dd30f37eae4f55307f6897f676fdec6a0bf190eb18675f1405b
+sideSteps.still,站稳,0.67,1,站稳,True,True,-18.01,-4.51,0.0,353,5907,9,4,18ad628daff1adcb97788c1d9c5de32ff1e7f0d14f8d71b87b6b747a37943f92
+sideSteps.stop,停住,0.5,2,停住,True,True,-18.03,-5.56,0.0,225,5903,5,1,85f6367741fdbd4f9f8183948572a422c1ab1c6610285652af270896f15d61c1
+stop.unwell,先坐稳，歇一会儿。要是胸口痛、喘不上气，或者快要晕倒，就按红色的按钮。,7.39,,先坐稳歇一会儿要是胸口痛喘不上气或者快要晕倒就按红色的按钮,True,True,-18.08,-2.19,-0.6,264,5903,9,5,03e1551a4438096a1cf1a612e63420735b94c7e0442fdf002b6c80bf428983e5
+toeTaps.back,收回来,0.83,2,收回来,True,True,-18.06,-2.44,0.0,310,5900,9,3,c3c81d9007de632747ce0873315fd7f87d6e5a98aa09c12d4fcb2eb5a978e2fd
+toeTaps.left,左脚点旁边,1.39,3,左脚点旁边,True,True,-18.05,-2.6,-3.8,296,5900,5,2,f743223535a2f293ed59e3f76b4dec93af339b83ec0ad46fd40670b28157a8ee
+toeTaps.right,右脚点旁边,1.31,3,右脚点旁边,True,True,-18.02,-3.82,0.0,264,5912,13,4,a35a2645d33464597eaa442f980a87dea5da5de45826a519b4fe88bf8c931a66
+toeTaps.switch,扶稳，换脚,0.99,5,扶稳换脚,True,True,-18.02,-3.28,0.0,318,5903,9,5,01a9d9d2050f8e578aa24f68ecbc0c095f05e16b9a8b412c8ec29e9d68d0180d
+undo.again,好，咱们再做一次。,1.87,6,"好,咱们再做一次。",True,True,-18.02,-2.32,0.0,286,5904,5,0,24b259f203b9044b836a7c0fc25d14f3ec49197ea2a0ee4a31616afc906b7ca1
+undo.right,好，咱们再做一次。先练右边。,3.55,6,"好,咱们再做一次,先练右边。",True,True,-18.04,-2.36,-0.5,273,5904,5,1,dd5cd59b5268c50ba1571c2b55b581ef4be3f635dd32e0a88371ec3c38147d97
+sideSteps.next,下一个，扶桌侧步。先看，别跟。,3.71,4,下一个扶桌侧布先看别根,False,True,-18.03,-2.41,-0.0,289,5924,27,24,a5b7ff78e591aea67387eebb3a371b74bc39c393dca07c82be14188bd53a552c
+toeTaps.next,下一个，脚尖点地。先看，别跟。,3.07,4,下一个脚尖点地先看别跟,True,True,-18.05,-2.06,-3.5,264,5931,42,35,bdc7ec81b122143b9f32e50bcc930397b5e3fbefb99c830d996f3ca0f2475096
