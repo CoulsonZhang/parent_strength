@@ -1,0 +1,178 @@
+key,seed,seconds,slot_seconds,reason,whisper_heard
+hello,5900,2.59,,words,"你好,我陪你练,咱们慢慢来。"
+hello,5901,2.59,,words,"你好,我陪你练,咱们慢慢来"
+hello,5902,2.43,,words,"你好,我陪你练,咱们妈妈来"
+hello,5903,3.31,,words,"你好,我陪你练,咱们慢慢来。"
+hello,5904,2.67,,words,"你好,我陪你练,咱们慢慢来。"
+hello,5905,2.91,,words,"你好,我陪你练,咱们慢慢来"
+hello,5906,3.07,,words,"你好,我陪您练,咱们慢慢来。"
+hello,5907,2.35,,words,"你好,我陪你练,咱们慢慢来"
+hello,5908,2.83,,words,"你好,我陪您练,咱们慢慢来。"
+hello,5910,2.83,,words,"你好,我陪你练,咱们慢慢来"
+hello,5911,2.98,,words,"你好,我陪你练,咱们慢慢来。"
+hello,5912,2.43,,words,"你好,我陪你练,咱们慢慢来。"
+hello,5914,2.34,,words,"你好,我陪您练,咱们慢慢来"
+hello,5915,2.99,,words,"你好,我陪你练,咱们慢慢来。"
+hello,5916,3.14,,words,"你好,我陪您练,咱们慢慢来。"
+hello,5917,3.94,,words,"你好,我陪您练,Spawn了,咱们慢慢来"
+ready.1,5900,13.95,14.0,too long,"咱们开始了,慢慢来,要是胸口痛,喘不上气,头晕,或者关节特别疼,就按暂停,坐下来。"
+ready.1,5909,9.23,14.0,words,"咱们开始啦,妈妈来,要是胸口痛,喘不上气,头晕或者关节特别疼,就按暂停,坐下来。"
+ready.1,5910,21.23,14.0,too long+words+pace or pause,"开始了,慢慢来。要是胸口痛,喘不上气,头晕,或者关节特别疼,就按暂停,坐下来。"
+ready.1,5912,24.67,14.0,too long+words+pace or pause,咱们开始了慢慢来要是胸口痛穿不上气头晕或者关节特别疼就暗暂停坐下来
+ready.1,5913,12.99,14.0,words+pace or pause,咱们开始了慢慢来要是胸口痛喘不上气头晕或者关节特别的横就按暂停坐下来
+ready.2,5900,12.43,6.0,too long+words+pace or pause,不吻慢慢站起来
+ready.2,5901,2.11,6.0,words,符纹慢慢站起来
+count.1,5900,0.67,1.0,pace or pause,3
+count.1,5901,0.75,1.0,pace or pause,3
+count.1,5902,0.91,1.0,too long+pace or pause,三
+count.3,5910,0.67,1.0,pace or pause,一
+count.3,5911,0.67,1.0,pace or pause,一
+rep.1,5901,0.91,1.0,too long,第一次
+rep.2,5901,1.86,1.0,too long,第二次
+rep.2,5903,1.15,1.0,too long,第二次
+rep.2,5904,1.07,1.0,too long,第二次
+rep.2,5905,2.99,1.0,too long+pace or pause,第二次
+rep.2,5906,0.98,1.0,too long,第二次
+rep.3,5900,0.67,6.0,pace or pause,3
+rep.3,5901,0.75,6.0,pace or pause,3
+rep.3,5902,0.91,6.0,pace or pause,三
+rep.6,5917,0.51,6.0,words,Ryo
+rep.7,5900,0.75,4.8,pace or pause,七
+change.done,5900,1.62,3.0,words,"好,做完啦!"
+warm.march,5900,6.51,5.0,too long+pace or pause,先看别跟原地踏步
+warm.march,5901,2.83,5.0,words,"先看别干,原地踏步"
+warm.march,5902,6.27,5.0,too long+words+pace or pause,先看别跟远地踏步
+warm.march,5916,6.11,5.0,too long+pace or pause,"先看,别跟原地踏步"
+warm.finger.0,5900,8.75,5.0,too long+pace or pause,先看别跟面对墙站好。
+warm.finger.2,5900,1.62,10.0,words,到顶了董董手指
+warm.finger.2,5901,1.94,10.0,words,"到顶了,咚咚手指。"
+warm.shift.0,5900,5.07,5.0,too long,"先看别跟,双手扶稳桌子,脚别离地。"
+warm.shift.0,5901,5.71,5.0,too long,"先看别跟,双手扶稳桌子,脚别离地。"
+warm.shift.0,5902,5.39,5.0,too long,"先看别跟,双手扶稳桌子,脚别离地。"
+warm.shift.0,5908,11.15,5.0,too long+words+pace or pause,先看别根何此我双手扶稳桌子脚别离地
+warm.shift.0,5909,12.11,5.0,too long+pace or pause,先看别跟双手扶稳桌子脚别离地
+warm.shift.0,5911,6.43,5.0,too long,"先看别跟双手扶稳桌子,脚别离地。"
+warm.shift.0,5912,3.23,5.0,words,先看 别干双手扶稳桌子 脚边立地
+warm.shift.0,5913,6.51,5.0,too long,"先看,别跟双手扶稳桌子,脚别离地。"
+warm.center,5900,1.39,2.0,words,轨到中间
+warm.shift.2,5900,2.35,4.0,words,身子妈妈往右移
+warm.hinge,5900,5.47,5.0,too long+pace or pause,"先看,别跟浮稳桌子"
+warm.stand,5900,6.91,5.0,too long+pace or pause,"先看别根,坐到椅子上。"
+tandem.next,5900,4.11,4.0,too long,下一个前后脚战先看别跟
+tandem.next,5901,3.39,4.0,words,下一个前后脚战先看别干
+tandem.next,5916,4.51,4.0,too long+words,"下一个,前后脚,先看别干。"
+tandem.next,5918,4.11,4.0,too long,下一个前后矫战先看别跟
+tandem.next,5919,3.95,4.0,too long+words,像一个前后脚战先看别干
+tandem.next,5920,4.75,4.0,too long,下一个前后狡战先看别跟
+tandem.next,5921,4.67,4.0,too long,"下一个,前后矫战,先看,别跟。"
+tandem.next,5922,4.51,4.0,too long,下一个前后矫战先看别根
+tandem.next,5923,3.71,4.0,words,"像一个,前后脚战,先看,别干。"
+tandem.set,5900,4.11,2.0,too long+pace or pause,右腳放前面
+tandem.set,5901,3.31,2.0,too long+words,游角方前面
+stand.next,5900,3.55,4.0,words,"下一个,以这起立,先看别个"
+stand.next,5908,3.87,4.0,words,"下一个,以自己立,先看别根。"
+stand.next,5909,5.71,4.0,too long,"下一个椅子起立,先看别跟。"
+stand.next,5910,5.87,4.0,too long,下一个椅子起立先看别根
+stand.next,5911,3.79,4.0,words,"下一个,椅子齐立,先看别根。"
+stand.next,5912,7.31,4.0,too long+words,下一个以资起立先看别跟
+stand.next,5913,4.27,4.0,too long+words,下一个以资起立先看别跟
+stand.down4,5900,2.19,5.0,words,"慢慢做,不着急,做文。"
+push.next,5900,7.47,3.0,too long+pace or pause,下一个推墙先看别根
+push.next,5901,4.11,3.0,too long+words,"下一个,腿枪,闲开,别梗。"
+push.next,5902,4.51,3.0,too long,下一个推墙先看别跟
+push.next,5903,5.87,3.0,too long,下一个推墙先看别根
+push.next,5916,4.03,3.0,too long+words,下一个推墙闲看别跟
+push.next,5917,4.99,3.0,too long,"下一个,推墙,先看别根。"
+push.next,5918,2.99,3.0,too long,下一个推墙先看别跟
+push.next,5919,3.63,3.0,too long,"下一个,推墙,先看,别跟。"
+push.next,5920,4.03,3.0,too long+pace or pause,"下一个,推墙。先看,别跟。"
+push.next,5921,3.79,3.0,too long,下一个推墙先看别跟
+push.next,5922,3.39,3.0,too long,"下一个,推墙,先看,别跟。"
+push.next,5923,4.91,3.0,too long,"下一个推墙,先看,别跟。"
+row.next,5900,7.15,4.0,too long,"下一个单手划船,先看别根。"
+row.next,5901,4.11,4.0,too long+words,下一个单手划船先看别干
+row.next,5908,3.95,4.0,too long+words,下一个单手划船先看别干
+row.next,5909,4.35,4.0,too long+words,下一个单手划船先看别干
+row.next,5910,4.99,4.0,too long,"下一个,单手划船,先看,别跟。"
+row.next,5912,3.47,4.0,words,下一个单手划船先看别干
+row.next,5913,6.43,4.0,too long,"下一个单手划船,先看别根。"
+row.next,5916,3.94,4.0,too long+words,"下一个单手划船,先看别干。"
+row.next,5919,3.87,4.0,words,下一个单手划船先看别干
+row.set,5900,1.07,2.0,words,左手符文
+row.pull,5900,0.59,1.0,words,不好啦
+row.pull,5901,0.51,1.0,words,我后拉
+row.pull,5902,1.15,1.0,too long+words,往后啦
+row.pull,5903,0.51,1.0,words,往后啦
+row.pull,5904,0.75,1.0,words,往后啦
+row.pull,5906,0.74,1.0,words,往后啦
+row.pull,5907,0.59,1.0,words,往后啦
+row.pull,5917,0.58,1.0,words,往后啦
+row.pull,5918,0.82,1.0,words,往后啦
+row.pull,5919,0.99,1.0,too long+words,往后啦
+row.pull,5920,0.59,1.0,words,往后啦
+row.pull,5921,0.99,1.0,too long+words,往后啦
+row.pull,5922,0.51,1.0,words,我后拉
+row.pull,5923,0.51,1.0,words,我后啦
+row.switch,5900,3.78,5.0,words,哑铃放位右手扶桌子左手拿
+row.switch,5901,3.47,5.0,words,雅铃放文右手覆桌子左手拿
+row.switch,5902,3.63,5.0,words,雅令方问有首幅桌子左手拿
+wall.next,5900,4.51,4.0,too long+words,"下一个,屁股碰墙,先看别干。"
+wall.next,5901,4.91,4.0,too long,下一个屁股碰墙先看别跟
+wall.next,5902,4.19,4.0,too long+words,下一个屁股碰墙显开别哽
+wall.next,5903,6.51,4.0,too long+words,下一个屁股捧墙先看别跟
+hinge.next,5916,3.95,4.0,too long+words,"下一个,屁股向后腿,先看,别跟"
+hinge.next,5917,4.91,4.0,too long,"下一个,屁股向后推,先看别跟。"
+hinge.next,5918,4.11,4.0,too long,下一个屁股向后推先看别跟
+hinge.next,5919,7.07,4.0,too long+words+pace or pause,下一个屁股向后推先看别干
+hinge.next,5921,4.99,4.0,too long,下一个屁股向后推先看别跟
+hinge.next,5922,4.03,4.0,too long,下一个屁股向后推先看别跟
+hinge.next,5923,4.91,4.0,too long+words,"下一个,屁股向后推,掀开,别干。"
+hinge.set,5900,1.05,2.0,words,空手上文
+heel.next,5900,8.19,4.0,too long+words+pace or pause,下一个扶稳垫脚先看别根
+heel.next,5901,4.75,4.0,too long+words,下一个服务稳定讲先看别跟
+heel.next,5902,6.03,4.0,too long+words,下一个扶稳垫脚先看别根
+heel.next,5903,6.75,4.0,too long,下一个浮稳踮脚先看别根
+heel.next,5904,4.83,4.0,too long,"下一个,扶稳踮脚,先看,别跟。"
+heel.next,5905,4.19,4.0,too long+words,"下一个浮稳垫脚,先看别根。"
+heel.next,5906,5.47,4.0,too long+words,"下一个福胆垫脚,先看别根。"
+heel.next,5907,4.19,4.0,too long+words,"下一个,浮稳垫脚,先看,别干。"
+heel.next,5908,5.63,4.0,too long+words+pace or pause,下一个扶稳垫脚先看别跟
+heel.next,5909,6.27,4.0,too long+words,"下一个浮吻颠角,先看别根。"
+heel.next,5910,6.19,4.0,too long+words,"下一个,浮稳垫脚,先看别根。"
+heel.next,5911,4.83,4.0,too long+words,"下一个,浮稳颠脚,先看,别跟。"
+heel.next,5912,4.83,4.0,too long,"下一个浮稳踮脚,先看,别跟。"
+heel.next,5913,3.87,4.0,words,"下一个浮稳电桥,先看别根。"
+heel.next,5914,4.43,4.0,too long+words,"下一个,浮稳垫脚,先看别干。"
+heel.next,5915,3.87,4.0,words,下一个浮稳垫脚先看别跟
+heel.next,5916,6.19,4.0,too long+words,下一个扶稳垫脚先看别根
+heel.next,5917,5.63,4.0,too long+words,"下一个浮稳颠脚,先看别根。"
+heel.next,5918,6.43,4.0,too long+words,下一个扶稳垫脚先看别根
+heel.next,5919,5.79,4.0,too long,"下一个扶吻点脚,先看别根。"
+heel.next,5920,7.07,4.0,too long+pace or pause,下一个浮稳点脚先看别根
+heel.next,5922,6.11,4.0,too long+words,"下一个扶稳垫脚,先看别根。"
+heel.set,5900,1.47,2.0,words,双手符纹
+heel.set,5901,1.55,2.0,words,双手扶纹
+heel.up,5900,0.99,1.0,too long,踮起来
+heel.up,5902,0.9,1.0,too long,踮起來
+heel.up,5904,1.79,1.0,too long,点起来
+heel.down,5910,2.75,4.0,pace or pause,慢慢落下
+cool.table,5900,9.3,15.0,words,都做完了符文桌子咱们放松一下
+cool.table,5901,4.19,15.0,words,都做完了符文桌子咱们放松一下
+calf.right,5900,7.07,12.0,words+pace or pause,符文右脚往后脚跟踩实
+calf.right,5901,7.39,12.0,words+pace or pause,阿福文右脚往后脚跟踩时
+ham.left,5917,3.23,12.0,words,换坐腿伸直身子往前一点点
+reach,5910,2.67,12.0,words,左武文双手往前推
+chest,5900,10.11,12.0,pace or pause,"双手往后扶椅背,胸往前挺一点。"
+pause.1,5918,2.11,,words,"停下啦,歇一会儿。"
+pause.skip,5900,3.23,,words,"哦,这个不做了。"
+pause.skip,5910,1.39,,words,"好,这个不做啦"
+stop.unwell,5900,11.15,,pace or pause,"先坐稳,胸口痛,喘不上气,或者快要晕倒,就打120。"
+stop.unwell,5901,6.27,,words,先作文胸口痛喘不上气或者快要晕倒就打120
+stand.tip,5900,2.11,4.0,words,小猜文 需要就扶住扶手
+stand.tip,5901,3.63,4.0,words,脚才稳需要就扶住扶手
+stand.tip,5902,2.5,4.0,words,脚踩问需要脚扶住扶受
+stand.tip,5903,2.03,4.0,words,交财问 需要就付出扶寿
+stand.tip,5904,2.51,4.0,words,脚踩稳需要揪扶住扶手
+hinge.walk,5900,2.03,6.0,words,吹口气站到空地方
+hinge.tip,5900,1.63,4.0,words,"膝盖弯一点,被停止。"
+toeTaps.tip,5900,2.27,4.0,words,小千点一下旁边再收回

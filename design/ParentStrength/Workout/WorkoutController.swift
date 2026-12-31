@@ -175,7 +175,8 @@ final class WorkoutController {
             return
         }
         if resumeCount != before, let word = [3: "三", 2: "二", 1: "一"][resumeCount] {
-            say(.init(text: word))
+            // 三 is also a repetition. Name the recording made for the count-in.
+            say(.init(text: word, id: "count.\(4 - resumeCount)"))
         }
     }
 

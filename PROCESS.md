@@ -1591,3 +1591,83 @@ The process and thread IDs are left out of the first two lines. Only warning: 90
 - The open points of Round 48 still apply.
 
 No invitations, tester changes, external testing, App Review, release, or account, agreement or payment changes. No simulator, TTS or audio. No tests were run this round; the results in Round 48 stand. Disk: 13 GiB free before, 12Gi after.
+
+## Round 59 · 2026-12-30 · Serena's voice for all 103 lines, build 33 on internal TestFlight
+
+The owner chose Serena at 22:42 EST. All 103 lines in VoiceLines.json now have a recording. **硬朗 1.0.0 (33) was uploaded once, at 23:38 EST. Build ID 35360aef-cf89-4b62-877d-7f16f7013d3a. Last verified state: PROCESSING, no errors**, from Xcode's ContentDelivery.log right after the upload.
+
+The feedback patches of Rounds 55 and 57 are not in this build. No line's text changed.
+
+### Not Serena yet
+
+These spoken texts are not among the 103 lines, so the app still says them with the system voice. **The owner will hear two voices.**
+
+- **Before every workout**, the checklist: 先准备好这几样。椅子靠墙放稳……
+- 慢慢收好，歇一歇。 after resting early, and 好，咱们再做一次。(先练右边。) after taking back a skip outside a repetition exercise.
+- 脚尖点地 and 扶桌侧步, only for people who unlocked them: ten texts, two names and eight movement cues.
+- The greeting with the person's own name, in the family pages.
+
+### Recordings
+
+| | |
+| --- | --- |
+| Model | mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit, the Round 54 copy, mlx-audio 0.6.13 |
+| Settings | preset serena, chinese, no style instruction, the model's defaults (temperature 0.9, top_k 50, top_p 1.0, repetition penalty 1.05), max_tokens 400, seed 5900 + take |
+| Text | VoiceLines.json as it is. Lines without a final mark got a 。 for the model only |
+| Editing | silence cut at both ends, short fades. No words cut, no speed change |
+| Loudness | -18 LUFS, limiter at -2.3 dBTP, at most 4.7 dB. Clips under 3 s are repeated for the measurement |
+| Files | design/ParentStrength/Resources/Voice, m4a, AAC 24 kHz mono, 2.4 MB, 235 s in total |
+
+[voice.csv](validation/round59/voice.csv) has every line: length, time slot, transcript, loudness, seed and hash. [rejected-takes.csv](validation/round59/rejected-takes.csv) has the 177 rejected takes with the reason. [tools/v59](tools/v59) has the scripts. To run them, copy the folder next to pilot54 and add whisper-large-v3-turbo as `asr` and pypinyin in `lib`; both were deleted afterwards.
+
+### Results, measured on the final m4a files
+
+- **Text:** Whisper large-v3-turbo heard the same sounds, tones included, in 103 of 103. In 86 the characters are also the same; the other 17 are words that sound alike, such as 坐 and 做.
+- **Time:** every line ends before the next one is due. A late line would be cut off by the next. Slots come from the real schedules of all plans. Least to spare: row.pull and warm.stand.go 0.17 s, tandem.set 0.21 s. 第一次 is 0.74 s and 第二次 0.67 s in a one-second slot; the pilot's 第二次 was 1.92 s.
+- **Loudness:** -18.15 to -17.92 LUFS, true peak at most -1.5 dBTP. The pilot ranged from -27.8 to -22.8.
+
+### Recorded again
+
+356 takes, 179 passed. 65 lines passed on the first take.
+
+- **hello:** the first eight takes were heard with 你 at least once. Later takes with 您 in both places passed.
+- **heel.next:** 22 takes were too long or unclear. The one used is 3.55 s in a 4 s slot.
+- **count.3 (一):** three versions were misheard after encoding. All eight single numbers were then compared with 一 to 九; each was the best match, and in a row they were heard in the right order.
+- **reach:** 坐稳 was unclear after encoding.
+- 22 more lines were recorded again for pace, time or pitch. Five are still 4 to 5 semitones above the rest: warm.march, tandem.next, push.next, push.out, hinge.next.
+
+### Code
+
+- WorkoutController: the count-in after a pause now names count.1 to count.3. 三 is also a repetition, so either recording could have been picked.
+- Round59Tests, 3 tests: one recording per line and nothing else, every recording fits its slot, the count-in uses its own recordings.
+- The rest of the Round 27 lookup is unchanged: m4a, wav, mp3, then system speech.
+
+### Validation
+
+- 198 unit, 33 UI and 51 engineering tests passed. Library 1080, 1380, 1380, 300.
+- testRealStore1Records first failed on an iPhone 17 simulator whose old data opens the family home, which has no start button. Both real-store tests then passed on a new simulator, since deleted.
+- The 375×667 window was not run this round. No layout changed.
+- The Mac was muted all the time and nothing was played.
+
+### Upload
+
+Same method as Round 49, from `build/Round59-33-unsigned.xcarchive`. Logs: `build/verify59.log`, `build/upload33.log`.
+
+| Check on the uploaded app | Result |
+| --- | --- |
+| Version | com.coulsonz.ParentStrength 1.0.0 (33) |
+| aps-environment, CloudKit | production, Production |
+| get-task-allow | false |
+| codesign --verify --deep --strict | passed, Apple Distribution, team 2S88CT9GG2 |
+| Recordings | 103 in the bundle root, byte-identical to the source |
+| Windows.json, VoiceLines.json | byte-identical to the source |
+
+Only warning: uploads need the iOS 27 SDK from April 2027. No invitations, tester changes or App Review.
+
+### Open
+
+- **Nobody has listened to these recordings.** The checks cover words, time and loudness, not warmth, naturalness or whether the voice stays the same from line to line.
+- In the tests the app is muted, so playing the files, and going from one to the next, has not been tried in the app.
+- That processing finished, and that build 33 reached the testers, was not verified.
+
+Disk: 20 GiB free at the first reading, 16 GiB at the lowest, 17Gi after cleaning up. The Round 54 pilot folder was kept.

@@ -14,4 +14,6 @@ From the repository root run `python3 tools/v26/windows.py` to rebuild Windows.j
 
 After a Debug simulator build, boot PS-Pro393 and PS-SE and run `OUT=validation/round28/app bash tools/v26/tour.sh` followed by `/usr/bin/python3 tools/v28/report.py`. Keep OUT set to protect the Round 26 captures.
 
+Round 59: all 103 lines are recorded in ParentStrength/Resources/Voice, Qwen3-TTS preset Serena, 24 kHz mono AAC, -18 LUFS. Xcode copies them to the bundle root. When a line's text changes, its recording must be made again; [tools/v59](../tools/v59) has the scripts and [voice.csv](../validation/round59/voice.csv) the measurements. Round59Tests checks that every line has one recording and that it ends before the next line is due.
+
 For a recorded cue, add the line ID from ParentStrength/Resources/VoiceLines.json as a file in ParentStrength/Resources, for example `ready.1.m4a`. Keep the ID including dots. Check the built app bundle root for the file. Lookup order is m4a, wav, mp3, then system speech. Check timing against the cue interval before approving a recording.
